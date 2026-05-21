@@ -30,9 +30,6 @@ boto3
 arq
 redis
 
-# Real-Time Communication
-python-socketio
-
 # Monitoring & Logging
 sentry-sdk
 loguru
