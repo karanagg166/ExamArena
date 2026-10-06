@@ -23,6 +23,10 @@ async def create_question_import(
     file_size: int,
     file_path: str,
     source_type: QuestionImportSourceType = QuestionImportSourceType.UNKNOWN,
+    storage_provider: str | None = None,
+    storage_key: str | None = None,
+    storage_url: str | None = None,
+    storage_resource_type: str | None = None,
     session: AsyncSession | None = None,
 ) -> QuestionImport:
     """Creates a new QuestionImport record with initial UPLOADED status."""
@@ -35,6 +39,10 @@ async def create_question_import(
         filePath=file_path,
         sourceType=source_type,
         status=QuestionImportStatus.UPLOADED,
+        storageProvider=storage_provider,
+        storageKey=storage_key,
+        storageUrl=storage_url,
+        storageResourceType=storage_resource_type,
     )
 
     async def _do(s: AsyncSession):
