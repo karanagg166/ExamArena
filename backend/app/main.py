@@ -3,7 +3,7 @@ import logging
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -88,7 +88,7 @@ app.add_middleware(RequestCorrelationAndLoggingMiddleware)
 # CORS Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.ALLOWED_ORIGINS.split(","),
+    allow_origins=[o.strip().rstrip("/") for o in settings.ALLOWED_ORIGINS.split(",") if o.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -116,6 +116,12 @@ def root():
         "environment": settings.ENVIRONMENT,
         "docs": "/docs",
     }
+
+
+@app.head("/health", include_in_schema=False)
+@app.head("/api/health", include_in_schema=False)
+async def health_head():
+    return Response(status_code=200)
 
 
 @app.get("/health")

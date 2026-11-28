@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -17,6 +18,11 @@ def hash_password(password: str) -> str:
     return hashed.decode("utf-8")
 
 
+async def hash_password_async(password: str) -> str:
+    """Hash a password in a worker thread to keep the event loop non-blocking."""
+    return await asyncio.to_thread(hash_password, password)
+
+
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Check if plain password matches hashed password"""
     if not plain_password or not hashed_password:
@@ -27,6 +33,11 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         return bcrypt.checkpw(pwd_bytes, hash_bytes)
     except Exception:
         return False
+
+
+async def verify_password_async(plain_password: str, hashed_password: str) -> bool:
+    """Verify a password in a worker thread to keep the event loop non-blocking."""
+    return await asyncio.to_thread(verify_password, plain_password, hashed_password)
 
 
 def is_password_hash(value: str | None) -> bool:

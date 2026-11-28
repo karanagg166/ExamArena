@@ -1,3 +1,4 @@
+import logging
 from asyncio import to_thread
 from typing import Annotated
 
@@ -18,8 +19,11 @@ from app.exams.schemas import (
     ExamUpdateRequest,
     StudentExamListItemResponse,
 )
+from app.students.crud import get_student_by_user_id
 from app.teachers.crud import get_teacher_by_user_id
 from app.users.schemas import UserResponse
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/exams", tags=["exams"])
 
@@ -76,9 +80,10 @@ async def create_new_exam(
             detail=str(exc),
         ) from exc
     except Exception as exc:
+        logger.exception("Failed to create exam")
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to create exam: {exc}",
+            detail="Failed to create exam",
         ) from exc
 
 
@@ -110,7 +115,12 @@ async def list_published_exams(
 ):
     # 🔥 RBAC: restrict by school
     school_id = None
-    if (
+    if current_user.role == Role.STUDENT:
+        student = await get_student_by_user_id(current_user.id)
+        if not student or not student.schoolId:
+            return []
+        school_id = student.schoolId
+    elif (
         current_user.role == "PRINCIPAL" or current_user.role == "TEACHER"
     ):  # only ADMIN sees all
         teacher = await get_teacher_by_user_id(current_user.id)
@@ -179,7 +189,6 @@ async def get_exam(
 
         import app.core.database as db
         from app.core.models import StudentExam
-        from app.students.crud import get_student_by_user_id
 
         student = await get_student_by_user_id(current_user.id)
         if not student:
@@ -193,7 +202,10 @@ async def get_exam(
             student_exam = (await session.execute(stmt)).scalar_one_or_none()
 
         if not student_exam:
-            if not exam.isPublished:
+            same_school = not (exam.teacher and exam.teacher.schoolId) or (
+                student.schoolId == exam.teacher.schoolId
+            )
+            if not exam.isPublished or not same_school:
                 raise HTTPException(status_code=404, detail="Exam not found")
             return redact_exam_solutions(exam, include_questions=False)
 

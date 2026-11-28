@@ -1,4 +1,4 @@
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -56,6 +56,16 @@ class Settings(BaseSettings):
         if not v_str.startswith(("redis://", "rediss://", "unix://")):
             return f"redis://{v_str}"
         return v_str
+
+    @model_validator(mode="after")
+    def validate_production_secret_key(self) -> "Settings":
+        if self.ENVIRONMENT.lower() == "production":
+            weak = {"", "secret", "dev-secret", "changeme"}
+            if self.SECRET_KEY.strip() in weak or len(self.SECRET_KEY.strip()) < 32:
+                raise ValueError(
+                    "Production configuration error: SECRET_KEY must be at least 32 characters and non-default."
+                )
+        return self
 
 
 settings = Settings()

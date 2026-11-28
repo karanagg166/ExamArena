@@ -8,7 +8,7 @@ from app.api.deps import get_current_user
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
 from app.core.config import settings
-from app.core.security import create_access_token, verify_password
+from app.core.security import create_access_token, verify_password_async
 from app.users.crud import (
     change_user_password as crud_change_password,
 )
@@ -102,7 +102,7 @@ async def login(credentials: LoginRequest, response: Response):
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
         )
-    if not verify_password(credentials.password, user.password):
+    if not await verify_password_async(credentials.password, user.password):
         await record_audit_event(
             action=AuditAction.AUTH_LOGIN_FAILED,
             resource_type=AuditResourceType.AUTH,
@@ -187,7 +187,14 @@ async def logout(
         resource_type=AuditResourceType.AUTH,
         status="SUCCESS",
     )
-    response.delete_cookie(key="access_token", httponly=True)
+    is_production = settings.ENVIRONMENT == "production"
+    response.delete_cookie(
+        key="access_token",
+        path="/",
+        httponly=True,
+        secure=is_production,
+        samesite="none" if is_production else "lax",
+    )
     return {"message": "Logged out successfully"}
 
 
@@ -205,7 +212,13 @@ async def update_current_user_info(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
     """Update current authenticated user"""
-    updated = await update_user(current_user.id, user_data)
+    try:
+        updated = await update_user(current_user.id, user_data)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
     await record_audit_event(
         action=AuditAction.USER_PROFILE_UPDATED,
         resource_type=AuditResourceType.USER,
