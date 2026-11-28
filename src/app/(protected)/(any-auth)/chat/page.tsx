@@ -173,7 +173,7 @@ export default function ChatPage() {
 
       // 1. Fetch Students
       try {
-        const studentRes = await api.get("/api/v1/students/");
+        const studentRes = await api.get("/api/v1/students");
         if (Array.isArray(studentRes.data)) {
           studentRes.data.forEach((student: { userId?: string; user?: { id?: string; name?: string; email?: string }; name?: string; email?: string }) => {
             const studentUserId = student.userId || student.user?.id;
@@ -194,7 +194,7 @@ export default function ChatPage() {
 
       // 2. Fetch Teachers
       try {
-        const teacherRes = await api.get("/api/v1/teachers/");
+        const teacherRes = await api.get("/api/v1/teachers");
         if (Array.isArray(teacherRes.data)) {
           teacherRes.data.forEach((teacher: { userId?: string; user?: { id?: string; name?: string; email?: string }; name?: string; email?: string }) => {
             const teacherUserId = teacher.userId || teacher.user?.id;

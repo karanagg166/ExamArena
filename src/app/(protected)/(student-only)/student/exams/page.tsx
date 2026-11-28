@@ -52,7 +52,7 @@ function StudentExamsContent() {
       });
 
       const response = await api.get(
-        `/api/v1/exams/student/?${params.toString()}`
+        `/api/v1/exams/student?${params.toString()}`
       );
       setExams(response.data);
     } catch (error) {
