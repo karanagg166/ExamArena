@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { RubricEditor } from "@/components/question/RubricEditor";
 import { AnswerKeyImportModal, QuestionImportModal } from "@/components/imports";
 import { api } from "@/lib/axios";
+import { getErrorMessage } from "@/lib/error";
 import { toast } from "sonner";
 import type { Exam } from "@/types";
 import { formatDateTimeIST } from "@/lib/date";
@@ -66,8 +67,8 @@ export default function ExamViewPage() {
       await api.delete(`/api/v1/exams/${examId}`);
       toast.success("Exam deleted successfully.");
       router.push("/teacher/exams");
-    } catch {
-      toast.error("Failed to delete exam.");
+    } catch (err) {
+      toast.error(getErrorMessage(err) || "Failed to delete exam.");
     } finally {
       setDeleting(false);
     }
@@ -76,14 +77,20 @@ export default function ExamViewPage() {
   const handleTogglePublic = async () => {
     if (!exam) return;
     const newIsPublic = !exam.isPublic;
+    if (!newIsPublic && !exam.hasAccessPassword) {
+      // The backend rejects a private exam without a password; collect one.
+      toast.info("Set an access password to make this exam password-protected.");
+      router.push(`/teacher/exams/${examId}/edit`);
+      return;
+    }
     try {
       const res = await api.patch(`/api/v1/exams/${examId}`, {
         isPublic: newIsPublic,
       });
       setExam(res.data);
       toast.success(newIsPublic ? "Exam is now Public to all students." : "Exam is now Password-Protected.");
-    } catch {
-      toast.error("Failed to update exam visibility.");
+    } catch (err) {
+      toast.error(getErrorMessage(err) || "Failed to update exam visibility.");
     }
   };
 
@@ -465,8 +472,8 @@ export default function ExamViewPage() {
                       const res = await api.post(`/api/v1/exams/${examId}/release-results`);
                       setExam(res.data);
                       toast.success("Exam results and answer keys released to students!");
-                    } catch {
-                      toast.error("Failed to release exam results.");
+                    } catch (err) {
+                      toast.error(getErrorMessage(err) || "Failed to release exam results.");
                     }
                   }}
                 >
