@@ -11,6 +11,7 @@ import { FormMessage } from "@/components/ui/form-message";
 import { GlassCard } from "@/components/ui/glass-card";
 import { ExamForm } from "@/components/exam/ExamForm";
 import { QuestionList } from "@/components/question/QuestionList";
+import { QuestionGenerator } from "@/components/ai/QuestionGenerator";
 import { AnswerKeyImportModal, QuestionImportModal } from "@/components/imports";
 import { api } from "@/lib/axios";
 import { getErrorMessage } from "@/lib/error";
@@ -191,6 +192,25 @@ export default function EditExamPage() {
         />
 
         <hr className="divider" />
+
+        {/* ── AI Question Drafts (saved only when the teacher accepts) ───── */}
+        <details className="rounded-xl border border-[var(--border-subtle)] p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-[var(--text-primary)]">
+            Generate questions with AI
+          </summary>
+          <div className="mt-4">
+            <QuestionGenerator
+              examId={examId as string}
+              existingCount={exam.questions?.length ?? 0}
+              onAccepted={(question) =>
+                setExam((prev) => ({
+                  ...prev,
+                  questions: [...(prev.questions ?? []), question],
+                }))
+              }
+            />
+          </div>
+        </details>
 
         {/* ── Question List ─────────────────────────────────────────────── */}
         <QuestionList
