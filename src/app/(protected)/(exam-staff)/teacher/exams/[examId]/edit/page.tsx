@@ -67,10 +67,17 @@ export default function EditExamPage() {
         negativeMarks: data.negativeMarks || 0,
         instructions: data.instructions,
         subject: data.subject,
-        questions: (data.questions ?? []).map((q) => ({
-          ...q,
-          options: q.options?.map((o) => ({ ...o })),
-        })),
+        questions: (data.questions ?? []).map((q) => {
+          // Negative marking is stored on the question's section; surface it
+          // on the question so the builder shows (and re-sends) the setting.
+          const section = data.sections?.find((sec) => sec.id === q.sectionId);
+          const sectionNegative = section?.negativeMarking ? section.negativeMarks : undefined;
+          return {
+            ...q,
+            negativeMarks: q.negativeMarks ?? sectionNegative,
+            options: q.options?.map((o) => ({ ...o })),
+          };
+        }),
       });
     } catch (err: unknown) {
       setErrorText(getErrorMessage(err));
