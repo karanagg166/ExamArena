@@ -155,7 +155,7 @@ async def upload_question_paper(
     if len(content) > max_bytes:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"File too large. Maximum allowed size is {settings.QUESTION_IMPORT_MAX_FILE_MB} MB.",
+            detail=f"File exceeds maximum allowed size of {settings.QUESTION_IMPORT_MAX_FILE_MB} MB",
         )
 
     # Strict validation of magic bytes, extension, MIME type, and size
