@@ -22,6 +22,8 @@ import { FormMessage } from "@/components/ui/form-message";
 import { Spinner } from "@/components/ui/loading";
 
 import { validateEmailField } from "@/lib/utils";
+import { roleHomePath } from "@/lib/auth-routing";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 const features = [
   { icon: ShieldCheck, text: "Secure role-based access" },
@@ -55,15 +57,12 @@ const LoginPage = () => {
     try {
       const response = await api.post("/api/v1/auth/login", { email, password });
 
-      if (response.status === 200) {
-        const user = response.data;
-        switch (user.role.toLowerCase()) {
-          case "student":    router.push("/student");       break;
-          case "teacher":    router.push("/teacher");       break;
-          case "principal":  router.push("/principal");     break;
-          case "admin":      router.push("/admin/profile"); break;
-          default:           router.push("/");
-        }
+      if (response.status === 200 && response.data?.role) {
+        // Hand the authenticated user to the auth store first: otherwise a
+        // store left "initialized, anonymous" (e.g. after a redirect to
+        // /login or a logout) makes the role guard bounce straight back here.
+        useAuthStore.getState().setUser(response.data);
+        router.push(roleHomePath(response.data.role));
       } else {
         setError("Invalid credentials. Please try again.");
       }
