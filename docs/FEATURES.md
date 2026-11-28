@@ -24,26 +24,26 @@ The primary goal of Exam Arena is to provide a robust, scalable system that allo
 ## 🚀 Core Features & To-Do List
 
 ### 1. Test Creation & Management
-- [ ] Support for multiple exam types (JEE Mains, NEET, custom).
-- [ ] **Privacy Controls:** Test papers can be marked *Public* or *Private* (accessible via a unique secure key).
-- [ ] Question bank with categories and difficulty levels.
+- [x] Support for multiple exam types (JEE Mains, NEET, custom, plus midterm/final/quiz/assignment/mock).
+- [x] **Privacy Controls:** Test papers can be marked *Public* or *Private* (private exams require a bcrypt-hashed access password).
+- [x] Question bank with categories and difficulty levels (`/api/v1/questions/bank`, reuse across a teacher's or school's exams).
 - [ ] AI Question Paper Generation: Teachers can upload a PDF with a question paper and an answer key. The system will automatically parse the document and generate the digital question paper and answer key within the platform.
 
 ### 2. Secure Exam Environment (Proctoring)
-- [ ] **Lockdown Mode:** Prevent screen switching or tab switching during the exam.
+- [x] **Lockdown Mode:** Tab/window switches are counted; the attempt is auto-submitted at the warning limit (enforced client- and server-side).
 - [ ] **Live Monitoring:** Camera and microphone tracking to detect suspicious activities.
-- [ ] Full-screen enforcement and disabling of copy-paste/keyboard shortcuts.
+- [x] Full-screen enforcement and disabling of copy/cut/paste/drop and common shortcuts.
 
 ### 3. Automated Grading & AI Evaluation
-- [ ] Automatic calculation of scores for Multiple Choice and standard questions.
+- [x] Automatic calculation of scores for Multiple Choice and standard questions.
 - [ ] **AI Short-Answer Evaluation:** Integration of AI models to contextually evaluate and score subjective/short-answer questions.
-- [ ] Result calculation, score breakdown, and negative marking handling (e.g., for JEE/NEET formats).
+- [x] Result calculation, score breakdown, and negative marking (exam, section and per-question deductions).
 
 ### 4. Reporting & Analytics
-- [ ] Analytics dashboard for students to view their performance.
-- [ ] Dashboard for teachers to monitor aggregate class performance.
-- [ ] **Result Exporting:** Teachers can export exam results and analytics into various formats (Excel/Sheets, PDF, DOCX).
+- [x] Analytics dashboard for students to view their performance.
+- [x] Dashboard for teachers to monitor aggregate class performance.
+- [x] **Result Exporting:** Teachers can export exam results to Excel and PDF (DOCX not implemented).
 
 ### 5. Multi-Tenant Architecture
-- [ ] School segregation handling so multiple schools can use the platform securely and independently.
-- [ ] Class and batch management within each school.
+- [x] School segregation handling so multiple schools can use the platform securely and independently.
+- [x] Class and batch management within each school.

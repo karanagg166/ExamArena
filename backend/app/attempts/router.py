@@ -159,11 +159,17 @@ async def log_proctoring_violation(
     else:
         raise HTTPException(status_code=403, detail="Access denied to this attempt.")
 
-    warning_count = await record_violation(attempt.id, current_user.id, payload)
+    result = await record_violation(
+        attempt.id,
+        current_user.id,
+        payload,
+        enforce_auto_submit=current_user.role == Role.STUDENT,
+    )
     return {
         "message": "Proctoring violation recorded",
         "attemptId": attempt.id,
-        "warningCount": warning_count,
+        "warningCount": result.warning_count,
+        "autoSubmitted": result.auto_submitted,
     }
 
 
