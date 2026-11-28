@@ -34,7 +34,7 @@ async def smoke() -> int:
             text = await provider.generate(
                 LLMRequest(
                     messages=[LLMMessage("user", "Reply with exactly the word: pong")],
-                    purpose="smoke", max_output_tokens=16,
+                    purpose="smoke", max_output_tokens=256,
                 ),
                 timeout=20,
             )
@@ -44,7 +44,7 @@ async def smoke() -> int:
                         LLMMessage("system", "You are a calculator."),
                         LLMMessage("user", "What is 2 + 3? Return JSON."),
                     ],
-                    purpose="smoke", json_schema=SCHEMA, max_output_tokens=64,
+                    purpose="smoke", json_schema=SCHEMA, max_output_tokens=256,
                 ),
                 timeout=20,
             )

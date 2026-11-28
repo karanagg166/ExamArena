@@ -100,6 +100,9 @@ class GroqProvider:
             "temperature": request.temperature,
             "max_completion_tokens": request.max_output_tokens,
         }
+        if self.model.startswith("openai/gpt-oss"):
+            # Reasoning tokens count against max_completion_tokens; keep them small.
+            payload["reasoning_effort"] = "low"
         if request.json_schema is not None:
             if messages and messages[0]["role"] == "system":
                 messages[0]["content"] += schema_instruction(request.json_schema)

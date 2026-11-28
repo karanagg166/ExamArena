@@ -97,8 +97,12 @@ async def run_agent_loop(
             return LoopOutcome(step.answer or "", "final")
 
         signature = f"{step.tool}:{json.dumps(step.args, sort_keys=True, default=str)}"
+        tool = registry.get(step.tool or "")
         if signature in seen:
             observation = fence("tool_result", json.dumps({"error": "Duplicate call; answer now."}))
+        elif tool is not None and tool.kind == "draft" and tool.name in called:
+            # Draft tools are expensive model calls: at most one per run.
+            observation = fence("tool_result", json.dumps({"error": "Drafts already produced; answer now."}))
         else:
             seen.add(signature)
             record, observation = await registry.invoke(
