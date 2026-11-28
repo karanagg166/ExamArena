@@ -54,4 +54,4 @@ httpx
 # Linting and Formatting
 ruff
 black
-mypy
+mypygreenlet>=3.0
