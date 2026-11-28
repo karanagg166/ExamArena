@@ -17,6 +17,14 @@ from app.core.models import (
     StudentExamStatus,
 )
 
+# Attempts closed by the student (SUBMITTED/GRADED) or by the deadline
+# (EXPIRED, scored from saved drafts) are final and may be graded.
+GRADABLE_ATTEMPT_STATUSES = (
+    StudentExamStatus.SUBMITTED,
+    StudentExamStatus.GRADED,
+    StudentExamStatus.EXPIRED,
+)
+
 
 async def _recalculate_attempt_score_and_status(
     student_exam_id: str,
@@ -80,7 +88,7 @@ async def _lock_attempt_for_grading(answer: StudentExamAnswer, session: AsyncSes
         StudentExam.id == answer.studentExamId
     ).with_for_update()
     attempt_status = (await session.execute(stmt)).scalar_one_or_none()
-    if attempt_status not in (StudentExamStatus.SUBMITTED, StudentExamStatus.GRADED):
+    if attempt_status not in GRADABLE_ATTEMPT_STATUSES:
         raise ValueError("Only submitted attempts can be graded.")
 
 
