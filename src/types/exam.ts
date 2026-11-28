@@ -2,7 +2,15 @@ import type { Question, QuestionCreate, QuestionUpsert } from "./question";
 import type { Section, SectionCreate } from "./section";
 
 // ─── Enums (match Prisma) ───────────────────────────────────────────────────
-export type ExamType = "MIDTERM" | "FINAL" | "QUIZ" | "ASSIGNMENT" | "MOCK";
+export type ExamType =
+  | "MIDTERM"
+  | "FINAL"
+  | "QUIZ"
+  | "ASSIGNMENT"
+  | "MOCK"
+  | "JEE_MAINS"
+  | "NEET"
+  | "CUSTOM";
 
 export type Subject =
   | "MATHS"

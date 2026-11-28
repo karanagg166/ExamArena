@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Edit3,
+  Library,
   Calendar,
   Clock,
   FileCheck,
@@ -152,6 +153,11 @@ export default function ExamViewPage() {
               >
                 <FileCheck className="mr-2 h-4 w-4" /> Import Answer Key
               </Button>
+              <Link href={`/teacher/exams/${examId}/questions`}>
+                <Button variant="outline" size="sm">
+                  <Library className="mr-2 h-4 w-4" /> Question Bank
+                </Button>
+              </Link>
               <Link href={`/teacher/exams/${examId}/edit`}>
                 <Button variant="primary" size="sm" className="shadow-glow">
                   <Edit3 className="mr-2 h-4 w-4" /> Edit Exam
