@@ -46,7 +46,7 @@ def test_sanitize_text_xml_escaping():
 def test_generate_exam_results_excel_with_injection_and_unicode():
     exam = MagicMock(spec=Exam)
     exam.id = "ex_101"
-    exam.title = "Physics Midterm & Final <2026>"
+    exam.name = "Physics Midterm & Final <2026>"
     exam.subject = Subject.SCIENCE
     exam.maxMarks = 100
 
@@ -120,7 +120,7 @@ def test_generate_exam_results_excel_with_injection_and_unicode():
 def test_generate_exam_results_excel_empty_results():
     exam = MagicMock(spec=Exam)
     exam.id = "ex_empty"
-    exam.title = "Empty Exam"
+    exam.name = "Empty Exam"
     exam.subject = "MATHEMATICS"
     exam.maxMarks = 50
 
@@ -142,7 +142,7 @@ def test_generate_exam_results_excel_empty_results():
 def test_generate_exam_results_pdf_with_injection_and_unicode():
     exam = MagicMock(spec=Exam)
     exam.id = "ex_202"
-    exam.title = "History Quiz <Ancient & Medieval>"
+    exam.name = "History Quiz <Ancient & Medieval>"
     exam.subject = "HISTORY"
     exam.maxMarks = 50
 
@@ -179,7 +179,7 @@ def test_generate_exam_results_pdf_with_injection_and_unicode():
 def test_generate_exam_results_pdf_empty_results():
     exam = MagicMock(spec=Exam)
     exam.id = "ex_empty_pdf"
-    exam.title = "Empty Exam Results"
+    exam.name = "Empty Exam Results"
     exam.subject = "ENGLISH"
     exam.maxMarks = 100
 
@@ -192,7 +192,7 @@ def test_generate_exam_results_malformed_exam():
     # Test handling when exam.maxMarks is 0 or None
     exam = MagicMock(spec=Exam)
     exam.id = "ex_malformed"
-    exam.title = None
+    exam.name = None
     exam.subject = None
     exam.maxMarks = 0
 
@@ -268,7 +268,7 @@ async def test_export_endpoints_success(mocker):
 
     mock_exam = MagicMock(spec=Exam)
     mock_exam.id = "ex_export_ok"
-    mock_exam.title = "Maths Test"
+    mock_exam.name = "Maths Test"
     mock_exam.subject = Subject.MATHS
     mock_exam.maxMarks = 100
 
@@ -305,3 +305,26 @@ async def test_export_endpoints_success(mocker):
     assert "attachment; filename=\"exam_results_ex_export_ok.pdf\"" in res_pdf.headers["Content-Disposition"]
     assert res_pdf.body.startswith(b"%PDF")
 
+
+
+def test_exports_use_real_exam_name_and_show_proctoring_signals():
+    from PyPDF2 import PdfReader
+
+    exam = Exam(name="Clinic API Design", maxMarks=20)
+    results = [{
+        "studentName": "Sample Student",
+        "status": "SUBMITTED",
+        "warningCount": 2,
+        "marksObtained": 10,
+        "percentage": 50,
+    }]
+    book = openpyxl.load_workbook(io.BytesIO(generate_exam_results_excel(exam, results)))
+    assert book.active["A1"].value == "Exam Results: Clinic API Design"
+    assert book.active["I6"].value == 2
+    assert book["Review Summary"]["B3"].value == 1
+
+    pdf = PdfReader(io.BytesIO(generate_exam_results_pdf(exam, results)))
+    text = " ".join(page.extract_text() for page in pdf.pages)
+    assert "Clinic API Design" in text
+    assert "Pending grading: 1" in text
+    assert "Signals: 2" in text

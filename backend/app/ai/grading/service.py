@@ -1,7 +1,9 @@
 """Service boundary for AI-assisted subjective grading using Cohere."""
 
-import json
+import asyncio
 import logging
+import math
+import re
 from typing import Any
 
 from app.ai.clients.cohere_client import (
@@ -13,6 +15,7 @@ from app.ai.clients.cohere_client import (
 )
 from app.ai.prompts.grading import (
     SYSTEM_AI_GRADING_PROMPT,
+    SYSTEM_AI_MODERATION_PROMPT,
     build_grading_user_prompt,
 )
 from app.ai.schemas.grading import (
@@ -20,9 +23,28 @@ from app.ai.schemas.grading import (
     GradingConfidence,
     RubricGrade,
 )
+from app.ai.grading.tools import AIGradingValidationError, validate_proposal
 from app.core.models import QuestionType
+from app.questions.rubric import normalize_rubric
 
 logger = logging.getLogger(__name__)
+
+MODERATION_DISAGREEMENT = "The two grading agents disagree on one or more criteria."
+BOUNDARY_MARKUP = re.compile(
+    r"</?(?:context|student_answer|question|grading_rubric|reference_answer|teacher_explanation)\b",
+    re.IGNORECASE,
+)
+MAX_CONTEXT_CHARACTERS = 32_000
+AGENT_TIMEOUT_SECONDS = 12
+
+__all__ = [
+    "AIGradingProviderError",
+    "AIGradingService",
+    "AIGradingValidationError",
+    "GradingContextMissingError",
+    "GradingEligibilityError",
+    "validate_grading_eligibility",
+]
 
 
 class GradingEligibilityError(ValueError):
@@ -33,12 +55,6 @@ class GradingEligibilityError(ValueError):
 
 class GradingContextMissingError(ValueError):
     """Raised when both reference answer and rubric are absent, making reliable AI grading impossible."""
-
-    pass
-
-
-class AIGradingValidationError(ValueError):
-    """Raised when the AI returns invalid scores violating server-side grading invariants."""
 
     pass
 
@@ -68,7 +84,7 @@ class AIGradingService:
     """Encapsulates AI grading prompt construction, Cohere execution, and invariant enforcement."""
 
     def __init__(self, client: CohereClient | None = None):
-        self.client = client or CohereClient()
+        self.client = client or CohereClient(max_retries=0, timeout=AGENT_TIMEOUT_SECONDS)
 
     async def grade_subjective_answer(
         self,
@@ -105,8 +121,13 @@ class AIGradingService:
                 "Both reference answer and grading rubric are missing. Teacher manual grading required."
             )
 
+        if not math.isfinite(max_marks) or max_marks <= 0:
+            raise GradingContextMissingError("Question marks must be positive and finite.")
+        try:
+            effective_rubric = normalize_rubric(grading_rubric or [])
+        except ValueError as exc:
+            raise GradingContextMissingError(str(exc)) from exc
         context_warnings: list[str] = []
-        effective_rubric = list(grading_rubric) if has_rubric else []
 
         if not has_rubric and has_reference:
             context_warnings.append("Grading rubric not provided")
@@ -151,7 +172,12 @@ class AIGradingService:
                 warnings=context_warnings,
             )
 
-        # 5. Build prompt payload
+        # Teacher and exam identifiers are intentionally excluded from model context.
+        if sum(len(part or "") for part in (
+            question_text, student_answer, reference_answer, explanation
+        )) > MAX_CONTEXT_CHARACTERS:
+            raise GradingContextMissingError("Grading context is too long. Grade this answer manually.")
+
         user_prompt = build_grading_user_prompt(
             question_text=question_text,
             question_type=qt_str,
@@ -160,166 +186,65 @@ class AIGradingService:
             reference_answer=clean_reference,
             grading_rubric=effective_rubric,
             explanation=explanation,
-            subject=subject,
-            exam_title=exam_title,
         )
 
-        messages = [
-            {"role": "system", "content": SYSTEM_AI_GRADING_PROMPT},
-            {"role": "user", "content": user_prompt},
-        ]
-        schema = AIGradingResult.model_json_schema()
-
-        # 6. Call Cohere
-        try:
-            raw_json, _ = await self.client.extract_structured_json(
-                messages=messages,
-                schema=schema,
-                temperature=0.0,
-            )
-        except CohereConfigurationError as exc:
-            logger.error("Cohere configuration error: %s", exc)
-            raise AIGradingProviderError(
-                f"AI grading configuration error: {exc}"
-            ) from exc
-        except CohereRateLimitError as exc:
-            logger.warning("Cohere rate limit reached during grading: %s", exc)
-            raise AIGradingProviderError(
-                "AI grading service rate limit reached. Please grade manually or retry later."
-            ) from exc
-        except CohereTimeoutError as exc:
-            logger.warning("Cohere request timed out during grading: %s", exc)
-            raise AIGradingProviderError(
-                "AI grading request timed out. Please grade manually or retry later."
-            ) from exc
-        except CohereAPIError as exc:
-            logger.error("Cohere API error during grading: %s", exc)
-            raise AIGradingProviderError(
-                "AI grading provider error encountered."
-            ) from exc
-        except Exception as exc:
-            logger.error("Unexpected error invoking Cohere grading: %s", exc)
-            raise AIGradingProviderError(f"AI grading provider failed: {exc}") from exc
-
-        # 7. Parse and validate structured output (Part 10)
-        try:
-            data = json.loads(raw_json)
-            result = AIGradingResult.model_validate(data)
-        except Exception as exc:
-            logger.error("Malformed structured output from Cohere: %s", exc)
-            raise AIGradingValidationError(
-                f"AI grading returned invalid structured output: {exc}"
-            ) from exc
-
-        # 8. Server-side Score Invariants and Normalization (Parts 11, 12)
-        import math
-
-        if not math.isfinite(result.suggested_marks):
-            raise AIGradingValidationError(
-                "AI suggested total marks is not a valid finite number"
-            )
-
-        # Build trusted criteria map from server-defined effective rubric
-        trusted_criteria_map = {
-            c.get("criterion", "").strip(): float(c.get("marks", 0.0))
-            for c in effective_rubric
-        }
-
-        # Track returned criteria to enforce 1:1 matching
-        returned_criteria_counts: dict[str, int] = {}
-        for item in result.rubric_breakdown:
-            crit_name = item.criterion.strip()
-            returned_criteria_counts[crit_name] = (
-                returned_criteria_counts.get(crit_name, 0) + 1
-            )
-
-            if not math.isfinite(item.awarded_marks) or not math.isfinite(
-                item.max_marks
-            ):
-                raise AIGradingValidationError(
-                    f"Criterion '{item.criterion}' contains non-finite numeric marks"
-                )
-
-        # Check for duplicate criteria
-        for crit_name, count in returned_criteria_counts.items():
-            if count > 1:
-                raise AIGradingValidationError(
-                    f"Duplicate criterion '{crit_name}' found in AI grading breakdown"
-                )
-
-        # Check for hallucinated/invented criteria
-        for crit_name in returned_criteria_counts:
-            if crit_name not in trusted_criteria_map:
-                raise AIGradingValidationError(
-                    f"AI grading invented unknown criterion '{crit_name}' not in trusted rubric"
-                )
-
-        # Check for missing criteria
-        for crit_name in trusted_criteria_map:
-            if crit_name not in returned_criteria_counts:
-                raise AIGradingValidationError(
-                    f"Missing required rubric criterion '{crit_name}' in AI grading breakdown"
-                )
-
-        # Validate each criterion's maximum marks and awarded bounds
-        for item in result.rubric_breakdown:
-            crit_name = item.criterion.strip()
-            trusted_max = trusted_criteria_map[crit_name]
-            if abs(item.max_marks - trusted_max) > 0.05:
-                raise AIGradingValidationError(
-                    f"Criterion '{crit_name}' max marks ({item.max_marks}) altered from trusted rubric ({trusted_max})"
-                )
-            item.max_marks = trusted_max
-
-            if item.awarded_marks < 0:
-                raise AIGradingValidationError(
-                    f"Invalid negative marks awarded on criterion '{item.criterion}': {item.awarded_marks}"
-                )
-            if item.awarded_marks > item.max_marks:
-                # Allow tiny floating drift (e.g. 1.0001 vs 1.0)
-                if item.awarded_marks - item.max_marks <= 0.05:
-                    item.awarded_marks = item.max_marks
-                else:
-                    raise AIGradingValidationError(
-                        f"Criterion '{item.criterion}' awarded marks ({item.awarded_marks}) exceeds criterion max ({item.max_marks})"
-                    )
-
-        # Check total vs rubric sum
-        calculated_sum = round(
-            sum(item.awarded_marks for item in result.rubric_breakdown), 2
+        trusted_criteria = {item["criterion"]: item["marks"] for item in effective_rubric}
+        result = await self._run_agent(
+            SYSTEM_AI_GRADING_PROMPT, user_prompt, trusted_criteria, max_marks,
         )
-        diff = abs(calculated_sum - result.suggested_marks)
+        review = await self._run_agent(
+            SYSTEM_AI_MODERATION_PROMPT, user_prompt, trusted_criteria, max_marks,
+        )
 
-        if diff <= 0.05:
-            # Deterministically align suggested_marks with sum of rubric items
-            result.suggested_marks = calculated_sum
-        else:
-            raise AIGradingValidationError(
-                f"Inconsistent AI scoring: rubric sum ({calculated_sum}) does not match suggested total ({result.suggested_marks})"
-            )
-
-        # Enforce question max marks bounds
-        if result.suggested_marks < 0:
-            raise AIGradingValidationError(
-                f"Suggested total marks cannot be negative: {result.suggested_marks}"
-            )
-
+        reviewed_marks = {item.criterion: item.awarded_marks for item in review.rubric_breakdown}
+        if any(
+            abs(item.awarded_marks - reviewed_marks[item.criterion]) > 0.05
+            for item in result.rubric_breakdown
+        ):
+            result.confidence = GradingConfidence.LOW
+            context_warnings.append(MODERATION_DISAGREEMENT)
+        if BOUNDARY_MARKUP.search(clean_student_answer):
+            result.confidence = GradingConfidence.LOW
+            context_warnings.append("The answer contains grading delimiters. Review it manually.")
+        if rubric_sum > max_marks:
+            result.confidence = GradingConfidence.LOW
         if result.suggested_marks > max_marks:
             result.suggested_marks = float(max_marks)
             context_warnings.append(
                 f"AI suggested marks capped to question maximum marks ({max_marks})."
             )
 
-        result.max_marks = float(max_marks)
-
-        # Merge context warnings
-        for w in context_warnings:
-            if w not in result.warnings:
-                result.warnings.append(w)
-
-        # Degrade confidence if critical reference/rubric context was incomplete
+        confidence_order = (GradingConfidence.LOW, GradingConfidence.MEDIUM, GradingConfidence.HIGH)
+        result.confidence = min(result.confidence, review.confidence, key=confidence_order.index)
         if not has_rubric or not has_reference:
-            if result.confidence == GradingConfidence.HIGH:
-                result.confidence = GradingConfidence.MEDIUM
-
+            result.confidence = min(result.confidence, GradingConfidence.MEDIUM, key=confidence_order.index)
+        result.warnings = list(dict.fromkeys([*context_warnings, *result.warnings]))
         return result
+
+    async def _run_agent(
+        self,
+        instructions: str,
+        prompt: str,
+        trusted_criteria: dict[str, float],
+        max_marks: float,
+    ) -> AIGradingResult:
+        try:
+            async with asyncio.timeout(AGENT_TIMEOUT_SECONDS):
+                raw_json, _ = await self.client.extract_structured_json(
+                    messages=[
+                        {"role": "system", "content": instructions},
+                        {"role": "user", "content": prompt},
+                    ],
+                    schema=AIGradingResult.model_json_schema(),
+                    temperature=0.0,
+                )
+        except CohereRateLimitError as exc:
+            raise AIGradingProviderError("AI grading service rate limit reached.") from exc
+        except (CohereConfigurationError, CohereTimeoutError, CohereAPIError, TimeoutError) as exc:
+            logger.warning("Grading provider failure: %s", type(exc).__name__)
+            raise AIGradingProviderError("AI grading service is unavailable.") from exc
+        except Exception as exc:
+            logger.error("Unexpected grading provider failure: %s", type(exc).__name__)
+            raise AIGradingProviderError("AI grading service is unavailable.") from exc
+
+        return validate_proposal(raw_json, trusted_criteria, max_marks)

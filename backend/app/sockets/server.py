@@ -22,7 +22,6 @@ from app.sockets.events.presence import (
 )
 from app.sockets.events.proctoring import (
     create_proctoring_termination_event,
-    create_proctoring_warning_event,
 )
 from app.sockets.manager import manager
 from app.sockets.namespaces import exam_room
@@ -231,22 +230,10 @@ async def exam_websocket_endpoint(websocket: WebSocket, exam_id: str):
                 await manager.broadcast(room, evt, exclude=websocket)
 
             elif event == "proctoring:warning":
-                # Students may only log warnings for their own attempt
-                if user.role == Role.STUDENT:
-                    student_id = profile.id if profile else user.id
-                else:
-                    student_id = str(payload.get("studentId", "")).strip()[:100]
-
-                try:
-                    count = int(payload.get("warningCount", 1))
-                except (ValueError, TypeError):
-                    count = 1
-                count = max(1, min(count, 100))
-                reason = str(payload.get("reason", "Violation detected"))[:255]
-                evt = create_proctoring_warning_event(
-                    exam_id, student_id, count, reason
+                await manager.send_personal_message(
+                    {"event": "error", "error": "Report warnings through the attempt API"},
+                    websocket,
                 )
-                await manager.broadcast(room, evt, exclude=websocket)
 
             elif event == "proctoring:terminate":
                 # Privileged action: students cannot trigger exam termination

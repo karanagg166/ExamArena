@@ -1,3 +1,4 @@
+from asyncio import to_thread
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status  # type: ignore
@@ -297,13 +298,16 @@ async def export_exam_results_excel_endpoint(
 
     await require_exam_manager(current_user, exam)
     results = await crud.get_exam_results(exam_id)
-    excel_bytes = generate_exam_results_excel(exam, results)
+    excel_bytes = await to_thread(generate_exam_results_excel, exam, results)
 
     clean_filename = f"exam_results_{exam_id}.xlsx"
     return Response(
         content=excel_bytes,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f'attachment; filename="{clean_filename}"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="{clean_filename}"',
+            "Cache-Control": "private, no-store",
+        },
     )
 
 
@@ -319,13 +323,16 @@ async def export_exam_results_pdf_endpoint(
 
     await require_exam_manager(current_user, exam)
     results = await crud.get_exam_results(exam_id)
-    pdf_bytes = generate_exam_results_pdf(exam, results)
+    pdf_bytes = await to_thread(generate_exam_results_pdf, exam, results)
 
     clean_filename = f"exam_results_{exam_id}.pdf"
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{clean_filename}"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="{clean_filename}"',
+            "Cache-Control": "private, no-store",
+        },
     )
 
 

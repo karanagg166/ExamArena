@@ -157,9 +157,26 @@ describe('useProctoring', () => {
       '/api/v1/attempts/attempt-xyz-123/proctoring-violation',
       expect.objectContaining({
         violationType: 'Switched tab or minimized window',
-        details: expect.objectContaining({ warningCount: 1 }),
-      })
+        eventId: expect.any(String),
+      }),
+      { timeout: 5000 },
     );
+  });
+
+
+  it('uses a higher server count after another tab reported a signal', async () => {
+    vi.mocked(api.post).mockResolvedValueOnce({ data: { warningCount: 3 } });
+    const { result } = renderHook(() => useProctoring({
+      maxWarnings: 3, attemptId: 'attempt-xyz-123', onWarning, onAutoSubmit, enabled: true,
+    }));
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    expect(result.current.warningCount).toBe(3);
+    expect(onAutoSubmit).toHaveBeenCalledTimes(1);
   });
 
   it('respects initialWarningCount across refresh/resume', () => {
