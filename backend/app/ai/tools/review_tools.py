@@ -27,6 +27,7 @@ from app.core.models import (
     StudentExamStatus,
     User,
 )
+from app.grading.crud import GRADABLE_ATTEMPT_STATUSES
 from app.grading.permissions import require_answer_grading_access
 
 STAFF = frozenset({"TEACHER", "PRINCIPAL", "ADMIN"})
@@ -67,7 +68,7 @@ async def get_answer_for_grading(ctx: AgentContext, args: AnswerArgs) -> ToolRes
 async def propose_grade(ctx: AgentContext, args: AnswerArgs) -> ToolResult:
     answer, _ = await require_answer_grading_access(ctx.user, args.answer_id, ctx.session)
     attempt = answer.studentExam
-    if attempt is None or attempt.status not in (StudentExamStatus.SUBMITTED, StudentExamStatus.GRADED):
+    if attempt is None or attempt.status not in GRADABLE_ATTEMPT_STATUSES:
         raise HTTPException(409, "Only submitted attempts can be graded.")
     if answer.questionType not in SUBJECTIVE:
         raise HTTPException(400, "Only subjective answers need a grading draft.")
