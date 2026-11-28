@@ -91,7 +91,14 @@ async def update_my_student_data(
     student_data.rollNo = None
     student_data.classId = None
     student_data.schoolId = None
-    return await update_student(current_user.id, student_data)
+    return await _update_or_conflict(current_user.id, student_data)
+
+
+async def _update_or_conflict(user_id: str, student_data: StudentUpdate):
+    try:
+        return await update_student(user_id, student_data)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
 async def _require_student_access(current_user, student, db):
@@ -142,7 +149,7 @@ async def update_student_by_id_endpoint(
 
     await _require_student_access(current_user, student, db)
 
-    return await update_student(student.userId, student_data)
+    return await _update_or_conflict(student.userId, student_data)
 
 
 @router.get("/{student_id}/exams", response_model=list[StudentExamHistoryItem])

@@ -10,6 +10,7 @@ from app.students.schemas import (
     StudentListItemResponse,
     StudentUpdate,
 )
+from app.users.crud import ensure_email_available
 
 
 async def get_student_by_user_id(user_id: str, session: AsyncSession | None = None):
@@ -234,6 +235,8 @@ async def update_student(
     update_dict.pop("classId", None)
 
     async def _do_update(s: AsyncSession):
+        if user_data and user_data.get("email"):
+            await ensure_email_available(s, user_id, user_data["email"])
         if user_data:
             user_stmt = select(User).where(User.id == user_id)
             user = (await s.execute(user_stmt)).scalar_one_or_none()

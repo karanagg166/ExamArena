@@ -3,10 +3,12 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+import app.core.database as db
 from app.api.deps import enforce_rbac_permission, get_current_user
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
 from app.core.models import Role
+from app.core.school_access import require_school_admin
 from app.principals.crud import (
     create_principal,
     get_principal_by_teacher_id,
@@ -98,8 +100,15 @@ async def update_my_school_profile(
     school_data: SchoolUpdateRequest,
     current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
-    """Update the current user's school."""
+    """Update the current user's school (its principal or a platform admin only)."""
     school = await get_current_user_school(current_user)
+    is_owner = school.createdBy == current_user.id and current_user.role in (
+        Role.PRINCIPAL,
+        Role.ADMIN,
+    )
+    if not is_owner:
+        async with db.get_session() as session:
+            await require_school_admin(current_user, school.id, session)
     updated_school = await crud.update_school(school.id, school_data)
     if not updated_school:
         raise HTTPException(status_code=500, detail="Failed to update school.")
@@ -119,8 +128,15 @@ async def update_my_school_profile(
 async def delete_my_school_profile(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
-    """Delete the current user's school."""
+    """Delete the current user's school. Only its owner or a platform admin may."""
     school = await get_current_user_school(current_user)
+    if current_user.role != Role.ADMIN and (
+        current_user.role != Role.PRINCIPAL or school.createdBy != current_user.id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the school's owner can delete the school.",
+        )
     await crud.delete_school(school.id)
     await record_audit_event(
         action=AuditAction.SCHOOL_DELETED,
@@ -204,10 +220,15 @@ async def get_classes_for_school(
     school_id: str,
     current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
-    """Get all classes that belong to a school."""
-    del current_user
+    """Get classes of a school, with the same scoping as /classes/school/{id}.
+
+    Class rows carry join codes, so outsiders must not enumerate them.
+    """
+    from app.school_class.router import get_classes_for_school as scoped_classes
+
     school = await crud.get_school_by_id(school_id)
     if not school:
         raise HTTPException(status_code=404, detail="School not found.")
 
-    return await get_school_classes_by_school_id(school_id)
+    classes = await scoped_classes(school_id, current_user)
+    return [c.model_dump() if hasattr(c, "model_dump") else c for c in classes]

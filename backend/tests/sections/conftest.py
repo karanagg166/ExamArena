@@ -33,6 +33,11 @@ def mock_sections_db(mocker):
             "app.sections.router.get_teacher_by_user_id",
             new_callable=AsyncMock,
         ),
+        "can_view_exam_metadata": mocker.patch(
+            "app.sections.router.can_view_exam_metadata",
+            new_callable=AsyncMock,
+            return_value=True,
+        ),
         "get_exam_by_id": mocker.patch(
             "app.sections.router.exam_crud.get_exam_by_id",
             new_callable=AsyncMock,

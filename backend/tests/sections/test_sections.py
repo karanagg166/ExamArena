@@ -181,6 +181,20 @@ class TestSectionsApi:
         assert response.status_code == 200
         assert response.json()["id"] == fake_section.id
 
+    async def test_get_sections_hidden_from_non_viewers(
+        self, client, override_auth, mock_sections_db
+    ):
+        """Regression: any logged-in user could read any exam's sections."""
+        override_auth(role="STUDENT")
+        mock_sections_db["can_view_exam_metadata"].return_value = False
+        mock_sections_db["get_section_by_id"].return_value = make_fake_section()
+
+        listing = await client.get("/api/v1/sections/exam/clxfake_exam_001")
+        single = await client.get("/api/v1/sections/clxfake_section_001")
+        assert listing.status_code == 404
+        assert single.status_code == 404
+        mock_sections_db["get_sections_by_exam"].assert_not_awaited()
+
     async def test_get_section_not_found(self, client, override_auth, mock_sections_db):
         override_auth(role="TEACHER")
         mock_sections_db["get_section_by_id"].return_value = None

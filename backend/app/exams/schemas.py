@@ -17,6 +17,10 @@ class ExamType(StrEnum):
     QUIZ = "QUIZ"
     ASSIGNMENT = "ASSIGNMENT"
     MOCK = "MOCK"
+    # Competitive-exam formats (typically +4/-1 marking) and free-form.
+    JEE_MAINS = "JEE_MAINS"
+    NEET = "NEET"
+    CUSTOM = "CUSTOM"
 
 
 class Subject(StrEnum):

@@ -45,7 +45,7 @@ export default function ExamsDiscoveryPage() {
       });
 
       const response = await api.get(
-        `/api/v1/exams/public/?${params.toString()}`
+        `/api/v1/exams/public?${params.toString()}`
       );
 
       setExams(response.data);

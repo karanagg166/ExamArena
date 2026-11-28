@@ -54,7 +54,7 @@ export const useSchoolClassStore = create<SchoolClassState>((set) => ({
   createClass: async (data) => {
     set({ loading: true, error: "" });
     try {
-      const res = await api.post("/api/v1/classes/", {
+      const res = await api.post("/api/v1/classes", {
         name: data.name,
         year: data.year,
         section: data.section,

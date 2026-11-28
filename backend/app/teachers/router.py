@@ -3,6 +3,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.api.deps import get_current_user
+from app.core.models import Role
+from app.school.crud import get_school_by_user_id
 from app.teachers.crud import (
     create_teacher,
     get_all_qualifications,
@@ -27,12 +29,23 @@ from app.users.schemas import UserResponse
 router = APIRouter(prefix="/api/v1/teachers", tags=["teachers"])
 
 
+async def _viewer_school_id(current_user: UserResponse) -> str | None:
+    school = await get_school_by_user_id(current_user.id)
+    return school.id if school else None
+
+
 @router.get("", response_model=list[TeacherListItemResponse])
 async def fetch_teachers(
     filters: Annotated[TeacherFilterParams, Depends()],
-    _current_user: Annotated[UserResponse, Depends(get_current_user)],
+    current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
-    return await get_teachers(filters)
+    """List teachers in the caller's own school (platform admins see all)."""
+    if current_user.role == Role.ADMIN:
+        return await get_teachers(filters)
+    school_id = await _viewer_school_id(current_user)
+    if not school_id:
+        return []
+    return await get_teachers(filters, school_id=school_id)
 
 
 @router.post("", response_model=TeacherResponse, status_code=status.HTTP_201_CREATED)
@@ -41,6 +54,11 @@ async def create_my_teacher_profile(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
     """Create teacher profile for the currently logged-in user"""
+    if current_user.role not in (Role.TEACHER, Role.PRINCIPAL, Role.ADMIN):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only staff accounts can create a teacher profile.",
+        )
     existing = await get_teacher_by_user_id(current_user.id)
     if existing:
         raise HTTPException(
@@ -88,7 +106,10 @@ async def update_my_teacher_data(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Teacher profile not found"
         )
-    return await update_teacher(current_user.id, teacher_data)
+    try:
+        return await update_teacher(current_user.id, teacher_data)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
 @router.get("/qualifications", response_model=list[str])
@@ -108,11 +129,16 @@ async def get_teacher_by_id(
     teacher_id: str,
     current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
-    """Get teacher data by primary ID"""
-    del current_user
+    """Get a teacher's profile: self, same-school users, or platform admins."""
     teacher = await crud_get_teacher_by_id(teacher_id)
     if not teacher:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Teacher not found"
         )
+    if current_user.role != Role.ADMIN and teacher.userId != current_user.id:
+        school_id = await _viewer_school_id(current_user)
+        if not school_id or teacher.schoolId != school_id:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Teacher not found"
+            )
     return teacher

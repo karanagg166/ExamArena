@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
+from app.core.models import Subject
+
 
 class SchoolClassBase(BaseModel):
     name: str
@@ -56,3 +58,4 @@ class AssignStudentRequest(BaseModel):
 
 class AssignTeacherRequest(BaseModel):
     teacherId: str
+    subject: Subject | None = None

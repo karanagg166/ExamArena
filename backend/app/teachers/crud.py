@@ -13,6 +13,7 @@ from app.teachers.schemas import (
     TeacherListItemResponse,
     TeacherUpdate,
 )
+from app.users.crud import ensure_email_available
 
 
 async def get_teacher_by_user_id(user_id: str, session: AsyncSession | None = None):
@@ -90,12 +91,17 @@ def _contains_ci(source: str | None, target: str | None) -> bool:
 
 
 async def get_teachers(
-    filters: TeacherFilterParams, session: AsyncSession | None = None
+    filters: TeacherFilterParams,
+    session: AsyncSession | None = None,
+    *,
+    school_id: str | None = None,
 ) -> list[TeacherListItemResponse]:
-    """Get teachers with filters"""
+    """Get teachers with filters, optionally restricted to one school."""
 
     async def _do_get_all(s: AsyncSession):
         stmt = select(Teacher).options(selectinload(Teacher.user))
+        if school_id is not None:
+            stmt = stmt.where(Teacher.schoolId == school_id)
 
         if filters.department:
             stmt = stmt.where(Teacher.department.ilike(f"%{filters.department}%"))
@@ -196,6 +202,8 @@ async def update_teacher(
     teacher_fields.update(update_dict)
 
     async def _do_update(s: AsyncSession):
+        if user_data and user_data.get("email"):
+            await ensure_email_available(s, user_id, user_data["email"])
         if user_data:
             user_stmt = select(User).where(User.id == user_id)
             user = (await s.execute(user_stmt)).scalar_one_or_none()

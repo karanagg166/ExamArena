@@ -56,6 +56,18 @@ export const useProctoring = ({
         }
     }, [initialWarningCount])
 
+    // A resumed attempt that already reached the limit (e.g. the page was
+    // reloaded right after the last violation) must still be auto-submitted.
+    const resumeSubmittedRef = useRef(false)
+    useEffect(() => {
+        if (!enabled || resumeSubmittedRef.current) return
+        if (warningRef.current >= maxWarningsRef.current) {
+            resumeSubmittedRef.current = true
+            enabledRef.current = false
+            onAutoSubmitRef.current?.()
+        }
+    }, [enabled, initialWarningCount])
+
     // ── Enter Fullscreen ───────────────────────────────────────────
     const enterFullscreen = useCallback(async () => {
         try {
@@ -199,8 +211,11 @@ export const useProctoring = ({
             e.preventDefault()
         }
 
-        // ── 7. Copy Disabled ─────────────────────────────────────────
-        const handleCopy = (e: ClipboardEvent) => {
+        // ── 7. Clipboard Disabled (copy, cut and paste, incl. menu/drag paths) ──
+        const handleClipboard = (e: ClipboardEvent) => {
+            e.preventDefault()
+        }
+        const handleDrop = (e: DragEvent) => {
             e.preventDefault()
         }
 
@@ -210,7 +225,10 @@ export const useProctoring = ({
         document.addEventListener("contextmenu", handleContextMenu)
         document.addEventListener("keydown", handleKeyDown)
         document.addEventListener("selectstart", handleSelectStart)
-        document.addEventListener("copy", handleCopy)
+        document.addEventListener("copy", handleClipboard)
+        document.addEventListener("cut", handleClipboard)
+        document.addEventListener("paste", handleClipboard)
+        document.addEventListener("drop", handleDrop)
         window.addEventListener("blur", handleWindowBlur)
 
         // ── Check current fullscreen state on mount ──────────────────
@@ -223,7 +241,10 @@ export const useProctoring = ({
             document.removeEventListener("contextmenu", handleContextMenu)
             document.removeEventListener("keydown", handleKeyDown)
             document.removeEventListener("selectstart", handleSelectStart)
-            document.removeEventListener("copy", handleCopy)
+            document.removeEventListener("copy", handleClipboard)
+            document.removeEventListener("cut", handleClipboard)
+            document.removeEventListener("paste", handleClipboard)
+            document.removeEventListener("drop", handleDrop)
             window.removeEventListener("blur", handleWindowBlur)
 
             // Exit fullscreen when exam done

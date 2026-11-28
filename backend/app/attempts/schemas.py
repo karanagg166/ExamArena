@@ -179,6 +179,8 @@ class ExamScoreboardItem(BaseModel):
     warningCount: int = 0
     startedAt: datetime | None = None
     submittedAt: datetime | None = None
+    # Finished (submitted or deadline-expired) attempts with answers awaiting grading.
+    hasPendingGrading: bool = False
 
     class Config:
         from_attributes = True
