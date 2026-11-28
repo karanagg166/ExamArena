@@ -439,21 +439,17 @@ async def has_pending_subjective_answers(
     """Check if any student submission for this exam has subjective answers still pending grading."""
 
     async def _do_check(s: AsyncSession) -> bool:
-        from app.core.models import (
-            GradingStatus,
-            StudentExam,
-            StudentExamAnswer,
-            StudentExamStatus,
-        )
+        from app.core.models import GradingStatus, StudentExam, StudentExamAnswer
+        from app.grading.crud import GRADABLE_ATTEMPT_STATUSES
 
         stmt = (
             select(StudentExamAnswer.id)
             .join(StudentExamAnswer.studentExam)
             .where(
                 StudentExam.examId == exam_id,
-                StudentExam.status.in_(
-                    [StudentExamStatus.SUBMITTED, StudentExamStatus.GRADED]
-                ),
+                # EXPIRED attempts are scored from drafts and still gradable, so
+                # their pending subjective answers also block releasing results.
+                StudentExam.status.in_(GRADABLE_ATTEMPT_STATUSES),
                 StudentExamAnswer.gradingStatus == GradingStatus.PENDING,
             )
             .limit(1)
@@ -493,6 +489,11 @@ async def get_exam_results(
     exam_id: str, session: AsyncSession | None = None
 ) -> list[dict]:
     """Get all student attempt results for an exam with ranking, marks, and percentages."""
+    from app.attempts.completion import (
+        attempts_with_pending_grading,
+        is_finished,
+        is_pending_grading,
+    )
     from app.core.models import Student, StudentExam
 
     async def _do_get(s: AsyncSession):
@@ -509,6 +510,9 @@ async def get_exam_results(
             .order_by(StudentExam.marksObtained.desc(), StudentExam.id.asc())
         )
         results = (await s.execute(stmt)).scalars().all()
+        # Finished attempts rank first; in-progress attempts follow unranked by score.
+        results = sorted(results, key=lambda se: not is_finished(se.status))
+        pending_ids = await attempts_with_pending_grading(s, [se.id for se in results])
         items = []
         for i, se in enumerate(results):
             student = se.student
@@ -531,6 +535,9 @@ async def get_exam_results(
                     "warningCount": se.warningCount,
                     "startedAt": se.startedAt,
                     "submittedAt": se.submittedAt,
+                    "hasPendingGrading": is_pending_grading(
+                        se.status, se.id, pending_ids
+                    ),
                 }
             )
         return items

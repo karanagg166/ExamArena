@@ -160,11 +160,13 @@ class StudentResultHistoryItem(BaseModel):
     examCode: str
     subject: str
     date: datetime | None = None
-    marksObtained: float
+    # None when a student views an exam whose results are not released yet.
+    marksObtained: float | None = None
     maxMarks: int
-    percentage: float
+    percentage: float | None = None
     status: str
     isFinalized: bool
+    isResultsReleased: bool = False
     classId: str | None = None
     className: str | None = None
 
