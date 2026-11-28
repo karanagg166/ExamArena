@@ -23,6 +23,7 @@ import {
   Moon,
   MessageSquare,
   Award,
+  BarChart3,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -48,6 +49,7 @@ const navItemsByRole: Record<UserRole, NavItem[]> = {
     { label: "Take Exam", href: "/exams", icon: Search, matchPrefix: "/exams" },
     { label: "My Assessments", href: "/student/exams", icon: ClipboardList },
     { label: "Results & Scores", href: "/student/exams?tab=results", icon: Award },
+    { label: "My Analytics", href: "/student/analytics", icon: BarChart3, matchPrefix: "/student/analytics" },
     { label: "My Class", href: "/student/class", icon: GraduationCap, matchPrefix: "/student/class" },
     { label: "Classmates", href: "/students", icon: Users, matchPrefix: "/students" },
     { label: "Teachers", href: "/teachers", icon: BookOpen, matchPrefix: "/teachers" },
@@ -60,6 +62,7 @@ const navItemsByRole: Record<UserRole, NavItem[]> = {
     { label: "Create Exam", href: "/teacher/exams/create", icon: Plus, matchPrefix: "/teacher/exams/create" },
     { label: "My Exams", href: "/teacher/exams", icon: ClipboardList },
     { label: "Exam Results", href: "/teacher/exams?tab=results", icon: Award },
+    { label: "Analytics", href: "/teacher/analytics", icon: BarChart3, matchPrefix: "/teacher/analytics" },
     { label: "Student Requests", href: "/teacher/requests?tab=students", icon: UserCheck, matchPrefix: "/teacher/requests" },
     { label: "My Classes", href: "/teacher/classes", icon: GraduationCap, matchPrefix: "/teacher/classes" },
     { label: "Students", href: "/students", icon: Users, matchPrefix: "/students" },
@@ -75,6 +78,7 @@ const navItemsByRole: Record<UserRole, NavItem[]> = {
     { label: "Create Exam", href: "/teacher/exams/create", icon: Plus, matchPrefix: "/teacher/exams/create" },
     { label: "Exams & Tests", href: "/teacher/exams", icon: ClipboardList },
     { label: "Results & Leaderboards", href: "/teacher/exams?tab=results", icon: Award },
+    { label: "Analytics", href: "/teacher/analytics", icon: BarChart3, matchPrefix: "/teacher/analytics" },
     { label: "Requests & Approvals", href: "/principal/teacher-requests", icon: UserCheck, matchPrefix: "/principal/teacher-requests" },
     { label: "Classes & Rosters", href: "/principal/school/classes", icon: GraduationCap, matchPrefix: "/principal/school/classes" },
     { label: "Students", href: "/students", icon: Users, matchPrefix: "/students" },
