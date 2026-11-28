@@ -20,7 +20,7 @@ from app.ai.extraction.document import (
 from app.ai.schemas.question_paper import (
     ExtractedQuestionPaper,
 )
-from app.api.deps import get_current_user
+from app.api.deps import enforce_rbac_permission, get_current_user
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
 from app.core.config import settings
@@ -131,6 +131,7 @@ async def get_worker_status(
     current_user: Annotated[UserResponse, Depends(get_current_user)] = None,
 ):
     """Diagnostic endpoint to inspect background worker availability and queue health."""
+    enforce_rbac_permission(current_user.role, "question_imports", "create")
     return await check_worker_availability()
 
 
