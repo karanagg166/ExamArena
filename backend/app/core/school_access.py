@@ -81,3 +81,16 @@ async def require_staff_class(
     access = await resolve_staff_access(user, session)
     if not access.permits(school_id, class_id):
         raise HTTPException(403, "Access requires authority for this school and class.")
+
+
+async def require_school_admin(
+    user: UserResponse, school_id: str, session: AsyncSession
+) -> None:
+    """Allow platform admins, or principals with live authority over this school."""
+    if user.role == Role.ADMIN:
+        return
+    if user.role != Role.PRINCIPAL:
+        raise HTTPException(403, "Only the school's principal can manage this school.")
+    access = await resolve_staff_access(user, session)
+    if access.school_id != school_id or access.class_ids is not None:
+        raise HTTPException(403, "Principal authority for this school is required.")
