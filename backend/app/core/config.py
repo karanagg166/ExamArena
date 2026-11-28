@@ -34,6 +34,31 @@ class Settings(BaseSettings):
     COHERE_STUB_MODE: bool = False
     WORKER_SERVICE_NAME: str = "exam-arena-worker"
 
+    # Multi-provider AI agent layer (see app/ai/providers and docs/ai-agents.md)
+    GROQ_API_KEY: str | None = None
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
+    GOOGLE_API_KEY: str | None = None
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-3.8-flash"
+    # auto: stub when COHERE_STUB_MODE or ENVIRONMENT is ci/test, else live providers
+    AI_PROVIDER_MODE: str = "auto"
+    AI_PROVIDER_ORDER: str = "groq,gemini,cohere"
+    AI_REQUEST_TIMEOUT_SECONDS: float = 20.0
+    AI_MAX_RETRIES: int = 1
+    AI_BREAKER_FAILURES: int = 3
+    AI_BREAKER_COOLDOWN_SECONDS: float = 60.0
+    AI_AGENT_MAX_STEPS: int = 4
+    AI_AGENT_MAX_TOKENS: int = 16000
+    AI_AGENT_TIMEOUT_SECONDS: float = 45.0
+    AI_MAX_INPUT_CHARS: int = 4000
+    AI_USER_REQUESTS_PER_MINUTE: int = 12
+    AI_USER_DAILY_TOKEN_BUDGET: int = 150000
+    LANGSMITH_API_KEY: str | None = None
+    # Strings so an empty value in .env never breaks settings loading.
+    LANGSMITH_TRACING: str = ""
+    LANGSMITH_PROJECT: str = "exam-arena"
+    LANGSMITH_ENDPOINT: str = ""
+
     # Search-Sphere RAG Microservice Integration
     SEARCH_SPHERE_URL: str = "http://localhost:8000"
     SEARCH_SPHERE_API_KEY: str | None = None
