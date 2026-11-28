@@ -13,6 +13,7 @@ from app.ai.clients.cohere_client import (
     CohereRateLimitError,
     CohereTimeoutError,
 )
+from app.ai.grading.tools import AIGradingValidationError, validate_proposal
 from app.ai.prompts.grading import (
     SYSTEM_AI_GRADING_PROMPT,
     SYSTEM_AI_MODERATION_PROMPT,
@@ -23,7 +24,6 @@ from app.ai.schemas.grading import (
     GradingConfidence,
     RubricGrade,
 )
-from app.ai.grading.tools import AIGradingValidationError, validate_proposal
 from app.core.models import QuestionType
 from app.questions.rubric import normalize_rubric
 
