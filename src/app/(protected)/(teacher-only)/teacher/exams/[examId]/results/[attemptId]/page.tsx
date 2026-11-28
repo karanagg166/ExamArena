@@ -1,6 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { ProctoringSummaryCard } from "@/components/ai/ProctoringSummaryCard";
 import { TeacherAttemptReview } from "@/components/teacher/grading/TeacherAttemptReview";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -14,10 +15,13 @@ export default function TeacherSubmissionPage() {
   if (user.role !== "TEACHER")
     return <p role="alert">Teacher access required.</p>;
   return (
-    <TeacherAttemptReview
-      key={attemptId}
-      examId={examId}
-      attemptId={attemptId}
-    />
+    <>
+      <TeacherAttemptReview
+        key={attemptId}
+        examId={examId}
+        attemptId={attemptId}
+      />
+      <ProctoringSummaryCard attemptId={attemptId} />
+    </>
   );
 }
