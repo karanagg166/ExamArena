@@ -37,3 +37,7 @@ flowchart LR
 | Proctored assessment | Browser tab/fullscreen events, transport and audit record | Duplicate report, unknown event, cross-student access, closed attempt |
 
 The offline pytest evals script model outputs to verify workflow behavior. They measure guardrail enforcement, routing, and scoring invariants. Provider accuracy requires a separate calibration run on synthetic answers and teacher-labeled expected marks. Cohere's response contract is described in its [structured output documentation](https://docs.cohere.com/v2/docs/structured-outputs).
+
+## Multi-agent layer
+
+Grading now runs through the multi-provider gateway in live mode (Groq, Gemini, Cohere with fallback). It is one of five agents behind the supervisor described in [ai-agents.md](ai-agents.md). The offline eval runner (`python -m app.ai.evals`) replaces the pytest-only calibration as the regression gate for routing, guardrails, leakage and grading agreement.

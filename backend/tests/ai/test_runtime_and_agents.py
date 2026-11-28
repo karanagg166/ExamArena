@@ -226,3 +226,20 @@ def test_advisory_agents_append_notice():
 def test_message_role_type():
     assert LLMMessage("user", "x").role == "user"
     assert NoArgs.model_validate({}) is not None
+
+
+@pytest.mark.asyncio
+async def test_draft_tools_run_at_most_once_per_loop():
+    class Redrafter(Repeater):
+        n = 0
+
+        async def generate(self, request, *, timeout):
+            Redrafter.n += 1
+            if Redrafter.n > 3:
+                return LLMResponse(text='{"action":"final","answer":"done"}', provider="r", model="r")
+            text = json.dumps({"action": "call_tool", "tool": "probe", "args": {"item_id": str(Redrafter.n)}})
+            return LLMResponse(text=text, provider="r", model="r")
+
+    ctx = _context("TEACHER", LLMGateway([Redrafter()]), {})
+    outcome = await run_agent_loop(LoopAgent(), ctx, "go", registry_with(kind="draft"))
+    assert outcome.answer == "done" and len(ctx.tool_calls) == 1

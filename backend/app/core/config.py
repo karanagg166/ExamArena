@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "openai/gpt-oss-120b"
     GOOGLE_API_KEY: str | None = None
     GEMINI_API_KEY: str | None = None
-    GEMINI_MODEL: str = "gemini-3.8-flash"
+    GEMINI_MODEL: str = "gemini-3.1-flash-lite"
     # auto: stub when COHERE_STUB_MODE or ENVIRONMENT is ci/test, else live providers
     AI_PROVIDER_MODE: str = "auto"
     AI_PROVIDER_ORDER: str = "groq,gemini,cohere"
