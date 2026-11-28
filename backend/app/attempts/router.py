@@ -3,8 +3,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 
 import app.attempts.crud as crud
-from app.attempts.proctoring import record_violation
 from app.api.deps import enforce_rbac_permission, get_current_user
+from app.attempts.proctoring import record_violation
 from app.attempts.redaction import redact_attempt_for_student
 from app.attempts.schemas import (
     ProctoringViolationRequest,

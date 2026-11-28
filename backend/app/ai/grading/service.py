@@ -13,17 +13,19 @@ from app.ai.clients.cohere_client import (
     CohereRateLimitError,
     CohereTimeoutError,
 )
+from app.ai.grading.tools import AIGradingValidationError, validate_proposal
+from app.ai.guardrails.injection import detect_injection
 from app.ai.prompts.grading import (
     SYSTEM_AI_GRADING_PROMPT,
     SYSTEM_AI_MODERATION_PROMPT,
     build_grading_user_prompt,
 )
+from app.ai.providers.base import ProviderError, ProviderRateLimited
 from app.ai.schemas.grading import (
     AIGradingResult,
     GradingConfidence,
     RubricGrade,
 )
-from app.ai.grading.tools import AIGradingValidationError, validate_proposal
 from app.core.models import QuestionType
 from app.questions.rubric import normalize_rubric
 
@@ -35,7 +37,8 @@ BOUNDARY_MARKUP = re.compile(
     re.IGNORECASE,
 )
 MAX_CONTEXT_CHARACTERS = 32_000
-AGENT_TIMEOUT_SECONDS = 12
+# Per grading agent; covers gateway fallback across providers.
+AGENT_TIMEOUT_SECONDS = 30
 
 __all__ = [
     "AIGradingProviderError",
@@ -83,8 +86,20 @@ def validate_grading_eligibility(question_type: QuestionType | str) -> None:
 class AIGradingService:
     """Encapsulates AI grading prompt construction, Cohere execution, and invariant enforcement."""
 
-    def __init__(self, client: CohereClient | None = None):
-        self.client = client or CohereClient(max_retries=0, timeout=AGENT_TIMEOUT_SECONDS)
+    def __init__(self, client: Any | None = None):
+        # Any object exposing ``extract_structured_json`` (CohereClient or LLMGateway).
+        # Live: the multi-provider gateway (Groq -> Gemini -> Cohere). Offline/stub mode
+        # keeps the legacy CohereClient so COHERE_STUB_MODE behaviour is unchanged.
+        if client is None:
+            from app.ai.providers.factory import get_llm_gateway
+
+            gateway = get_llm_gateway()
+            client = (
+                gateway
+                if gateway.mode == "live"
+                else CohereClient(max_retries=0, timeout=AGENT_TIMEOUT_SECONDS)
+            )
+        self.client = client
 
     async def grade_subjective_answer(
         self,
@@ -206,6 +221,11 @@ class AIGradingService:
         if BOUNDARY_MARKUP.search(clean_student_answer):
             result.confidence = GradingConfidence.LOW
             context_warnings.append("The answer contains grading delimiters. Review it manually.")
+        elif detect_injection(clean_student_answer, content=True):
+            result.confidence = GradingConfidence.LOW
+            context_warnings.append(
+                "The answer contains instruction-like text aimed at the grader. Review it manually."
+            )
         if rubric_sum > max_marks:
             result.confidence = GradingConfidence.LOW
         if result.suggested_marks > max_marks:
@@ -238,8 +258,11 @@ class AIGradingService:
                     schema=AIGradingResult.model_json_schema(),
                     temperature=0.0,
                 )
-        except CohereRateLimitError as exc:
+        except (CohereRateLimitError, ProviderRateLimited) as exc:
             raise AIGradingProviderError("AI grading service rate limit reached.") from exc
+        except ProviderError as exc:
+            logger.warning("Grading provider failure: %s", type(exc).__name__)
+            raise AIGradingProviderError("AI grading service is unavailable.") from exc
         except (CohereConfigurationError, CohereTimeoutError, CohereAPIError, TimeoutError) as exc:
             logger.warning("Grading provider failure: %s", type(exc).__name__)
             raise AIGradingProviderError("AI grading service is unavailable.") from exc
