@@ -51,7 +51,6 @@ DEFAULT_RBAC_POLICIES: list[tuple[str, str, str]] = [
     ("PRINCIPAL", "question_imports", "*"),
     ("PRINCIPAL", "answer_key_imports", "*"),
     ("PRINCIPAL", "join_requests", "*"),
-    ("PRINCIPAL", "audit", "read"),
     ("PRINCIPAL", "notifications", "*"),
     ("PRINCIPAL", "attempts", "read"),
     ("PRINCIPAL", "profile", "*"),

@@ -65,7 +65,7 @@ export default function SchoolClassCard({
       className="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-sm hover:border-indigo-500/50 hover:bg-zinc-800/80 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden flex flex-col justify-between"
     >
       {/* Accent bar on hover */}
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 to-violet-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+      <div className="absolute top-0 left-0 w-full h-1 bg-[var(--brand)] opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
 
       {/* Header */}
       <div>

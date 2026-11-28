@@ -27,7 +27,7 @@ class TestCasbinRBAC:
         assert check_rbac_permission("PRINCIPAL", "school", "create") is True
         assert check_rbac_permission("PRINCIPAL", "school_classes", "create") is True
         assert check_rbac_permission("PRINCIPAL", "exams", "create") is True
-        assert check_rbac_permission("PRINCIPAL", "audit", "read") is True
+        assert check_rbac_permission("PRINCIPAL", "audit", "read") is False
         assert check_rbac_permission("PRINCIPAL", "attempts", "start") is False
 
     def test_teacher_permissions(self):

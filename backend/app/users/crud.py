@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.core.database as db
 from app.core.models import User
-from app.core.security import hash_password, verify_password
+from app.core.security import hash_password_async, verify_password_async
 from app.users.schemas import UserRequest, UserUpdate
 
 
@@ -39,7 +39,7 @@ async def create_user(
     Creates ONLY the base User account.
     Role-specific profiles (Student, Teacher) must be created in a later step.
     """
-    hashed_password = hash_password(user_data.password)
+    hashed_password = await hash_password_async(user_data.password)
     data_dict = user_data.model_dump(exclude={"password", "role"})
     data_dict["password"] = hashed_password
     data_dict["role"] = user_data.role.value
@@ -63,8 +63,7 @@ async def update_user(
     """Safely updates only the fields the user provided."""
     update_dict = user_data.model_dump(exclude_unset=True)
     update_dict.pop("role", None)
-    if "password" in update_dict and update_dict["password"]:
-        update_dict["password"] = hash_password(update_dict["password"])
+    update_dict.pop("password", None)
 
     async def _do_update(s: AsyncSession):
         user = (
@@ -72,6 +71,15 @@ async def update_user(
         ).scalar_one_or_none()
         if not user:
             return None
+        new_email = update_dict.get("email")
+        if new_email and new_email != user.email:
+            existing = (
+                await s.execute(
+                    select(User).where(User.email == new_email, User.id != user_id)
+                )
+            ).scalar_one_or_none()
+            if existing:
+                raise ValueError("Email already in use")
         if update_dict:
             for key, value in update_dict.items():
                 setattr(user, key, value)
@@ -107,13 +115,13 @@ async def change_user_password(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="User not found",
             )
-        if not verify_password(current_password, user.password):
+        if not await verify_password_async(current_password, user.password):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Incorrect current password",
             )
 
-        user.password = hash_password(new_password)
+        user.password = await hash_password_async(new_password)
         await s.commit()
         return True
 

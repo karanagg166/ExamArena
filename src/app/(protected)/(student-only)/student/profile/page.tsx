@@ -482,7 +482,7 @@ export default function StudentDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Father Details */}
               <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 space-y-3">
-                <h3 className="text-sm font-semibold text-indigo-400 uppercase tracking-wider">
+                <h3 className="text-sm font-semibold text-zinc-200 uppercase tracking-wider">
                   👨 Father&apos;s Details
                 </h3>
                 <div>
@@ -539,7 +539,7 @@ export default function StudentDashboard() {
 
               {/* Mother Details */}
               <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 space-y-3">
-                <h3 className="text-sm font-semibold text-indigo-400 uppercase tracking-wider">
+                <h3 className="text-sm font-semibold text-zinc-200 uppercase tracking-wider">
                   👩 Mother&apos;s Details
                 </h3>
                 <div>
@@ -596,7 +596,7 @@ export default function StudentDashboard() {
 
               {/* Guardian Details */}
               <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 space-y-3">
-                <h3 className="text-sm font-semibold text-indigo-400 uppercase tracking-wider">
+                <h3 className="text-sm font-semibold text-zinc-200 uppercase tracking-wider">
                   🛡️ Guardian Details (Optional)
                 </h3>
                 <div>

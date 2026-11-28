@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import axios from "axios";
 import { api } from "@/lib/axios";
 import { SignUpForm } from "@/types/user";
@@ -36,12 +36,12 @@ type ValidationError = {
 
 const SignUpPage = () => {
   const router = useRouter();
-  const { login } = useAuthStore();
+  const { fetchMe } = useAuthStore();
   const [form, setForm] = useState<SignUpForm>({
     name: "",
     email: "",
-    password: "karan166",
-    confirmPassword: "karan166",
+    password: "",
+    confirmPassword: "",
     phoneNo: "",
     dateOfBirth: "",
     role: "STUDENT",
@@ -128,8 +128,7 @@ const SignUpPage = () => {
 
       setSuccess(true);
       toast.success("Account created successfully");
-      login(form.email, form.password);
-      console.log("Logged in user after signup:", form.role.toLowerCase());
+      await fetchMe();
       router.push(`/signup/${form.role.toLowerCase()}`);
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -178,19 +177,14 @@ const SignUpPage = () => {
         />
       </div>
 
-      <div className="relative z-10 flex min-h-screen items-center justify-center px-4 py-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="w-full max-w-2xl"
-        >
+      <main className="relative z-10 flex min-h-screen items-center justify-center px-4 py-12">
+        <div className="w-full max-w-2xl">
           <GlassCard padding="lg" className="shadow-2xl shadow-indigo-900/10">
             {/* Header */}
             <div className="text-center mb-8">
               <div className="mb-4 flex justify-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-muted)] border border-[var(--accent)]/20">
-                  <UserPlus className="h-7 w-7 text-[var(--accent)]" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-muted)] border border-[var(--brand)]/25">
+                  <UserPlus className="h-7 w-7 text-[var(--brand)]" aria-hidden="true" />
                 </div>
               </div>
               <Badge className="mx-auto mb-3">Step 1 of 2</Badge>
@@ -256,18 +250,19 @@ const SignUpPage = () => {
                       value={form.password}
                       onChange={handleChange}
                       error={touched || form.password ? fieldErrors.password : undefined}
-                      className="pr-10"
+                      className="pr-11"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-3 text-[var(--text-dimmed)] transition-colors hover:text-[var(--text-secondary)] z-10"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-[var(--text-dimmed)] transition-colors hover:text-[var(--text-secondary)] z-10"
                     >
                       {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
                       ) : (
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-4 w-4" aria-hidden="true" />
                       )}
                     </button>
                   </div>
@@ -284,7 +279,7 @@ const SignUpPage = () => {
                       value={form.confirmPassword}
                       onChange={handleChange}
                       error={touched || form.confirmPassword ? fieldErrors.confirmPassword : undefined}
-                      className="pr-10"
+                      className="pr-11"
                       required
                     />
                     <button
@@ -292,12 +287,13 @@ const SignUpPage = () => {
                       onClick={() =>
                         setShowConfirmPassword(!showConfirmPassword)
                       }
-                      className="absolute right-3 top-3 text-[var(--text-dimmed)] transition-colors hover:text-[var(--text-secondary)] z-10"
+                      aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                      className="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-[var(--text-dimmed)] transition-colors hover:text-[var(--text-secondary)] z-10"
                     >
                       {showConfirmPassword ? (
-                        <EyeOff className="h-4 w-4" />
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
                       ) : (
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-4 w-4" aria-hidden="true" />
                       )}
                     </button>
                   </div>
@@ -327,7 +323,7 @@ const SignUpPage = () => {
                     name="role"
                     value={form.role}
                     onChange={handleChange}
-                    className="flex h-10 w-full appearance-none rounded-xl border px-3 py-2 text-sm outline-none transition bg-[rgba(255,255,255,0.04)] border-[var(--border-default)] text-[var(--text-primary)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-muted)]"
+                    className="flex h-10 w-full appearance-none rounded-xl border px-3 py-2 text-sm outline-none transition-[border-color,box-shadow] duration-150 bg-[var(--surface-1)] border-[var(--border-default)] text-[var(--text-primary)] focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand-muted)]"
                   >
                     <option value="STUDENT">Student</option>
                     <option value="TEACHER">Teacher</option>
@@ -399,16 +395,16 @@ const SignUpPage = () => {
 
             <p className="mt-7 text-center text-sm text-[var(--text-muted)]">
               Already have an account?{" "}
-              <a
+              <Link
                 href="/login"
-                className="font-medium text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
+                className="font-medium text-[var(--brand)] transition-colors hover:text-[var(--brand-hover)] hover:underline"
               >
                 Sign in
-              </a>
+              </Link>
             </p>
           </GlassCard>
-        </motion.div>
-      </div>
+        </div>
+      </main>
     </div>
   );
 };

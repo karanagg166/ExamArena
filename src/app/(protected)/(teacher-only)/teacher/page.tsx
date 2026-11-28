@@ -224,7 +224,7 @@ export default function TeacherDashboard() {
                         <ArrowRight className="w-4 h-4 text-[var(--text-dimmed)] group-hover:text-[var(--text-secondary)] transition-colors" />
                       )}
                     </div>
-                    <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5 group-hover:text-indigo-400 transition-colors">
+                    <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5 group-hover:text-[var(--brand)] transition-colors">
                       {link.title}
                     </h3>
                     <p className="text-sm text-[var(--text-muted)] leading-relaxed">
@@ -232,7 +232,7 @@ export default function TeacherDashboard() {
                     </p>
                   </div>
 
-                  <div className="flex items-center text-xs font-semibold text-indigo-400 group-hover:text-indigo-300 pt-1">
+                  <div className="flex items-center text-xs font-semibold text-[var(--brand)] group-hover:text-[var(--brand-hover)] pt-1">
                     Open <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
                   </div>
                 </GlassCard>

@@ -75,7 +75,6 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-6xl animate-fade-in-up space-y-8">
         {/* Welcome Header */}
         <div className="glass-card p-6 md:p-10 relative overflow-hidden rounded-3xl border border-[var(--border-default)]">
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-600/10 via-transparent to-violet-600/10" />
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -712,7 +711,7 @@ function DashboardCard({
               </Badge>
             )}
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)] group-hover:text-indigo-400 transition-colors">
+          <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--brand)] transition-colors">
             {title}
           </h3>
           <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1.5 leading-relaxed">
@@ -720,7 +719,7 @@ function DashboardCard({
           </p>
         </div>
 
-        <div className="flex items-center text-xs font-semibold text-indigo-400 group-hover:text-indigo-300 pt-2">
+        <div className="flex items-center text-xs font-semibold text-[var(--brand)] group-hover:text-[var(--brand-hover)] pt-2">
           Open <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
         </div>
       </GlassCard>

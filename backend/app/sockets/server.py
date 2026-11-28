@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, status
 
 from app.auth.token_blacklist import is_token_blacklisted
+from app.core.config import settings
 from app.core.models import Role
 from app.core.security import decode_token_claims
 from app.exams.crud import get_exam_by_id
@@ -35,9 +37,22 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["sockets"])
 
 
+def is_allowed_ws_origin(websocket: WebSocket) -> bool:
+    headers = getattr(websocket, "headers", None)
+    if not isinstance(headers, Mapping):
+        return True
+    origin = headers.get("origin")
+    if not isinstance(origin, str) or not origin.strip():
+        return True
+    allowed = {
+        o.strip().rstrip("/") for o in settings.ALLOWED_ORIGINS.split(",") if o.strip()
+    }
+    return origin.strip().rstrip("/") in allowed
+
+
 async def authenticate_websocket(websocket: WebSocket) -> UserResponse | None:
-    """Extract and verify JWT credentials from WebSocket query params, cookies, or headers."""
-    token = websocket.query_params.get("token") or websocket.cookies.get("access_token")
+    """Extract and verify JWT credentials from WebSocket cookies, query params, or headers."""
+    token = websocket.cookies.get("access_token") or websocket.query_params.get("token")
     if not token:
         auth_header = websocket.headers.get("authorization")
         if auth_header and auth_header.lower().startswith("bearer "):
@@ -113,6 +128,9 @@ async def authorize_exam_access(
 @router.websocket("/ws")
 async def general_websocket_endpoint(websocket: WebSocket):
     """General WebSocket connection for notifications and presence with tenant-isolated rooms."""
+    if not is_allowed_ws_origin(websocket):
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Origin not allowed")
+        return
     user = await authenticate_websocket(websocket)
     if not user:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Unauthorized")
@@ -160,6 +178,9 @@ async def general_websocket_endpoint(websocket: WebSocket):
 @router.websocket("/ws/exam/{exam_id}")
 async def exam_websocket_endpoint(websocket: WebSocket, exam_id: str):
     """Realtime exam room with strict authentication, RBAC, and tenant boundaries."""
+    if not is_allowed_ws_origin(websocket):
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Origin not allowed")
+        return
     user = await authenticate_websocket(websocket)
     if not user:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Unauthorized")
