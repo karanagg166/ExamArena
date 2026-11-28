@@ -1,5 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// PLAYWRIGHT_PORT lets e2e run against this checkout's own `next start` when
+// another dev server already owns :3000 (reuseExistingServer would otherwise
+// silently test a different app).
+const port = process.env.PLAYWRIGHT_PORT || '3000';
+const baseURL = process.env.PLAYWRIGHT_TEST_BASE_URL || `http://localhost:${port}`;
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 45 * 1000,
@@ -12,7 +18,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: 'list',
   use: {
-    baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:3000',
+    baseURL,
     trace: 'on-first-retry',
   },
   projects: [
@@ -34,8 +40,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm start',
-    url: 'http://localhost:3000',
+    command: `pnpm exec next start -p ${port}`,
+    url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 60 * 1000,
   },
