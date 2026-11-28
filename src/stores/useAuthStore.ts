@@ -11,6 +11,15 @@ interface AuthState {
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   fetchMe: () => Promise<void>;
+  /** Adopt an authenticated user (e.g. from the login response). */
+  setUser: (user: User) => void;
+}
+
+function clearForeignAttempt(userId: string | undefined) {
+  const currentAttemptUserId = useAttemptStore.getState().userId;
+  if (currentAttemptUserId && userId && currentAttemptUserId !== userId) {
+    useAttemptStore.getState().clearAttempt();
+  }
 }
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
@@ -20,9 +29,12 @@ export const useAuthStore = create<AuthState>((set) => ({
   login: async (email, password) => {
     set({ loading: true, error: null });
     try {
-      await api.post("/api/v1/auth/login", { email, password });
-      await useAuthStore.getState().fetchMe();
-      set({ initialized: true });
+      const response = await api.post("/api/v1/auth/login", { email, password });
+      if (response.data?.id) {
+        useAuthStore.getState().setUser(response.data);
+      } else {
+        await useAuthStore.getState().fetchMe();
+      }
     } catch (error: unknown) {
       console.error("Login failed:", error);
       set({ user: null, initialized: true });
@@ -49,17 +61,17 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       const response = await api.get("/api/v1/auth/me");
       const fetchedUser = response.data;
-      const currentAttemptUserId = useAttemptStore.getState().userId;
-      if (currentAttemptUserId && fetchedUser?.id && currentAttemptUserId !== fetchedUser.id) {
-        useAttemptStore.getState().clearAttempt();
-      }
+      clearForeignAttempt(fetchedUser?.id);
       set({ user: fetchedUser, initialized: true });
-      console.log("Fetched user:", response.data);
     } catch (error: unknown) {
       console.error("Failed to fetch user:", error);
       set({ user: null, error: "Failed to fetch user", initialized: true });
     } finally {
       set({ loading: false });
     }
+  },
+  setUser: (user) => {
+    clearForeignAttempt(user?.id);
+    set({ user, initialized: true, loading: false, error: null });
   },
 }));
