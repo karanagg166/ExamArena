@@ -55,3 +55,4 @@ httpx
 ruff
 black
 mypy
+greenlet>=3.0
