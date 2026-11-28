@@ -36,6 +36,7 @@ dependencies = [
     "loguru",
     "sqlmodel",
     "python-multipart",
+    "greenlet>=3.0",
 ]
 
 [dependency-groups]
