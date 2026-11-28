@@ -27,7 +27,8 @@ from app.core.models import (
 )
 
 STUDENT = frozenset({"STUDENT"})
-DONE = (StudentExamStatus.SUBMITTED, StudentExamStatus.GRADED)
+# Closed attempts: submitted by the student, or closed and scored at the deadline.
+DONE = (StudentExamStatus.SUBMITTED, StudentExamStatus.GRADED, StudentExamStatus.EXPIRED)
 
 
 class ExamArgs(ToolArgs):
