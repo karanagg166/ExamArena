@@ -366,6 +366,73 @@ async def test_server_expiry_while_disconnected_rejects_edits(
 
 
 @pytest.mark.asyncio
+async def test_expired_attempt_scores_saved_drafts_and_is_gradable(
+    auth_client_factory, db_session: AsyncSession, exam_concurrency_fixture
+):
+    """Regression: running out of time must not zero the attempt.
+
+    Saved MCQ drafts are auto-scored when the deadline closes the attempt, the
+    late payload is discarded, and the teacher can still grade the subjective
+    answer of the EXPIRED attempt.
+    """
+    fix = exam_concurrency_fixture
+    q1_id, q2_id = fix["q1"].id, fix["q2"].id
+    correct_option_id = fix["opt_correct"].id
+    client = await auth_client_factory(fix["user"])
+
+    start_res = await client.post("/api/v1/attempts/start", json={"examId": fix["exam"].id})
+    attempt_id = start_res.json()["id"]
+
+    saved = await client.put(
+        f"/api/v1/attempts/{attempt_id}/draft",
+        json={
+            "clientSequence": 1,
+            "answers": [
+                {
+                    "questionId": q1_id,
+                    "selectedOptions": [{"optionId": correct_option_id}],
+                },
+                {"questionId": q2_id, "textAnswer": "Plants make sugar."},
+            ],
+        },
+    )
+    assert saved.status_code == 200, saved.text
+
+    db_attempt = (
+        await db_session.execute(select(StudentExam).where(StudentExam.id == attempt_id))
+    ).scalar_one()
+    db_attempt.startedAt = datetime.now(UTC) - timedelta(minutes=25)
+    await db_session.commit()
+
+    late = await client.post(
+        "/api/v1/attempts/submit",
+        json={"id": attempt_id, "answers": []},
+    )
+    assert late.status_code == 400
+    assert "time exceeded" in late.json()["detail"].lower()
+
+    db_session.expire_all()
+    db_attempt = (
+        await db_session.execute(select(StudentExam).where(StudentExam.id == attempt_id))
+    ).scalar_one()
+    assert db_attempt.status == StudentExamStatus.EXPIRED
+    assert db_attempt.marksObtained == 5.0
+    assert db_attempt.submittedAt is not None
+
+    answers = (
+        await db_session.execute(
+            select(StudentExamAnswer).where(StudentExamAnswer.studentExamId == attempt_id)
+        )
+    ).scalars().all()
+    by_question = {a.questionId: a for a in answers}
+    assert by_question[q1_id].marksAwarded == 5.0
+
+    from app.grading.crud import GRADABLE_ATTEMPT_STATUSES
+
+    assert StudentExamStatus.EXPIRED in GRADABLE_ATTEMPT_STATUSES
+
+
+@pytest.mark.asyncio
 async def test_proctoring_and_student_submit_race(
     auth_client_factory, db_session: AsyncSession, exam_concurrency_fixture
 ):

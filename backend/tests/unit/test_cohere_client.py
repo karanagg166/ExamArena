@@ -13,6 +13,14 @@ from app.ai.clients.cohere_client import (
     CohereRateLimitError,
     CohereTimeoutError,
 )
+from app.core.config import settings
+
+
+@pytest.fixture(autouse=True)
+def _real_client_path(monkeypatch):
+    # These tests exercise the real retry/parse path; a COHERE_STUB_MODE=true
+    # environment (used by worker integration jobs) must not short-circuit it.
+    monkeypatch.setattr(settings, "COHERE_STUB_MODE", False)
 
 
 def test_cohere_missing_api_key_raises_configuration_error():
