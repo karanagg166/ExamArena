@@ -10,6 +10,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Search, GraduationCap, Award, ClipboardList, Clock } from "lucide-react";
 import type { Exam } from "@/types";
+import { LoadError } from "@/components/ui/load-error";
+import { getErrorMessage } from "@/lib/error";
+import { isAttemptFinished } from "@/lib/attempt-status";
 
 interface StudentExam extends Exam {
   studentStatus: string;
@@ -25,6 +28,7 @@ function StudentExamsContent() {
 
   const [exams, setExams] = useState<StudentExam[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [filters, setFilters] = useState({
     name: "",
@@ -37,6 +41,7 @@ function StudentExamsContent() {
 
   const fetchExams = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const params = new URLSearchParams();
 
@@ -57,6 +62,7 @@ function StudentExamsContent() {
       setExams(response.data);
     } catch (error) {
       console.error("Failed to fetch student exams:", error);
+      setLoadError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -75,29 +81,15 @@ function StudentExamsContent() {
     }
   };
 
-  const pendingCount = useMemo(
-    () => exams.filter((e) => e.studentStatus === "NOT_ATTEMPTED").length,
-    [exams]
-  );
-  const resultsCount = useMemo(
-    () =>
-      exams.filter(
-        (e) => e.studentStatus !== "NOT_ATTEMPTED" || e.isResultsReleased
-      ).length,
-    [exams]
-  );
+  // "To take" includes attempts to resume; "results" only finished ones
+  // (submitted, graded, or closed by the deadline).
+  const pendingExams = useMemo(() => exams.filter((e) => !isAttemptFinished(e.studentStatus)), [exams]);
+  const finishedExams = useMemo(() => exams.filter((e) => isAttemptFinished(e.studentStatus)), [exams]);
+  const pendingCount = pendingExams.length;
+  const resultsCount = finishedExams.length;
 
-  const displayedExams = useMemo(() => {
-    if (activeTab === "pending") {
-      return exams.filter((e) => e.studentStatus === "NOT_ATTEMPTED");
-    }
-    if (activeTab === "results") {
-      return exams.filter(
-        (e) => e.studentStatus !== "NOT_ATTEMPTED" || e.isResultsReleased
-      );
-    }
-    return exams;
-  }, [exams, activeTab]);
+  const displayedExams =
+    activeTab === "pending" ? pendingExams : activeTab === "results" ? finishedExams : exams;
 
   const hasActiveFilters = Object.values(filters).some(Boolean);
 
@@ -202,6 +194,8 @@ function StudentExamsContent() {
                 <Skeleton key={i} className="h-[280px] w-full rounded-2xl" />
               ))}
             </div>
+          ) : loadError ? (
+            <LoadError title="Could not load your exams" message={loadError} onRetry={() => void fetchExams()} />
           ) : displayedExams.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {displayedExams.map((exam) => (
