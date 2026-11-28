@@ -9,6 +9,7 @@ from app.api.deps import enforce_rbac_permission, get_current_user
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
 from app.core.models import Role
+from app.exams.access import can_view_exam_metadata
 from app.exams.permissions import can_manage_exam
 from app.sections.schemas import (
     SectionCreateRequest,
@@ -49,6 +50,12 @@ async def _require_exam_manager(current_user: UserResponse, exam_id: str) -> Non
         )
 
 
+async def _require_exam_viewer(current_user: UserResponse, exam_id: str) -> None:
+    exam = await exam_crud.get_exam_by_id(exam_id)
+    if not exam or not await can_view_exam_metadata(current_user, exam):
+        raise HTTPException(status_code=404, detail="Exam not found")
+
+
 @router.post("", response_model=SectionResponse, status_code=status.HTTP_201_CREATED)
 async def create_new_section(
     section_data: SectionCreateRequest,
@@ -76,6 +83,7 @@ async def get_exam_sections(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
     """Get all sections for an exam, ordered by sortOrder."""
+    await _require_exam_viewer(current_user, exam_id)
     return await crud.get_sections_by_exam(exam_id)
 
 
@@ -88,6 +96,7 @@ async def get_section(
     section = await crud.get_section_by_id(section_id)
     if not section:
         raise HTTPException(status_code=404, detail="Section not found")
+    await _require_exam_viewer(current_user, section.examId)
     return section
 
 

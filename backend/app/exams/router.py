@@ -11,6 +11,7 @@ from app.attempts.schemas import ExamScoreboardItem
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
 from app.core.models import Role, StudentExamStatus
+from app.exams.access import can_view_exam_metadata
 from app.exams.export import generate_exam_results_excel, generate_exam_results_pdf
 from app.exams.permissions import can_manage_exam, redact_exam_solutions
 from app.exams.schemas import (
@@ -219,7 +220,7 @@ async def get_exam(
     teacher = await get_teacher_by_user_id(current_user.id)
     if can_manage_exam(current_user, teacher, exam):
         return exam
-    if not exam.isPublished:
+    if not await can_view_exam_metadata(current_user, exam):
         raise HTTPException(status_code=404, detail="Exam not found")
     return redact_exam_solutions(exam, include_questions=False)
 

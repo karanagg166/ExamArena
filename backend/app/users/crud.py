@@ -57,6 +57,15 @@ async def create_user(
         return await _do_create(s)
 
 
+async def ensure_email_available(s: AsyncSession, user_id: str, email: str) -> None:
+    """Raise ValueError when another account already uses this email."""
+    existing = await s.scalar(
+        select(User.id).where(User.email == email, User.id != user_id)
+    )
+    if existing:
+        raise ValueError("Email already in use")
+
+
 async def update_user(
     user_id: str, user_data: UserUpdate, session: AsyncSession | None = None
 ) -> User | None:
