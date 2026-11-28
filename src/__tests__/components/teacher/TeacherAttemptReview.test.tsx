@@ -2,7 +2,7 @@ import React from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TeacherAttemptReview } from "@/components/teacher/grading/TeacherAttemptReview";
-import TeacherSubmissionPage from "@/app/(protected)/(teacher-only)/teacher/exams/[examId]/results/[attemptId]/page";
+import TeacherSubmissionPage from "@/app/(protected)/(exam-staff)/teacher/exams/[examId]/results/[attemptId]/page";
 import { api } from "@/lib/axios";
 import { gradingApi } from "@/lib/api/grading";
 import type { TeacherAnswerDetail, TeacherAttempt } from "@/types/grading";

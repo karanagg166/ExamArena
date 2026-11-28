@@ -58,7 +58,7 @@ export default function CreateExamPage() {
 
     setLoading(true);
     try {
-      await api.post("/api/v1/exams/", { ...exam, maxMarks });
+      await api.post("/api/v1/exams", { ...exam, maxMarks });
       router.push("/teacher/exams");
     } catch (err: unknown) {
       setErrorText(getErrorMessage(err));

@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import type { ExamType, Subject } from "@/types";
+import { ExamMarkingSettings } from "./ExamMarkingSettings";
 
 interface ExamFormProps {
   exam: {
@@ -181,6 +182,12 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
             </div>
           </div>
         </div>
+
+        <ExamMarkingSettings
+          negativeMarking={exam.negativeMarking}
+          negativeMarks={exam.negativeMarks}
+          onChange={onChange}
+        />
 
         {/* Privacy, Public Exam & Access Password */}
         <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/40 space-y-4">
