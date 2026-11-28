@@ -234,4 +234,43 @@ test.describe('Journeys', () => {
     await expect(page.getByText('Final Grade')).toBeVisible();
     expect(gradeBody).toEqual({ marks: 8, feedback: 'Vivid detail' });
   });
+
+  test('J4: time-up after the deadline lands on the result page, not an error loop', async ({ page }) => {
+    await mockBackendReady(page);
+    await page.route('**/api/v1/auth/me', (route) => json(route, student));
+    const exam = {
+      id: 'exam-t1', name: 'Timed Quiz', description: 'd', type: 'QUIZ', duration: 30, maxMarks: 2,
+      scheduledAt: '2026-01-01T00:00:00Z', isPublished: true, isPublic: true, isResultsReleased: false,
+      questions: [{ id: 'q-t1', questionNumber: 1, text: 'Pick one', questionType: 'MULTIPLE_CHOICE', marks: 2,
+        section: 'Section A', options: [{ id: 'o1', optionNumber: 1, text: 'A' }, { id: 'o2', optionNumber: 2, text: 'B' }] }],
+    };
+    let closed = false;
+    // Started two hours ago: the 30-minute window is long gone.
+    const startedAt = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+    const attempt = () => ({
+      id: 'att-t1', examId: 'exam-t1', studentId: 'stu', status: closed ? 'EXPIRED' : 'IN_PROGRESS', startedAt,
+      draftRevision: 0, warningCount: 0, isResultsReleased: false, marksObtained: null,
+      answers: [{ id: 'ans-t1', questionId: 'q-t1', questionType: 'MULTIPLE_CHOICE', selectedOptions: [] }],
+    });
+    await page.route('**/api/v1/exams/exam-t1', (route) => json(route, exam));
+    await page.route('**/api/v1/exams/student**', (route) =>
+      json(route, [{ ...exam, studentStatus: closed ? 'EXPIRED' : 'NOT_ATTEMPTED', attemptId: closed ? 'att-t1' : null }]),
+    );
+    await page.route('**/api/v1/attempts/start', (route) => json(route, attempt()));
+    await page.route('**/api/v1/attempts/att-t1', (route) => json(route, attempt()));
+    let submits = 0;
+    await page.route('**/api/v1/attempts/submit', (route) => {
+      submits += 1;
+      closed = true;
+      return json(route, { detail: 'Exam submission time exceeded. The deadline for this exam has passed.' }, 400);
+    });
+
+    await page.goto('/student/exams/exam-t1/start');
+    await page.locator('button[role="checkbox"]').first().click();
+    await page.getByRole('button', { name: /begin exam/i }).click();
+
+    await expect(page).toHaveURL(/\/student\/exams\/exam-t1\/result/);
+    await expect(page.getByRole('heading', { name: /exam time expired/i })).toBeVisible();
+    expect(submits).toBe(1);
+  });
 });
