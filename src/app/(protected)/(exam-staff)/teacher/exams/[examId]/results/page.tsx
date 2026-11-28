@@ -34,6 +34,8 @@ interface StudentScoreboardResult {
   percentage: number;
   status: string;
   warningCount?: number;
+  /** Subjective answers still need a teacher grade. */
+  hasPendingGrading?: boolean;
   startedAt: string;
   submittedAt?: string | null;
 }
@@ -377,6 +379,9 @@ export default function ExamResultsLeaderboardPage() {
                         >
                           {row.status}
                         </Badge>
+                        {row.hasPendingGrading && (
+                          <Badge variant="warning" className="ml-1">Grading pending</Badge>
+                        )}
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         {row.attemptId && ["SUBMITTED", "GRADED", "EXPIRED"].includes(row.status) ? (
