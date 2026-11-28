@@ -49,7 +49,7 @@ export default function PrincipalJoinSchoolPage() {
       setJoiningSchoolId(schoolId);
       setError(null);
       try {
-        await api.post("/api/v1/principals/", {
+        await api.post("/api/v1/principals", {
           experience: 0,
           schoolId,
         });

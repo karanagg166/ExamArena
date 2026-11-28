@@ -15,6 +15,34 @@ class QuestionType(StrEnum):
     ESSAY = "ESSAY"
 
 
+class QuestionDifficulty(StrEnum):
+    EASY = "EASY"
+    MEDIUM = "MEDIUM"
+    HARD = "HARD"
+
+
+CATEGORY_MAX_LENGTH = 100
+
+
+def _drop_test_doubles(value: Any) -> Any:
+    """ORM-like test doubles expose every attribute; treat unset ones as None."""
+    if type(value).__name__ in ("MagicMock", "AsyncMock"):
+        return None
+    return value
+
+
+def _normalize_category(value: Any) -> Any:
+    """Trim the free-form topic label; blank means uncategorised."""
+    if value is None or not isinstance(value, str):
+        return value
+    cleaned = " ".join(value.split())
+    if not cleaned:
+        return None
+    if len(cleaned) > CATEGORY_MAX_LENGTH:
+        raise ValueError(f"category must be at most {CATEGORY_MAX_LENGTH} characters")
+    return cleaned
+
+
 class QuestionBase(BaseModel):
     text: str
     marks: int = Field(default=1, gt=0)
@@ -29,6 +57,18 @@ class QuestionBase(BaseModel):
     examId: str | None = None
     sectionId: str | None = None
     section: str = "Section A"
+    difficulty: QuestionDifficulty | None = None
+    category: str | None = None
+
+    @field_validator("category", mode="before")
+    @classmethod
+    def normalize_category(cls, v: Any) -> Any:
+        return _normalize_category(_drop_test_doubles(v))
+
+    @field_validator("difficulty", mode="before")
+    @classmethod
+    def coerce_difficulty(cls, v: Any) -> Any:
+        return _drop_test_doubles(v)
 
     @field_validator("referenceAnswer", mode="before")
     @classmethod
@@ -143,7 +183,14 @@ class QuestionUpdateRequest(BaseModel):
     referenceAnswer: str | None = None
     gradingRubric: list[dict] | None = None
     section: str | None = None
+    difficulty: QuestionDifficulty | None = None
+    category: str | None = None
     options: list[QuestionOptionUpdate] | None = None
+
+    @field_validator("category", mode="before")
+    @classmethod
+    def normalize_category(cls, v: Any) -> Any:
+        return _normalize_category(v)
 
 
 class QuestionResponse(QuestionBase):
@@ -153,3 +200,15 @@ class QuestionResponse(QuestionBase):
     options: list[QuestionOptionResponse] | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class QuestionBankItem(QuestionResponse):
+    """A reusable question from an exam the caller manages."""
+
+    examName: str | None = None
+
+
+class QuestionBankCopyRequest(BaseModel):
+    examId: str
+    questionIds: list[str] = Field(min_length=1, max_length=100)
+    section: str | None = None

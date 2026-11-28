@@ -1,4 +1,5 @@
 # backend/tests/teacher/conftest.py
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -34,6 +35,11 @@ def mock_teacher_db(mocker):
         "update_teacher": mocker.patch(
             "app.teachers.router.update_teacher",
             new_callable=AsyncMock,
+        ),
+        "get_school_by_user_id": mocker.patch(
+            "app.teachers.router.get_school_by_user_id",
+            new_callable=AsyncMock,
+            return_value=SimpleNamespace(id="clxfake_school_001"),
         ),
         "crud_get_teacher_by_id": mocker.patch(
             "app.teachers.router.crud_get_teacher_by_id",

@@ -350,6 +350,17 @@ async def decide_teacher_class_request(
         req.decidedBy = decided_by_user_name
 
         if new_status == JoinRequestStatus.APPROVED:
+            # The teacher may have left (or never joined) the class's school
+            # since requesting; approval must not grant cross-school access.
+            teacher_school = await s.scalar(
+                select(Teacher.schoolId).where(Teacher.id == req.teacherId)
+            )
+            class_school = req.schoolClass.schoolId if req.schoolClass else None
+            if not teacher_school or teacher_school != class_school:
+                raise ValueError(
+                    "Teacher is no longer a member of this class's school"
+                )
+
             # Check if teacher_class row exists, otherwise insert
             tc_stmt = select(TeacherClass).where(
                 and_(
@@ -373,11 +384,6 @@ async def decide_teacher_class_request(
             if school_cls and not school_cls.teacherId:
                 school_cls.teacherId = req.teacherId
 
-            # Also ensure Teacher belongs to this school
-            t_stmt = select(Teacher).where(Teacher.id == req.teacherId)
-            teacher_obj = (await s.execute(t_stmt)).scalar_one_or_none()
-            if teacher_obj and school_cls and not teacher_obj.schoolId:
-                teacher_obj.schoolId = school_cls.schoolId
 
         await s.commit()
         await s.refresh(req)
@@ -575,6 +581,10 @@ async def decide_teacher_school_request(
             # Set teacher.schoolId to school.id
             teacher_stmt = select(Teacher).where(Teacher.id == req.teacherId)
             teacher = (await s.execute(teacher_stmt)).scalar_one_or_none()
+            if teacher and teacher.schoolId and teacher.schoolId != req.schoolId:
+                # A teacher may request several schools while unaffiliated;
+                # a later approval must not silently move them between schools.
+                raise ValueError("Teacher already belongs to another school")
             if teacher:
                 teacher.schoolId = req.schoolId
 

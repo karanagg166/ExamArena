@@ -174,14 +174,35 @@ def generate_exam_results_excel(exam: Exam, results: list[dict]) -> bytes:
     summary = wb.create_sheet("Review Summary")
     summary.append(["Metric", "Count"])
     summary.append(["Attempts", len(results)])
-    summary.append(["Submitted / pending grading", sum(row.get("status") == "SUBMITTED" for row in results)])
-    summary.append(["Graded", sum(row.get("status") == "GRADED" for row in results)])
+    counts = summarize_attempts(results)
+    summary.append(["Pending grading", counts["pending"]])
+    summary.append(["Graded / final", counts["final"]])
+    summary.append(["Closed by deadline (expired)", counts["expired"]])
+    summary.append(["Still in progress", counts["in_progress"]])
     summary.append(["Proctoring signals", sum(row.get("warningCount", 0) for row in results)])
     summary.column_dimensions["A"].width = 32
 
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
+
+
+def summarize_attempts(results: list[dict]) -> dict[str, int]:
+    """Count result rows using the shared finished/final/pending semantics."""
+    finished = {"SUBMITTED", "GRADED", "EXPIRED"}
+    pending = sum(
+        1
+        for row in results
+        if row.get("hasPendingGrading")
+        or (row.get("status") == "SUBMITTED" and "hasPendingGrading" not in row)
+    )
+    finished_count = sum(1 for row in results if row.get("status") in finished)
+    return {
+        "pending": pending,
+        "final": finished_count - pending,
+        "expired": sum(1 for row in results if row.get("status") == "EXPIRED"),
+        "in_progress": sum(1 for row in results if row.get("status") == "IN_PROGRESS"),
+    }
 
 
 def generate_exam_results_pdf(exam: Exam, results: list[dict]) -> bytes:
@@ -257,7 +278,7 @@ def generate_exam_results_pdf(exam: Exam, results: list[dict]) -> bytes:
         f"<b>Generated:</b> {datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')}"
     )
     elements.append(Paragraph(meta_text, meta_style))
-    pending = sum(row.get("status") == "SUBMITTED" for row in results)
+    pending = summarize_attempts(results)["pending"]
     signals = sum(row.get("warningCount", 0) for row in results)
     elements.append(Paragraph(f"Pending grading: {pending} | Signals: {signals}", meta_style))
     elements.append(Spacer(1, 14))

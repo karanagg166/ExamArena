@@ -12,6 +12,16 @@ export function validateExam(exam: Partial<ExamCreate>): string | null {
   if (!exam.description?.trim()) return "Description is required.";
   if (!exam.scheduledAt) return "Scheduled date and time is required.";
   if ((exam.duration ?? 0) < 5) return "Duration must be at least 5 minutes.";
+  if (
+    exam.isPublic === false &&
+    !exam.accessPassword?.trim() &&
+    !exam.hasAccessPassword
+  ) {
+    return "Password-protected exams need an access password.";
+  }
+  if (exam.negativeMarking && !((exam.negativeMarks ?? 0) > 0)) {
+    return "Enter the marks deducted per wrong answer, or turn negative marking off.";
+  }
   if (!exam.questions || exam.questions.length === 0)
     return "Add at least one question.";
 

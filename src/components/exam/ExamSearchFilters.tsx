@@ -229,6 +229,9 @@ export function ExamSearchFilters({
                 <option value="QUIZ">Quiz / Assessment</option>
                 <option value="ASSIGNMENT">Assignment</option>
                 <option value="MOCK">Mock Practice</option>
+                <option value="JEE_MAINS">JEE Main</option>
+                <option value="NEET">NEET</option>
+                <option value="CUSTOM">Custom</option>
               </Select>
             </div>
 

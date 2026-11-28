@@ -14,6 +14,7 @@ from app.exams.export import (
     generate_exam_results_pdf,
     sanitize_excel_value,
     sanitize_text,
+    summarize_attempts,
 )
 
 
@@ -328,3 +329,28 @@ def test_exports_use_real_exam_name_and_show_proctoring_signals():
     assert "Clinic API Design" in text
     assert "Pending grading: 1" in text
     assert "Signals: 2" in text
+
+
+def test_export_summary_treats_expired_attempts_as_finished():
+    """Regression: deadline-expired attempts were neither pending nor graded."""
+    results = [
+        {"status": "GRADED", "hasPendingGrading": False},
+        {"status": "EXPIRED", "hasPendingGrading": False},
+        {"status": "EXPIRED", "hasPendingGrading": True},
+        {"status": "SUBMITTED", "hasPendingGrading": True},
+        {"status": "IN_PROGRESS", "hasPendingGrading": False},
+    ]
+    assert summarize_attempts(results) == {
+        "pending": 2,
+        "final": 2,
+        "expired": 2,
+        "in_progress": 1,
+    }
+    book = openpyxl.load_workbook(
+        io.BytesIO(generate_exam_results_excel(Exam(name="E", maxMarks=10), results))
+    )
+    rows = {r[0].value: r[1].value for r in book["Review Summary"].iter_rows(min_row=2)}
+    assert rows["Pending grading"] == 2
+    assert rows["Graded / final"] == 2
+    assert rows["Closed by deadline (expired)"] == 2
+    assert rows["Still in progress"] == 1

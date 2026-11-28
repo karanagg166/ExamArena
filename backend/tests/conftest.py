@@ -146,6 +146,32 @@ async def init_test_db() -> None:
                     'ALTER TABLE "Question" ADD COLUMN IF NOT EXISTS "gradingRubric" JSONB;'
                 )
             )
+            # Question bank metadata and per-question negative marking
+            await conn.execute(
+                text(
+                    'ALTER TABLE "Question" ADD COLUMN IF NOT EXISTS "negativeMarks" DOUBLE PRECISION;'
+                )
+            )
+            await conn.execute(
+                text(
+                    'ALTER TABLE "Question" ADD COLUMN IF NOT EXISTS "difficulty" VARCHAR(6);'
+                )
+            )
+            await conn.execute(
+                text(
+                    'ALTER TABLE "Question" ADD COLUMN IF NOT EXISTS "category" VARCHAR(100);'
+                )
+            )
+            await conn.execute(
+                text(
+                    'CREATE INDEX IF NOT EXISTS "question_difficulty_idx" ON "Question" ("difficulty");'
+                )
+            )
+            await conn.execute(
+                text(
+                    'CREATE INDEX IF NOT EXISTS "question_category_idx" ON "Question" ("category");'
+                )
+            )
             await conn.execute(
                 text(
                     'ALTER TABLE "QuestionImport" ADD COLUMN IF NOT EXISTS "storageProvider" VARCHAR;'
@@ -300,6 +326,16 @@ def setup_test_db_infrastructure():
     settings.ALLOW_IN_PROCESS_IMPORT_FALLBACK = True
     yield
     asyncio.run(test_engine.dispose())
+
+
+@pytest.fixture(autouse=True)
+def reset_credential_rate_limits():
+    """Credential limiters are process-global; isolate them per test."""
+    from app.core.rate_limit import reset_all_limiters
+
+    reset_all_limiters()
+    yield
+    reset_all_limiters()
 
 
 @pytest.fixture(autouse=True)

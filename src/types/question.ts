@@ -6,6 +6,8 @@ export type QuestionType =
   | "SHORT_ANSWER"
   | "ESSAY";
 
+export type QuestionDifficulty = "EASY" | "MEDIUM" | "HARD";
+
 // ─── QuestionOption ─────────────────────────────────────────────────────────
 // Matches Prisma: QuestionOption (no createdAt/updatedAt in schema)
 export type QuestionOption = {
@@ -28,7 +30,11 @@ export type Question = {
   text: string;
   section: string;
   marks: number;
-  negativeMarks?: number;
+  /** Per-question deduction; null falls back to the section, then the exam. */
+  negativeMarks?: number | null;
+  /** Question bank metadata */
+  difficulty?: QuestionDifficulty | null;
+  category?: string | null;
   imageUrl?: string;
   wordLimit?: number;
   explanation?: string;
@@ -54,3 +60,6 @@ export type QuestionCreate = Omit<
 // Upsert: has id → update existing question, no id → create new question
 // Used inside ExamUpdate when some questions already exist and some are new
 export type QuestionUpsert = QuestionCreate & { id?: string };
+
+// Row from GET /api/v1/questions/bank (a question plus its source exam)
+export type QuestionBankItem = Question & { examName: string };

@@ -10,13 +10,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 import app.core.database as db
-from app.core.models import SchoolClass, Subject, TeacherClass
+from app.core.models import SchoolClass, StudentExamStatus, Subject, TeacherClass
 from app.school.crud import get_school_by_user_id
 from app.school_class.schemas import (
     ClassTeacherResponse,
     SchoolClassCreateRequest,
     SchoolClassResponse,
     SchoolClassUpdateRequest,
+)
+
+# In-progress attempts have no meaningful score yet and must not skew results.
+FINISHED_ATTEMPT_STATUSES = (
+    StudentExamStatus.SUBMITTED,
+    StudentExamStatus.GRADED,
+    StudentExamStatus.EXPIRED,
 )
 
 
@@ -228,17 +235,14 @@ async def update_school_class(
 
 
 async def delete_school_class(
-    class_id: str, user_id: str, session: AsyncSession | None = None
+    class_id: str, *, school_id: str, session: AsyncSession | None = None
 ) -> bool:
-    """Delete a class that belongs to the authenticated user's school."""
-    school = await get_school_by_user_id(user_id, session=session)
-    if not school:
-        return False
+    """Delete a class only if it still belongs to the authorized school."""
 
     async def _do_delete(s: AsyncSession):
         stmt = select(SchoolClass).where(SchoolClass.id == class_id)
         school_class = (await s.execute(stmt)).scalar_one_or_none()
-        if not school_class or school_class.schoolId != school.id:
+        if not school_class or school_class.schoolId != school_id:
             return False
 
         await s.delete(school_class)
@@ -269,8 +273,26 @@ async def assign_student_to_class(
             return False
         if student.schoolId != school_class.schoolId:
             return False
+        if student.classId == class_id:
+            return True
+
+        # Roll numbers are unique per class, so a transfer needs a fresh one.
+        taken = set(
+            (
+                await s.execute(
+                    select(Student.rollNo).where(Student.classId == class_id)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        next_roll = max(int(school_class.nextRollNo or 1), 1)
+        while str(next_roll) in taken:
+            next_roll += 1
 
         student.classId = class_id
+        student.rollNo = str(next_roll)
+        school_class.nextRollNo = next_roll + 1
         await s.commit()
         return True
 
@@ -281,7 +303,10 @@ async def assign_student_to_class(
 
 
 async def assign_teacher_to_class(
-    class_id: str, teacher_id: str, session: AsyncSession | None = None
+    class_id: str,
+    teacher_id: str,
+    session: AsyncSession | None = None,
+    subject: Subject | None = None,
 ) -> bool:
     """Assign a teacher to teach a class."""
     from app.core.models import Teacher, TeacherClass
@@ -297,10 +322,9 @@ async def assign_teacher_to_class(
         if not teacher:
             return False
 
-        # Ensure cascading school affiliation: if teacher has no schoolId, set it to school_class.schoolId
-        if not teacher.schoolId:
-            teacher.schoolId = school_class.schoolId
-        elif teacher.schoolId != school_class.schoolId:
+        # School affiliation is granted only through an approved school join
+        # request; assigning a class must never silently enrol a teacher.
+        if teacher.schoolId != school_class.schoolId:
             return False
 
         existing_stmt = select(TeacherClass).where(
@@ -312,7 +336,7 @@ async def assign_teacher_to_class(
                 TeacherClass(
                     classId=class_id,
                     teacherId=teacher_id,
-                    subject=Subject.MATHS,
+                    subject=subject or Subject.MATHS,
                 )
             )
             await s.commit()
@@ -354,7 +378,7 @@ async def get_class_exam_results(
             attempts_list = []
             for se in st.studentExams or []:
                 exam = se.exam
-                if not exam:
+                if not exam or se.status not in FINISHED_ATTEMPT_STATUSES:
                     continue
                 max_m = exam.maxMarks if exam.maxMarks > 0 else 1
                 pct = round((se.marksObtained / max_m) * 100, 2)

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.api.deps import get_current_staff_teacher, get_current_user
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
-from app.core.models import Role
+from app.core.models import JoinRequestStatus, Role
 from app.principals.crud import get_principal_by_teacher_id
 from app.teacher_requests import crud
 from app.teacher_requests.schemas import (
@@ -157,7 +157,7 @@ async def list_my_teacher_school_requests(
 async def list_school_teacher_requests(
     school_id: str,
     current_user: Annotated[UserResponse, Depends(get_current_user)],
-    status_filter: str | None = None,
+    status_filter: JoinRequestStatus | None = None,
 ):
     """Principal lists teacher class join requests for their school"""
     await _verify_principal_access(current_user, school_id)
@@ -210,7 +210,7 @@ async def decide_teacher_class_request(
 async def list_school_teacher_join_requests(
     school_id: str,
     current_user: Annotated[UserResponse, Depends(get_current_user)],
-    status_filter: str | None = None,
+    status_filter: JoinRequestStatus | None = None,
 ):
     """Principal lists teacher school join requests for their school"""
     await _verify_principal_access(current_user, school_id)

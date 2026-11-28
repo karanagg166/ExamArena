@@ -9,9 +9,6 @@ import {
   Search,
   Users,
   TrendingUp,
-  Download,
-  FileSpreadsheet,
-  FileText,
   CheckCircle2,
   ChevronRight,
 } from "lucide-react";
@@ -22,6 +19,7 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/loading";
 import { BulkGradingCard } from "@/components/teacher/grading/BulkGradingCard";
+import { ResultsExportButtons } from "@/components/exam/ResultsExportButtons";
 import { api } from "@/lib/axios";
 import type { Exam } from "@/types";
 
@@ -36,6 +34,8 @@ interface StudentScoreboardResult {
   percentage: number;
   status: string;
   warningCount?: number;
+  /** Subjective answers still need a teacher grade. */
+  hasPendingGrading?: boolean;
   startedAt: string;
   submittedAt?: string | null;
 }
@@ -126,57 +126,6 @@ export default function ExamResultsLeaderboardPage() {
     return { total, avg, highest, passRate };
   }, [results]);
 
-  const handleExportCSV = () => {
-    if (results.length === 0) return;
-    const header = "Rank,Student Name,Roll Number,Marks Obtained,Max Marks,Percentage,Status\n";
-    const rows = results.map(
-      (r) =>
-        `${r.rank},"${r.studentName}","${r.rollNo}",${r.marksObtained},${r.maxMarks},${r.percentage}%,${r.status}`,
-    );
-    const blob = new Blob([header + rows.join("\n")], { type: "text/csv" });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${exam?.name || "exam"}_results.csv`;
-    a.click();
-  };
-
-  const handleExportExcel = async () => {
-    try {
-      const res = await api.get(`/api/v1/exams/${examId}/export/excel`, {
-        responseType: "blob",
-      });
-      const blob = new Blob([res.data], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${exam?.name || "exam"}_results.xlsx`;
-      a.click();
-      window.URL.revokeObjectURL(url);
-    } catch {
-      alert("Failed to export Excel results.");
-    }
-  };
-
-  const handleExportPDF = async () => {
-    try {
-      const res = await api.get(`/api/v1/exams/${examId}/export/pdf`, {
-        responseType: "blob",
-      });
-      const blob = new Blob([res.data], { type: "application/pdf" });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${exam?.name || "exam"}_results.pdf`;
-      a.click();
-      window.URL.revokeObjectURL(url);
-    } catch {
-      alert("Failed to export PDF results.");
-    }
-  };
-
   if (loading) {
     return (
       <div className="page-shell flex items-center justify-center min-h-[60vh]">
@@ -215,36 +164,7 @@ export default function ExamResultsLeaderboardPage() {
                   <ArrowLeft className="mr-2 h-4 w-4" /> Exam Details
                 </Button>
               </Link>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleExportExcel}
-                disabled={results.length === 0}
-                className="flex items-center gap-1.5 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
-              >
-                <FileSpreadsheet size={15} />
-                Export Excel
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleExportPDF}
-                disabled={results.length === 0}
-                className="flex items-center gap-1.5 border-blue-500/40 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30"
-              >
-                <FileText size={15} />
-                Export PDF
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleExportCSV}
-                disabled={results.length === 0}
-                className="flex items-center gap-1.5"
-              >
-                <Download size={15} />
-                CSV
-              </Button>
+              <ResultsExportButtons examId={examId} examName={exam.name} rows={results} />
             </div>
           }
         />
@@ -459,6 +379,9 @@ export default function ExamResultsLeaderboardPage() {
                         >
                           {row.status}
                         </Badge>
+                        {row.hasPendingGrading && (
+                          <Badge variant="warning" className="ml-1">Grading pending</Badge>
+                        )}
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         {row.attemptId && ["SUBMITTED", "GRADED", "EXPIRED"].includes(row.status) ? (
