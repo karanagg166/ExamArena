@@ -11,6 +11,28 @@ from app.questions.schemas import (
     QuestionUpdateRequest,
 )
 
+OBJECTIVE_TYPES = (
+    QuestionType.MULTIPLE_CHOICE,
+    QuestionType.MULTIPLE_SELECT,
+    QuestionType.TRUE_FALSE,
+)
+
+
+def _validate_objective_answer_key(question_type, options) -> None:
+    """Edits must keep objective questions gradable (same rules as creation)."""
+    if question_type not in OBJECTIVE_TYPES:
+        return
+    options = list(options or [])
+    if not options:
+        raise ValueError("Objective questions must include answer options")
+    if question_type == QuestionType.TRUE_FALSE and len(options) != 2:
+        raise ValueError("True/False questions must have exactly two options")
+    correct = sum(1 for option in options if option.isCorrect)
+    if correct == 0:
+        raise ValueError("Objective questions must include a correct option")
+    if question_type != QuestionType.MULTIPLE_SELECT and correct != 1:
+        raise ValueError("Single-choice questions must have exactly one correct option")
+
 
 async def create_question(
     question_data: QuestionCreateRequest, session: AsyncSession | None = None
@@ -39,6 +61,10 @@ async def create_question(
         "gradingRubric": question_data.gradingRubric,
         "section": question_data.section,
         "examId": question_data.examId,
+        "sectionId": question_data.sectionId,
+        "negativeMarks": question_data.negativeMarks,
+        "difficulty": question_data.difficulty,
+        "category": question_data.category,
     }
 
     async def _do_create(s: AsyncSession):
@@ -94,6 +120,13 @@ async def update_question(
         for k, v in update_dict.items():
             setattr(question, k, v)
 
+        _validate_objective_answer_key(
+            update_dict.get("questionType", question.questionType),
+            update_data.options
+            if update_data.options is not None
+            else question.options,
+        )
+
         if update_data.options is not None:
             # Delete existing options
             await s.execute(
@@ -103,7 +136,7 @@ async def update_question(
                 QuestionOption(
                     text=o.text,
                     optionNumber=o.optionNumber,
-                    isCorrect=o.isCorrect,
+                    isCorrect=bool(o.isCorrect),
                     imageUrl=o.imageUrl,
                 )
                 for o in update_data.options
