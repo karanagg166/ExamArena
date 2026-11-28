@@ -4,10 +4,12 @@ import { Student } from "@/types";
 
 interface StudentState {
   student: Student | null;
+  students: Student[];
   loading: boolean;
   error: string;
 
-  fetchStudentByUserId: (userId: string) => Promise<void>;
+  /** The signed-in student's own profile. */
+  fetchMyStudent: () => Promise<void>;
   fetchStudentById: (studentId: string) => Promise<void>;
   fetchStudentsByClassId: (classId: string) => Promise<void>;
   updateStudent: (data: Partial<Student>) => Promise<boolean>;
@@ -15,15 +17,15 @@ interface StudentState {
   reset: () => void;
 }
 
-const initial = { student: null, loading: false, error: "" };
+const initial = { student: null, students: [] as Student[], loading: false, error: "" };
 
 export const useStudentStore = create<StudentState>((set) => ({
   ...initial,
 
-  fetchStudentByUserId: async (userId) => {
+  fetchMyStudent: async () => {
     set({ loading: true, error: "" });
     try {
-      const res = await api.get(`/api/v1/students/user/${userId}`);
+      const res = await api.get("/api/v1/students/me");
       set({ student: res.data });
     } catch {
       set({ error: "Failed to load student" });
@@ -47,8 +49,9 @@ export const useStudentStore = create<StudentState>((set) => ({
   fetchStudentsByClassId: async (classId) => {
     set({ loading: true, error: "" });
     try {
-      const res = await api.get(`/api/v1/students/class/${classId}`);
-      set({ student: res.data });
+      // Class rosters live under the class resource (scoped by the backend).
+      const res = await api.get(`/api/v1/classes/${classId}/students`);
+      set({ students: Array.isArray(res.data) ? res.data : [] });
     } catch {
       set({ error: "Failed to load students" });
     } finally {
