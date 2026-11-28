@@ -22,6 +22,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
+import { RubricEditor } from "@/components/question/RubricEditor";
 import { AnswerKeyImportModal, QuestionImportModal } from "@/components/imports";
 import { api } from "@/lib/axios";
 import { toast } from "sonner";
@@ -343,6 +344,16 @@ export default function ExamViewPage() {
                                 </div>
                               </div>
                             </div>
+
+                            {(q.questionType === "SHORT_ANSWER" || q.questionType === "ESSAY") && (
+                              <RubricEditor
+                                question={q}
+                                onSaved={(saved) => setExam((current) => current && ({
+                                  ...current,
+                                  questions: current.questions?.map((question) => question.id === saved.id ? saved : question),
+                                }))}
+                              />
+                            )}
 
                             {(q.options ?? []).length > 0 && (
                               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] p-4 space-y-2">

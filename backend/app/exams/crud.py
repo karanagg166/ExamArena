@@ -134,6 +134,8 @@ async def create_exam(
                 imageUrl=q.imageUrl,
                 wordLimit=q.wordLimit,
                 explanation=q.explanation,
+                referenceAnswer=q.referenceAnswer,
+                gradingRubric=q.gradingRubric,
                 section=sec_name,
                 examSection=section_map[sec_name],
                 options=options,
@@ -526,6 +528,7 @@ async def get_exam_results(
                         if hasattr(se.status, "value")
                         else str(se.status)
                     ),
+                    "warningCount": se.warningCount,
                     "startedAt": se.startedAt,
                     "submittedAt": se.submittedAt,
                 }

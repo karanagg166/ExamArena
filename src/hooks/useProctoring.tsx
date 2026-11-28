@@ -86,19 +86,33 @@ export const useProctoring = ({
         setWarningCount(newCount)
         onWarningRef.current?.(newCount, reason)
 
-        // Durable audit logging
-        if (attemptIdRef.current) {
-            api.post(`/api/v1/attempts/${attemptIdRef.current}/proctoring-violation`, {
-                violationType: reason,
-                details: { warningCount: newCount, timestamp: new Date().toISOString() },
-            }).catch((err) => {
-                console.warn("Failed to record proctoring audit violation:", err)
-            })
-        }
+        const currentAttemptId = attemptIdRef.current
+        const report = currentAttemptId ? api.post<{ warningCount: number }>(
+            `/api/v1/attempts/${currentAttemptId}/proctoring-violation`,
+            { violationType: reason, eventId: globalThis.crypto?.randomUUID?.() },
+            { timeout: 5000 },
+        ).catch(() => {
+            console.warn("Failed to record proctoring signal")
+        }) : undefined
 
-        if (newCount >= maxWarningsRef.current) {
+        const submit = () => {
             enabledRef.current = false
             onAutoSubmitRef.current?.()
+        }
+        if (newCount >= maxWarningsRef.current) {
+            enabledRef.current = false
+            if (report) void report.then(submit)
+            else submit()
+        } else if (report) {
+            void report.then((response) => {
+                if (!response || !enabledRef.current || attemptIdRef.current !== currentAttemptId) return
+                const confirmedCount = response.data?.warningCount
+                if (typeof confirmedCount !== "number" || confirmedCount <= warningRef.current) return
+                warningRef.current = confirmedCount
+                setWarningCount(confirmedCount)
+                onWarningRef.current?.(confirmedCount, reason)
+                if (confirmedCount >= maxWarningsRef.current) submit()
+            })
         }
     }, [])
 

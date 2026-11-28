@@ -24,6 +24,7 @@ export function TeacherGradingPanel({ answer, onChange, onBusyChange }: Props) {
   const subjective = isSubjective(answer.questionType);
   const final = answer.finalGrade?.gradingStatus === "MANUALLY_GRADED";
   const proposal = answer.aiProposal;
+  const needsManualGrade = proposal?.confidence === "LOW";
   const numberMarks = Number(marks);
   const validMarks =
     marks.trim() !== "" &&
@@ -194,14 +195,17 @@ export function TeacherGradingPanel({ answer, onChange, onBusyChange }: Props) {
               {proposal && (
                 <>
                   <AIProposal proposal={proposal} />
-                  <p>
-                    {proposal.suggestedMarks} / {answer.maxMarks} and the
-                    suggested feedback will become the final teacher-approved
-                    grade when you accept.
-                  </p>
+                  {needsManualGrade ? (
+                    <p role="note">Review the rubric and enter a manual grade for this answer.</p>
+                  ) : (
+                    <p>
+                      Accepting saves {proposal.suggestedMarks} / {answer.maxMarks} and
+                      the suggested feedback as the final grade.
+                    </p>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     <Button
-                      disabled={!!operation || editing}
+                      disabled={!!operation || editing || needsManualGrade}
                       onClick={() =>
                         run("Accepting AI suggestion...", async () =>
                           finish(await gradingApi.acceptAiGrade(answer.id)),

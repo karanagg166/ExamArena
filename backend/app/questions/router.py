@@ -86,12 +86,15 @@ async def patch_question(
     if not question.examId:
         raise HTTPException(status_code=409, detail="Question is not linked to an exam")
     await _require_exam_manager(current_user, question.examId)
-    updated = await crud.update_question(question_id, update_data)
+    try:
+        updated = await crud.update_question(question_id, update_data)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     await record_audit_event(
         action=AuditAction.QUESTION_UPDATED,
         resource_type=AuditResourceType.QUESTION,
         resource_id=question_id,
-        metadata=update_data.model_dump(exclude_unset=True),
+        metadata={"fields": sorted(update_data.model_fields_set)},
     )
     return updated
 

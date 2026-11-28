@@ -23,7 +23,7 @@ class RubricGrade(BaseModel):
         description="Specific pedagogical rationale for the marks awarded on this criterion"
     )
 
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(extra="ignore", allow_inf_nan=False)
 
 
 class AIGradingResult(BaseModel):
@@ -49,4 +49,4 @@ class AIGradingResult(BaseModel):
         description="Caveats, missing rubric notices, or scoring notes for the teacher",
     )
 
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(extra="ignore", allow_inf_nan=False)

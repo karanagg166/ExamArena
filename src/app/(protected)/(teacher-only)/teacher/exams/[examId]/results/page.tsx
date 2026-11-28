@@ -35,6 +35,7 @@ interface StudentScoreboardResult {
   maxMarks: number;
   percentage: number;
   status: string;
+  warningCount?: number;
   startedAt: string;
   submittedAt?: string | null;
 }
@@ -76,6 +77,7 @@ export default function ExamResultsLeaderboardPage() {
   }, [examId, fetchExamAndResults]);
 
 
+  const proctoringSignals = results.reduce((count, result) => count + (result.warningCount ?? 0), 0);
   const filteredResults = useMemo(() => {
     let list = [...results];
 
@@ -287,6 +289,12 @@ export default function ExamResultsLeaderboardPage() {
         </div>
 
         {/* Subjective Grading Summary & Bulk Evaluation */}
+        {proctoringSignals > 0 && (
+          <p role="note" className="rounded-xl border border-[var(--border-default)] p-4 text-sm">
+            {proctoringSignals} reported proctoring {proctoringSignals === 1 ? "signal" : "signals"}. Review browser focus and fullscreen reports in context.
+          </p>
+        )}
+
         <BulkGradingCard examId={examId} onGradingEvaluated={fetchExamAndResults} />
 
         {/* Search & Filter Bar */}

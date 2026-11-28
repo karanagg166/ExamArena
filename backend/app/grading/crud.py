@@ -1,12 +1,13 @@
 """Database operations for student answer grading and AI proposals."""
 
 from datetime import UTC, datetime
+from math import isfinite
 
 from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.ai.schemas.grading import AIGradingResult
+from app.ai.schemas.grading import AIGradingResult, GradingConfidence
 from app.core.models import (
     Correctness,
     GradingStatus,
@@ -22,6 +23,7 @@ async def _recalculate_attempt_score_and_status(
     session: AsyncSession,
 ) -> None:
     """Recalculates total marks obtained for a student attempt and marks GRADED if no answers remain pending."""
+    await session.flush()
     stmt = select(StudentExamAnswer).where(
         StudentExamAnswer.studentExamId == student_exam_id
     )
@@ -73,17 +75,34 @@ async def save_ai_grading_proposal(
     return answer
 
 
+async def _lock_attempt_for_grading(answer: StudentExamAnswer, session: AsyncSession) -> None:
+    stmt = select(StudentExam.status).where(
+        StudentExam.id == answer.studentExamId
+    ).with_for_update()
+    attempt_status = (await session.execute(stmt)).scalar_one_or_none()
+    if attempt_status not in (StudentExamStatus.SUBMITTED, StudentExamStatus.GRADED):
+        raise ValueError("Only submitted attempts can be graded.")
+
+
 async def accept_ai_grading_proposal(
     answer: StudentExamAnswer,
     teacher_user_id: str,
     session: AsyncSession,
 ) -> StudentExamAnswer:
     """Adopts the AI grading proposal as the final teacher-approved mark and feedback."""
+    await _lock_attempt_for_grading(answer, session)
+    await session.refresh(answer, ["aiSuggestedMarks", "aiConfidence", "aiFeedback", "gradingStatus"])
+    if answer.gradingStatus == GradingStatus.MANUALLY_GRADED:
+        raise ValueError("This answer already has a final grade.")
     if answer.aiSuggestedMarks is None:
         raise ValueError("No AI grading proposal available to accept")
+    if answer.aiConfidence == GradingConfidence.LOW:
+        raise ValueError("This AI proposal requires a manual grade.")
 
     max_marks = float(answer.question.marks if answer.question else 0.0)
     final_marks = float(answer.aiSuggestedMarks)
+    if not isfinite(final_marks) or not 0 <= final_marks <= max_marks:
+        raise ValueError("AI proposal exceeds the current scoring bounds.")
 
     answer.marksAwarded = final_marks
     answer.feedback = answer.aiFeedback
@@ -108,9 +127,10 @@ async def apply_teacher_grade_override(
 ) -> StudentExamAnswer:
     """Applies a manual score override or feedback from the teacher, finalizing the grade."""
     max_marks = float(answer.question.marks if answer.question else 0.0)
-    if marks < 0 or marks > max_marks:
+    if not isfinite(marks) or not 0 <= marks <= max_marks:
         raise ValueError(f"Marks must be between 0 and {max_marks}")
 
+    await _lock_attempt_for_grading(answer, session)
     answer.marksAwarded = marks
     answer.feedback = feedback
     answer.gradedBy = teacher_user_id

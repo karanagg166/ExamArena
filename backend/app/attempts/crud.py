@@ -522,28 +522,6 @@ async def get_student_exam_history(
         return await _do_get(s)
 
 
-async def increment_attempt_warning_count(
-    attempt_id: str, session: AsyncSession | None = None
-) -> int:
-    async def _do(s: AsyncSession) -> int:
-        stmt = (
-            select(StudentExam)
-            .where(StudentExam.id == attempt_id)
-            .with_for_update()
-        )
-        att = (await s.execute(stmt)).scalar_one_or_none()
-        if att:
-            att.warningCount = (att.warningCount or 0) + 1
-            await s.commit()
-            return att.warningCount
-        return 0
-
-    if session:
-        return await _do(session)
-    async with db.get_session() as s:
-        return await _do(s)
-
-
 async def save_attempt_draft(
     attempt_id: str,
     draft_data: StudentExamDraftUpdate,

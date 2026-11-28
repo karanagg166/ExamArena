@@ -28,7 +28,7 @@ def sanitize_excel_value(val: Any) -> Any:
     if isinstance(val, (int, float, bool)):
         return val
     s = str(val)
-    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+    if s.startswith(("\t", "\r", "\n")) or s.lstrip().startswith(("=", "+", "-", "@")):
         return "'" + s
     return s
 
@@ -67,9 +67,9 @@ def generate_exam_results_excel(exam: Exam, results: list[dict]) -> bytes:
     )
 
     # 1. Metadata Header Section
-    ws.append([sanitize_excel_value(f"Exam Results: {exam.title or 'Untitled Exam'}")])
+    ws.append([sanitize_excel_value(f"Exam Results: {exam.name or 'Untitled Exam'}")])
     ws.cell(row=1, column=1).font = font_title
-    ws.merge_cells("A1:H1")
+    ws.merge_cells("A1:I1")
 
     exam_subject = exam.subject.value if hasattr(exam.subject, "value") else str(exam.subject or "N/A")
     metadata_rows = [
@@ -102,6 +102,7 @@ def generate_exam_results_excel(exam: Exam, results: list[dict]) -> bytes:
         "Percentage (%)",
         "Status",
         "Submitted At",
+        "Proctoring Signals",
     ]
     ws.append(headers)
     table_header_row = ws.max_row
@@ -116,7 +117,7 @@ def generate_exam_results_excel(exam: Exam, results: list[dict]) -> bytes:
     # 3. Data Rows
     if not results:
         ws.append(["No student attempts recorded for this exam."])
-        ws.merge_cells(f"A{ws.max_row}:H{ws.max_row}")
+        ws.merge_cells(f"A{ws.max_row}:I{ws.max_row}")
         ws.cell(row=ws.max_row, column=1).alignment = Alignment(horizontal="center")
         ws.cell(row=ws.max_row, column=1).font = Font(italic=True, color="64748B")
     else:
@@ -136,6 +137,7 @@ def generate_exam_results_excel(exam: Exam, results: list[dict]) -> bytes:
                 sanitize_excel_value(item.get("percentage", 0.0)),
                 sanitize_excel_value(item.get("status", "UNKNOWN")),
                 sanitize_excel_value(sub_at_str),
+                item.get("warningCount", 0),
             ]
             ws.append(row_data)
             current_row = ws.max_row
@@ -165,6 +167,17 @@ def generate_exam_results_excel(exam: Exam, results: list[dict]) -> bytes:
             if len(val_str) > max_len:
                 max_len = len(val_str)
         ws.column_dimensions[col_letter].width = max(max_len + 3, 12)
+
+    ws.freeze_panes = f"A{table_header_row + 1}"
+    if results:
+        ws.auto_filter.ref = f"A{table_header_row}:I{ws.max_row}"
+    summary = wb.create_sheet("Review Summary")
+    summary.append(["Metric", "Count"])
+    summary.append(["Attempts", len(results)])
+    summary.append(["Submitted / pending grading", sum(row.get("status") == "SUBMITTED" for row in results)])
+    summary.append(["Graded", sum(row.get("status") == "GRADED" for row in results)])
+    summary.append(["Proctoring signals", sum(row.get("warningCount", 0) for row in results)])
+    summary.column_dimensions["A"].width = 32
 
     buf = io.BytesIO()
     wb.save(buf)
@@ -232,7 +245,7 @@ def generate_exam_results_pdf(exam: Exam, results: list[dict]) -> bytes:
     elements = []
 
     # Title & Subtitle
-    clean_title = sanitize_text(exam.title or "Untitled Exam")
+    clean_title = sanitize_text(exam.name or "Untitled Exam")
     elements.append(Paragraph(f"Exam Results: {clean_title}", title_style))
     elements.append(Spacer(1, 8))
 
@@ -244,6 +257,9 @@ def generate_exam_results_pdf(exam: Exam, results: list[dict]) -> bytes:
         f"<b>Generated:</b> {datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')}"
     )
     elements.append(Paragraph(meta_text, meta_style))
+    pending = sum(row.get("status") == "SUBMITTED" for row in results)
+    signals = sum(row.get("warningCount", 0) for row in results)
+    elements.append(Paragraph(f"Pending grading: {pending} | Signals: {signals}", meta_style))
     elements.append(Spacer(1, 14))
 
     # Table
@@ -256,6 +272,7 @@ def generate_exam_results_pdf(exam: Exam, results: list[dict]) -> bytes:
         Paragraph("Percentage", th_style),
         Paragraph("Status", th_style),
         Paragraph("Submitted At", th_style),
+        Paragraph("Signals", th_style),
     ]
 
     table_data = [headers]
@@ -264,6 +281,7 @@ def generate_exam_results_pdf(exam: Exam, results: list[dict]) -> bytes:
         table_data.append(
             [
                 Paragraph("<i>No student attempts recorded for this exam.</i>", td_center_style),
+                "",
                 "",
                 "",
                 "",
@@ -290,14 +308,15 @@ def generate_exam_results_pdf(exam: Exam, results: list[dict]) -> bytes:
                 Paragraph(sanitize_text(item.get("rollNo") or "-"), td_center_style),
                 Paragraph(str(item.get("marksObtained", 0)), td_right_style),
                 Paragraph(str(item.get("maxMarks", exam.maxMarks or 0)), td_right_style),
-                Paragraph(pct_str, td_right_style),
+                Paragraph(sanitize_text(pct_str), td_right_style),
                 Paragraph(sanitize_text(item.get("status", "UNKNOWN")), td_center_style),
                 Paragraph(sanitize_text(sub_at_str), td_center_style),
+                Paragraph(sanitize_text(item.get("warningCount", 0)), td_center_style),
             ]
             table_data.append(row)
 
     # Column widths for landscape letter (792 pt width, margins 36*2=72, printable ~720 pt)
-    col_widths = [40, 160, 70, 50, 50, 70, 80, 100]
+    col_widths = [35, 145, 65, 45, 45, 70, 80, 100, 50]
     results_table = Table(table_data, colWidths=col_widths, repeatRows=1)
 
     t_style = TableStyle(

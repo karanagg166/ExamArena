@@ -3,7 +3,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 import app.core.database as db
-from app.core.models import Question, QuestionOption
+from app.core.models import Question, QuestionOption, QuestionType
+from app.questions.rubric import normalize_rubric
 from app.questions.schemas import (
     QuestionCreateRequest,
     QuestionResponse,
@@ -34,6 +35,8 @@ async def create_question(
         "imageUrl": question_data.imageUrl,
         "wordLimit": question_data.wordLimit,
         "explanation": question_data.explanation,
+        "referenceAnswer": question_data.referenceAnswer,
+        "gradingRubric": question_data.gradingRubric,
         "section": question_data.section,
         "examId": question_data.examId,
     }
@@ -76,6 +79,17 @@ async def update_question(
         question = (await s.execute(stmt)).scalar_one_or_none()
         if not question:
             return None
+
+        if {"gradingRubric", "marks", "questionType"} & update_dict.keys():
+            rubric = update_dict.get("gradingRubric", question.gradingRubric)
+            if rubric:
+                question_type = update_dict.get("questionType", question.questionType)
+                if question_type not in (QuestionType.SHORT_ANSWER, QuestionType.ESSAY):
+                    raise ValueError("Rubrics are only supported for subjective questions.")
+                marks = update_dict.get("marks", question.marks)
+                if marks is None:
+                    raise ValueError("Question marks are required.")
+                update_dict["gradingRubric"] = normalize_rubric(rubric, marks)
 
         for k, v in update_dict.items():
             setattr(question, k, v)

@@ -4,6 +4,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.questions.rubric import normalize_rubric
+
 
 class QuestionType(StrEnum):
     MULTIPLE_CHOICE = "MULTIPLE_CHOICE"
@@ -98,7 +100,12 @@ class QuestionCreateRequest(QuestionBase):
             QuestionType.TRUE_FALSE,
         }
         if self.questionType not in objective_types:
+            if self.gradingRubric:
+                self.gradingRubric = normalize_rubric(self.gradingRubric, self.marks)
             return self
+
+        if self.gradingRubric:
+            raise ValueError("Rubrics are only supported for subjective questions.")
 
         options = self.options or []
         if not options:

@@ -1,6 +1,7 @@
 """Prompt definitions for AI-assisted subjective grading."""
 
 import json
+from html import escape
 from typing import Any
 
 SYSTEM_AI_GRADING_PROMPT = """You are an expert pedagogical assistant assisting an educator in grading subjective student exam answers (Short Answer and Essay).
@@ -38,6 +39,15 @@ Return valid JSON adhering strictly to the provided JSON schema. Do not output m
 """
 
 
+SYSTEM_AI_MODERATION_PROMPT = SYSTEM_AI_GRADING_PROMPT + """
+SECOND-READER MODERATION:
+- Score each criterion independently from the supplied materials.
+- Look for contradictions, missing reasoning, and unjustified credit.
+- Assign credit for supported alternative solutions when the rubric permits them.
+- Use LOW confidence when the evidence cannot support a defensible score.
+"""
+
+
 def build_grading_user_prompt(
     question_text: str,
     question_type: str,
@@ -55,23 +65,23 @@ def build_grading_user_prompt(
         f"Maximum Marks: {max_marks}",
     ]
     if exam_title:
-        context_lines.append(f"Exam: {exam_title}")
+        context_lines.append(f"Exam: {escape(exam_title, quote=False)}")
     if subject:
-        context_lines.append(f"Subject: {subject}")
+        context_lines.append(f"Subject: {escape(subject, quote=False)}")
     context_str = "\n".join(context_lines)
 
     ref_str = (
-        reference_answer.strip()
-        if reference_answer and reference_answer.strip()
+        escape(reference_answer.strip(), quote=False)
+        if reference_answer and escape(reference_answer.strip(), quote=False)
         else "No reference answer provided."
     )
     rubric_str = (
-        json.dumps(grading_rubric, indent=2)
+        json.dumps(grading_rubric, indent=2).replace("<", r"\u003c").replace(">", r"\u003e")
         if grading_rubric
         else "No grading rubric provided."
     )
     expl_str = (
-        f"\n<teacher_explanation>\n{explanation.strip()}\n</teacher_explanation>"
+        f"\n<teacher_explanation>\n{escape(explanation.strip(), quote=False)}\n</teacher_explanation>"
         if explanation and explanation.strip()
         else ""
     )
@@ -81,7 +91,7 @@ def build_grading_user_prompt(
 </context>
 
 <question>
-{question_text.strip()}
+{escape(question_text.strip(), quote=False)}
 </question>{expl_str}
 
 <reference_answer>
@@ -93,7 +103,7 @@ def build_grading_user_prompt(
 </grading_rubric>
 
 <student_answer>
-{student_answer}
+{escape(student_answer, quote=False)}
 </student_answer>
 
 Please evaluate the student's submitted answer and return your grading proposal in structured JSON.
