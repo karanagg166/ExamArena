@@ -31,7 +31,8 @@ def mock_db(mocker):
             new_callable=AsyncMock,
         ),
         "verify_password": mocker.patch(
-            "app.auth.router.verify_password",
+            "app.auth.router.verify_password_async",
+            new_callable=AsyncMock,
         ),
         "create_access_token": mocker.patch(
             "app.auth.router.create_access_token",

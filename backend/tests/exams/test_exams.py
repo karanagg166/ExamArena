@@ -172,20 +172,38 @@ class TestExamsApi:
 
     async def test_public_as_student(self, client, override_auth, mock_exams_db):
         override_auth(role="STUDENT")
+        mock_exams_db["student_crud_get_student_by_user_id"].return_value = (
+            make_fake_student({"schoolId": "school_123"})
+        )
         fake_exam = make_fake_exam()
         mock_exams_db["get_published_exams"].return_value = [fake_exam]
 
         response = await client.get("/api/v1/exams/public")
         assert response.status_code == 200
+        # Students only ever see published exams from their own school.
         mock_exams_db["get_published_exams"].assert_called_once_with(
             name=None,
             exam_type=None,
             teacher_name=None,
             school_name=None,
             subject=None,
-            school_id=None,
+            school_id="school_123",
             code=None,
         )
+
+    async def test_public_as_student_without_school_returns_empty(
+        self, client, override_auth, mock_exams_db
+    ):
+        override_auth(role="STUDENT")
+        mock_exams_db["student_crud_get_student_by_user_id"].return_value = (
+            make_fake_student({"schoolId": None})
+        )
+
+        response = await client.get("/api/v1/exams/public")
+
+        assert response.status_code == 200
+        assert response.json() == []
+        mock_exams_db["get_published_exams"].assert_not_called()
 
     async def test_public_exam_never_exposes_password_or_solutions(
         self, client, override_auth, mock_exams_db
@@ -209,6 +227,9 @@ class TestExamsApi:
 
     async def test_public_with_filters(self, client, override_auth, mock_exams_db):
         override_auth(role="STUDENT")
+        mock_exams_db["student_crud_get_student_by_user_id"].return_value = (
+            make_fake_student({"schoolId": "school_123"})
+        )
         mock_exams_db["get_published_exams"].return_value = []
 
         response = await client.get(
@@ -221,7 +242,7 @@ class TestExamsApi:
             teacher_name=None,
             school_name=None,
             subject="MATHS",
-            school_id=None,
+            school_id="school_123",
             code=None,
         )
 

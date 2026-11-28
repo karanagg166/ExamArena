@@ -136,7 +136,7 @@ async def upload_answer_key(
     if len(content) > max_bytes:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"File too large. Maximum allowed size is {settings.ANSWER_KEY_IMPORT_MAX_FILE_MB} MB.",
+            detail=f"File exceeds maximum allowed size of {settings.ANSWER_KEY_IMPORT_MAX_FILE_MB} MB",
         )
 
     try:
