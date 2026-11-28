@@ -59,8 +59,9 @@ async def generate_ai_grading_proposal(
     """
     answer, _ = await require_answer_grading_access(current_user, answer_id, session)
 
-    if not answer.studentExam or answer.studentExam.status not in (
-        StudentExamStatus.SUBMITTED, StudentExamStatus.GRADED
+    if (
+        not answer.studentExam
+        or answer.studentExam.status not in crud.GRADABLE_ATTEMPT_STATUSES
     ):
         raise HTTPException(status_code=409, detail="Only submitted attempts can be graded.")
     if answer.gradingStatus == GradingStatus.MANUALLY_GRADED:
