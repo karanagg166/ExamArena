@@ -4,7 +4,7 @@ import pytest
 
 from app.core import rate_limit
 from app.core.models import Role
-from app.core.rate_limit import SlidingWindowLimiter
+from app.core.rate_limit import RateLimiter, SlidingWindowLimiter
 from tests.factories.user_factory import create_user_factory
 
 
@@ -29,7 +29,7 @@ def test_reset_clears_one_key():
 @pytest.mark.asyncio
 async def test_repeated_failed_logins_are_throttled(client, db_session, monkeypatch):
     monkeypatch.setattr(
-        rate_limit, "login_failures_per_client", SlidingWindowLimiter(3, 900)
+        rate_limit, "login_failures_per_client", RateLimiter("t-login", 3, 900)
     )
     import app.auth.router as auth_router
 
@@ -56,7 +56,7 @@ async def test_repeated_failed_logins_are_throttled(client, db_session, monkeypa
 async def test_successful_login_clears_client_failures(client, db_session, monkeypatch):
     import app.auth.router as auth_router
 
-    limiter = SlidingWindowLimiter(3, 900)
+    limiter = RateLimiter("t-login-ok", 3, 900)
     monkeypatch.setattr(auth_router, "login_failures_per_client", limiter)
     await create_user_factory(db_session, email="ok@test.dev", role=Role.STUDENT)
     await db_session.commit()
@@ -74,7 +74,7 @@ async def test_successful_login_clears_client_failures(client, db_session, monke
 async def test_signup_flood_is_throttled(client, monkeypatch):
     import app.auth.router as auth_router
 
-    monkeypatch.setattr(auth_router, "signups_per_client", SlidingWindowLimiter(1, 3600))
+    monkeypatch.setattr(auth_router, "signups_per_client", RateLimiter("t-signup", 1, 3600))
     payload = {
         "email": "flood@test.dev",
         "name": "Flood",

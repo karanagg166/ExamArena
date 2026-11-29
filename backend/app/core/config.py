@@ -66,6 +66,31 @@ class Settings(BaseSettings):
     SEARCH_SPHERE_TIMEOUT_SECONDS: float = 30.0
     SEARCH_SPHERE_ANSWER_TIMEOUT_SECONDS: float = 55.0
 
+    # Client IP derivation behind reverse proxies (see app/core/client_ip.py).
+    # 0 = ignore X-Forwarded-For entirely (safe default). On Render, which puts
+    # exactly one load balancer in front of the service, set this to 1.
+    TRUSTED_PROXY_HOPS: int = 0
+    # Optional comma-separated CIDRs of trusted proxies. When set, the forwarded
+    # chain is honoured only if the direct peer is inside one of them.
+    TRUSTED_PROXY_CIDRS: str = ""
+
+    # Credential/abuse limits (shared across workers through Redis).
+    LOGIN_MAX_FAILURES_PER_CLIENT: int = 10
+    LOGIN_MAX_FAILURES_PER_ACCOUNT: int = 25
+    SIGNUP_MAX_PER_CLIENT: int = 20
+    EXAM_ACCESS_MAX_FAILURES: int = 5
+    EXAM_ACCESS_WINDOW_SECONDS: int = 900
+
+    # ReBAC backend: "local" (in-process engine over existing tables) or
+    # "spicedb" (optional authzed client; requires SPICEDB_ENDPOINT/TOKEN).
+    AUTHZ_BACKEND: str = "local"
+    SPICEDB_ENDPOINT: str | None = None
+    SPICEDB_TOKEN: str | None = None
+    SPICEDB_INSECURE: bool = False
+
+    LOG_FORMAT: str = "text"  # "json" for structured logs
+    LOG_LEVEL: str = "INFO"
+
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"), env_file_encoding="utf-8", extra="ignore"
     )

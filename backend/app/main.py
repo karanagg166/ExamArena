@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from app.api.router import api_router
 from app.core import database as db
 from app.core.config import settings
+from app.core.errors import AppError, app_error_handler
 from app.core.middleware import RequestCorrelationAndLoggingMiddleware
 from app.core.redis import connect_redis, disconnect_redis
 from app.sockets import socket_router
@@ -93,6 +94,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+app.add_exception_handler(AppError, app_error_handler)
 
 
 @app.exception_handler(Exception)
