@@ -162,3 +162,58 @@ class TestTeachersApi:
         response = await client.get("/api/v1/teachers/clxfake_teacher_999")
         assert response.status_code == 404
         assert "Teacher not found" in response.json()["detail"]
+
+
+@pytest.mark.asyncio
+class TestTeacherDirectoryScope:
+    """Regression: teacher directory and profiles were readable across schools."""
+
+    async def test_list_is_scoped_to_callers_school(
+        self, client, override_auth, mock_teacher_db
+    ):
+        override_auth(role="STUDENT")
+        mock_teacher_db["get_teachers"].return_value = []
+        response = await client.get("/api/v1/teachers")
+        assert response.status_code == 200
+        _, kwargs = mock_teacher_db["get_teachers"].call_args
+        assert kwargs["school_id"] == "clxfake_school_001"
+
+    async def test_unaffiliated_user_sees_no_teachers(
+        self, client, override_auth, mock_teacher_db
+    ):
+        override_auth(role="TEACHER")
+        mock_teacher_db["get_school_by_user_id"].return_value = None
+        response = await client.get("/api/v1/teachers")
+        assert response.status_code == 200
+        assert response.json() == []
+        mock_teacher_db["get_teachers"].assert_not_awaited()
+
+    async def test_other_school_teacher_profile_is_hidden(
+        self, client, override_auth, mock_teacher_db
+    ):
+        override_auth(role="STUDENT")
+        mock_teacher_db["crud_get_teacher_by_id"].return_value = make_fake_teacher(
+            {"userId": "someone_else", "schoolId": "other_school"}
+        )
+        response = await client.get("/api/v1/teachers/clxfake_teacher_001")
+        assert response.status_code == 404
+
+    async def test_student_cannot_create_teacher_profile(
+        self, client, override_auth, mock_teacher_db
+    ):
+        override_auth(role="STUDENT")
+        payload = {"experience": 1, "department": "Science"}
+        response = await client.post("/api/v1/teachers", json=payload)
+        assert response.status_code == 403
+        mock_teacher_db["create_teacher"].assert_not_awaited()
+
+    async def test_duplicate_email_update_is_conflict(
+        self, client, override_auth, mock_teacher_db
+    ):
+        override_auth(role="TEACHER")
+        mock_teacher_db["get_teacher_by_user_id"].return_value = make_fake_teacher()
+        mock_teacher_db["update_teacher"].side_effect = ValueError("Email already in use")
+        response = await client.put(
+            "/api/v1/teachers/me", json={"user": {"email": "taken@test.dev"}}
+        )
+        assert response.status_code == 409

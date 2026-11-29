@@ -123,9 +123,10 @@ test.describe('Mocked UI: Exam Exploration & Attempt Lifecycle', () => {
         contentType: 'application/json',
         body: JSON.stringify([
           {
+            // Before the student presses "Begin Exam" the server has no attempt.
             id: 'exam-gold-102',
-            attemptId: 'att-gold-102',
-            studentStatus: 'SUBMITTED',
+            attemptId: null,
+            studentStatus: 'NOT_ATTEMPTED',
             isResultsReleased: false,
           },
         ]),

@@ -23,6 +23,7 @@ import {
   Moon,
   MessageSquare,
   Award,
+  BarChart3,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -48,6 +49,7 @@ const navItemsByRole: Record<UserRole, NavItem[]> = {
     { label: "Take Exam", href: "/exams", icon: Search, matchPrefix: "/exams" },
     { label: "My Assessments", href: "/student/exams", icon: ClipboardList },
     { label: "Results & Scores", href: "/student/exams?tab=results", icon: Award },
+    { label: "My Analytics", href: "/student/analytics", icon: BarChart3, matchPrefix: "/student/analytics" },
     { label: "My Class", href: "/student/class", icon: GraduationCap, matchPrefix: "/student/class" },
     { label: "Classmates", href: "/students", icon: Users, matchPrefix: "/students" },
     { label: "Teachers", href: "/teachers", icon: BookOpen, matchPrefix: "/teachers" },
@@ -60,6 +62,7 @@ const navItemsByRole: Record<UserRole, NavItem[]> = {
     { label: "Create Exam", href: "/teacher/exams/create", icon: Plus, matchPrefix: "/teacher/exams/create" },
     { label: "My Exams", href: "/teacher/exams", icon: ClipboardList },
     { label: "Exam Results", href: "/teacher/exams?tab=results", icon: Award },
+    { label: "Analytics", href: "/teacher/analytics", icon: BarChart3, matchPrefix: "/teacher/analytics" },
     { label: "Student Requests", href: "/teacher/requests?tab=students", icon: UserCheck, matchPrefix: "/teacher/requests" },
     { label: "My Classes", href: "/teacher/classes", icon: GraduationCap, matchPrefix: "/teacher/classes" },
     { label: "Students", href: "/students", icon: Users, matchPrefix: "/students" },
@@ -75,6 +78,7 @@ const navItemsByRole: Record<UserRole, NavItem[]> = {
     { label: "Create Exam", href: "/teacher/exams/create", icon: Plus, matchPrefix: "/teacher/exams/create" },
     { label: "Exams & Tests", href: "/teacher/exams", icon: ClipboardList },
     { label: "Results & Leaderboards", href: "/teacher/exams?tab=results", icon: Award },
+    { label: "Analytics", href: "/teacher/analytics", icon: BarChart3, matchPrefix: "/teacher/analytics" },
     { label: "Requests & Approvals", href: "/principal/teacher-requests", icon: UserCheck, matchPrefix: "/principal/teacher-requests" },
     { label: "Classes & Rosters", href: "/principal/school/classes", icon: GraduationCap, matchPrefix: "/principal/school/classes" },
     { label: "Students", href: "/students", icon: Users, matchPrefix: "/students" },
@@ -192,7 +196,7 @@ export function AppSidebar({ collapsed, setCollapsed }: AppSidebarProps) {
       {/* ─── Desktop Sidebar ─── */}
       <aside
         className={cn(
-          "glass-nav fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border transition-all duration-300 md:flex",
+          "glass-nav fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border transition-[width] duration-200 ease-out md:flex",
           collapsed ? "w-[68px]" : "w-[240px]",
         )}
       >
@@ -234,7 +238,7 @@ export function AppSidebar({ collapsed, setCollapsed }: AppSidebarProps) {
                 href={item.href}
                 title={collapsed ? item.label : undefined}
                 className={cn(
-                  "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
+                  "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-150",
                   active
                     ? "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400 shadow-sm"
                     : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -278,17 +282,19 @@ export function AppSidebar({ collapsed, setCollapsed }: AppSidebarProps) {
           {/* Theme Toggle */}
           {mounted && (
             <button
+              type="button"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               title={collapsed ? (theme === "dark" ? "Light Mode" : "Dark Mode") : undefined}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               className={cn(
-                "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-accent hover:text-accent-foreground",
+                "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-accent-foreground",
                 collapsed && "justify-center px-2",
               )}
             >
               {theme === "dark" ? (
-                <Sun className="h-[18px] w-[18px] shrink-0" />
+                <Sun className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
               ) : (
-                <Moon className="h-[18px] w-[18px] shrink-0" />
+                <Moon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
               )}
               {!collapsed && <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>}
             </button>
@@ -296,26 +302,30 @@ export function AppSidebar({ collapsed, setCollapsed }: AppSidebarProps) {
 
           {/* Logout */}
           <button
+            type="button"
             onClick={handleLogout}
             title={collapsed ? "Logout" : undefined}
+            aria-label="Logout"
             className={cn(
-              "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 transition-all hover:bg-red-50 dark:hover:bg-red-950/30",
+              "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 transition-colors duration-150 hover:bg-red-50 dark:hover:bg-red-950/30",
               collapsed && "justify-center px-2",
             )}
           >
-            <LogOut className="h-[18px] w-[18px] shrink-0" />
+            <LogOut className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
             {!collapsed && <span>Logout</span>}
           </button>
 
           {/* Collapse toggle */}
           <button
+            type="button"
             onClick={() => setCollapsed((c) => !c)}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             className="flex w-full items-center justify-center rounded-xl py-1.5 text-[var(--text-dimmed)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
           >
             {collapsed ? (
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -375,7 +385,7 @@ export function SidebarLayout({ children }: { children: React.ReactNode }) {
       {/* Main content area — offset by sidebar width unless in exam attempt view */}
       <main
         className={cn(
-          "flex-1 transition-all duration-300",
+          "flex-1 transition-[margin-left] duration-200 ease-out",
           !isExamAttempt && (collapsed ? "md:ml-[68px]" : "md:ml-[240px]"),
           "pb-16 md:pb-0"
         )}

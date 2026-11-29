@@ -88,7 +88,7 @@ export default function PrincipalCreateSchoolPage() {
     setError(null);
 
     try {
-      await api.post("/api/v1/schools/", {
+      await api.post("/api/v1/schools", {
         ...form,
         email: form.email.trim() || undefined,
         website: form.website.trim() || undefined,

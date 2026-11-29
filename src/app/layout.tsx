@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Figtree, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { Providers } from "@/components/providers";
 
-const geistSans = Geist({
+const geistSans = Figtree({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = IBM_Plex_Mono({
+  weight: ["400", "500", "600"],
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://exam-arena-mu.vercel.app"),
   title: {
     default: "Exam Arena",
     template: "%s | Exam Arena",
@@ -24,7 +28,6 @@ export const metadata: Metadata = {
   keywords: ["exam", "education", "school", "testing", "assessment"],
   icons: {
     icon: "/icon.svg",
-    apple: "/apple-icon.png",
   },
 };
 

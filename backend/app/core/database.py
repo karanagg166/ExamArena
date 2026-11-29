@@ -161,6 +161,49 @@ async def init_db() -> None:
                     'ALTER TABLE "Question" ADD COLUMN IF NOT EXISTS "gradingRubric" JSON;'
                 )
             )
+            # Competitive exam types: extend a Prisma-created native enum if present.
+            await conn.execute(
+                text(
+                    """
+                    DO $$
+                    BEGIN
+                        IF EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ExamType') THEN
+                            ALTER TYPE "ExamType" ADD VALUE IF NOT EXISTS 'JEE_MAINS';
+                            ALTER TYPE "ExamType" ADD VALUE IF NOT EXISTS 'NEET';
+                            ALTER TYPE "ExamType" ADD VALUE IF NOT EXISTS 'CUSTOM';
+                        END IF;
+                    EXCEPTION WHEN others THEN
+                        RAISE NOTICE 'ExamType enum extension skipped: %', SQLERRM;
+                    END $$;
+                    """
+                )
+            )
+            # Question bank metadata and per-question negative marking
+            await conn.execute(
+                text(
+                    'ALTER TABLE "Question" ADD COLUMN IF NOT EXISTS "negativeMarks" DOUBLE PRECISION;'
+                )
+            )
+            await conn.execute(
+                text(
+                    'ALTER TABLE "Question" ADD COLUMN IF NOT EXISTS "difficulty" VARCHAR(6);'
+                )
+            )
+            await conn.execute(
+                text(
+                    'ALTER TABLE "Question" ADD COLUMN IF NOT EXISTS "category" VARCHAR(100);'
+                )
+            )
+            await conn.execute(
+                text(
+                    'CREATE INDEX IF NOT EXISTS "question_difficulty_idx" ON "Question" ("difficulty");'
+                )
+            )
+            await conn.execute(
+                text(
+                    'CREATE INDEX IF NOT EXISTS "question_category_idx" ON "Question" ("category");'
+                )
+            )
             # Phase 2 migrations: QuestionImport storage metadata
             await conn.execute(
                 text(

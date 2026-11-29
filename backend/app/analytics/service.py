@@ -18,6 +18,7 @@ from sqlalchemy.orm import selectinload
 from app.analytics.constants import (
     DEFAULT_PAGE_SIZE,
     DISTINCTION_PERCENTAGE_THRESHOLD,
+    FINISHED_ATTEMPT_STATUSES,
     MAX_PAGE_SIZE,
     PASSING_PERCENTAGE_THRESHOLD,
 )
@@ -37,6 +38,12 @@ from app.analytics.schemas import (
     StudentResultsResponse,
     TeacherResultsOverviewResponse,
 )
+from app.attempts.completion import (
+    attempts_with_pending_grading,
+    is_final,
+    is_finished,
+    is_pending_grading,
+)
 from app.attempts.schemas import ExamScoreboardItem
 from app.core.models import (
     Exam,
@@ -49,7 +56,7 @@ from app.core.models import (
     Teacher,
     TeacherClass,
 )
-from app.core.school_access import require_staff_class
+from app.core.school_access import require_staff_class, resolve_staff_access
 from app.exams.crud import get_exam_by_id
 from app.exams.permissions import can_manage_exam
 from app.grading.crud import get_exam_grading_summary
@@ -85,13 +92,13 @@ class AnalyticsService:
         if current_user.role == Role.TEACHER and teacher:
             exam_stmt = exam_stmt.where(Exam.teacherId == teacher.id)
         elif current_user.role == Role.PRINCIPAL and teacher:
-            if not teacher.schoolId:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Principal is not assigned to an active school",
-                )
+            # Live principal authority (ownership or principal linkage), never
+            # just a stale teacher.schoolId.
+            principal_school_id = (
+                await resolve_staff_access(current_user, session)
+            ).school_id
             exam_stmt = exam_stmt.join(Teacher, Exam.teacherId == Teacher.id).where(
-                Teacher.schoolId == teacher.schoolId
+                Teacher.schoolId == principal_school_id
             )
         # ADMIN: no filter on exams
 
@@ -111,7 +118,7 @@ class AnalyticsService:
                 | (TeacherClass.teacherId == teacher.id),
             )
         elif current_user.role == Role.PRINCIPAL and teacher:
-            class_stmt = class_stmt.where(SchoolClass.schoolId == teacher.schoolId)
+            class_stmt = class_stmt.where(SchoolClass.schoolId == principal_school_id)
         # ADMIN: all classes
 
         classes_count = (await session.execute(class_stmt)).scalar_one() or 0
@@ -161,20 +168,32 @@ class AnalyticsService:
             .join(Exam, StudentExam.examId == Exam.id)
             .where(
                 StudentExam.examId.in_(scoped_exam_ids),
-                StudentExam.status.in_(
-                    [StudentExamStatus.SUBMITTED, StudentExamStatus.GRADED]
-                ),
+                StudentExam.status.in_(FINISHED_ATTEMPT_STATUSES),
             )
         )
 
         row = (await session.execute(attempt_stmt)).one()
         avg_pct = round(float(row.avg_percentage or 0.0), 2)
 
+        # EXPIRED attempts are final unless subjective answers await grading.
+        expired_ids = (
+            await session.scalars(
+                select(StudentExam.id).where(
+                    StudentExam.examId.in_(scoped_exam_ids),
+                    StudentExam.status == StudentExamStatus.EXPIRED,
+                )
+            )
+        ).all()
+        expired_pending = len(
+            await attempts_with_pending_grading(session, expired_ids)
+        )
+        expired_final = len(expired_ids) - expired_pending
+
         return TeacherResultsOverviewResponse(
             totalExams=total_exams,
             totalAttempts=int(row.total_attempts or 0),
-            gradedAttempts=int(row.graded_attempts or 0),
-            pendingGradingAttempts=int(row.pending_grading or 0),
+            gradedAttempts=int(row.graded_attempts or 0) + expired_final,
+            pendingGradingAttempts=int(row.pending_grading or 0) + expired_pending,
             averagePercentage=avg_pct,
             classes=int(classes_count),
         )
@@ -241,9 +260,7 @@ class AnalyticsService:
             select(StudentExam)
             .where(
                 StudentExam.studentId.in_(student_ids),
-                StudentExam.status.in_(
-                    [StudentExamStatus.SUBMITTED, StudentExamStatus.GRADED]
-                ),
+                StudentExam.status.in_(FINISHED_ATTEMPT_STATUSES),
             )
             .options(
                 selectinload(StudentExam.exam).selectinload(Exam.teacher),
@@ -337,8 +354,13 @@ class AnalyticsService:
             )
 
         total_attempts = len(authorized_attempts)
+        pending_ids = await attempts_with_pending_grading(
+            session, [att.id for att in authorized_attempts]
+        )
         graded_count = sum(
-            1 for att in authorized_attempts if att.status == StudentExamStatus.GRADED
+            1
+            for att in authorized_attempts
+            if is_final(att.status, att.id, pending_ids)
         )
         pending_count = total_attempts - graded_count
 
@@ -423,6 +445,10 @@ class AnalyticsService:
             teacher = await get_teacher_by_user_id(current_user.id, session=session)
 
         raw_entries: list[dict[str, Any]] = []
+        pending_ids = await attempts_with_pending_grading(
+            session,
+            [se.id for st in students for se in (st.studentExams or [])],
+        )
 
         for st in students:
             user = st.user
@@ -445,7 +471,7 @@ class AnalyticsService:
 
             for se in st.studentExams or []:
                 exam = se.exam
-                if not exam:
+                if not exam or not is_finished(se.status):
                     continue
                 # If teacher, verify exam can be managed by this teacher
                 if current_user.role == Role.TEACHER:
@@ -454,8 +480,9 @@ class AnalyticsService:
 
                 exams_attempted_count += 1
 
-                # Only finalized / graded attempts are counted towards official performance ranking
-                if se.status == StudentExamStatus.GRADED:
+                # Only final attempts (GRADED, or EXPIRED with nothing left to
+                # grade) count towards the official performance ranking.
+                if is_final(se.status, se.id, pending_ids):
                     max_m = exam.maxMarks if exam.maxMarks > 0 else 1
                     pct = round((se.marksObtained / max_m) * 100.0, 2)
                     finalized_percentages.append(pct)
@@ -560,9 +587,7 @@ class AnalyticsService:
             select(StudentExam)
             .where(
                 StudentExam.studentId == student_id,
-                StudentExam.status.in_(
-                    [StudentExamStatus.SUBMITTED, StudentExamStatus.GRADED]
-                ),
+                StudentExam.status.in_(FINISHED_ATTEMPT_STATUSES),
             )
             .options(
                 selectinload(StudentExam.exam).selectinload(Exam.teacher),
@@ -597,15 +622,21 @@ class AnalyticsService:
         pending_subjective_count = 0
         history_items: list[StudentResultHistoryItem] = []
 
+        # Students must not learn scores before the teacher releases results.
+        redact_unreleased = current_user.role == Role.STUDENT
+        pending_ids = await attempts_with_pending_grading(
+            session, [att.id for att in filtered_attempts]
+        )
         for att in filtered_attempts:
             exam = att.exam
             max_m = exam.maxMarks if exam and exam.maxMarks > 0 else 1
+            hidden = redact_unreleased and not exam.isResultsReleased
             pct = round((att.marksObtained / max_m) * 100.0, 2)
-            is_final = att.status == StudentExamStatus.GRADED
+            final = is_final(att.status, att.id, pending_ids) and not hidden
 
-            if is_final:
+            if final:
                 finalized_percentages.append(pct)
-            else:
+            elif not hidden:
                 pending_subjective_count += 1
 
             sub_val = (
@@ -622,15 +653,16 @@ class AnalyticsService:
                     examCode=exam.examCode,
                     subject=sub_val,
                     date=att.submittedAt or att.startedAt,
-                    marksObtained=att.marksObtained,
+                    marksObtained=None if hidden else att.marksObtained,
                     maxMarks=exam.maxMarks,
-                    percentage=pct,
+                    percentage=None if hidden else pct,
                     status=(
                         att.status.value
                         if hasattr(att.status, "value")
                         else str(att.status)
                     ),
-                    isFinalized=is_final,
+                    isFinalized=final,
+                    isResultsReleased=bool(exam.isResultsReleased),
                     classId=student.classId,
                     className=student.className,
                 )
@@ -724,11 +756,17 @@ class AnalyticsService:
         # 2. Fetch all student attempts for this exam with deterministic tie-break ordering
         stmt = (
             select(StudentExam)
-            .where(StudentExam.examId == exam_id)
+            .where(
+                StudentExam.examId == exam_id,
+                StudentExam.status.in_(FINISHED_ATTEMPT_STATUSES),
+            )
             .options(selectinload(StudentExam.student).selectinload(Student.user))
             .order_by(StudentExam.marksObtained.desc(), StudentExam.id.asc())
         )
         results = (await session.execute(stmt)).scalars().all()
+        pending_ids = await attempts_with_pending_grading(
+            session, [se.id for se in results]
+        )
 
         max_marks = exam.maxMarks if exam.maxMarks > 0 else 1
         all_items: list[ExamScoreboardItem] = []
@@ -744,9 +782,9 @@ class AnalyticsService:
             pct = round((se.marksObtained / max_marks) * 100.0, 2)
             all_percentages.append(pct)
 
-            if se.status == StudentExamStatus.GRADED:
+            if is_final(se.status, se.id, pending_ids):
                 graded_count += 1
-            elif se.status == StudentExamStatus.SUBMITTED:
+            elif is_pending_grading(se.status, se.id, pending_ids):
                 pending_count += 1
 
             item = ExamScoreboardItem(

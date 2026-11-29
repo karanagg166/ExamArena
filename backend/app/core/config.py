@@ -1,4 +1,4 @@
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -34,6 +34,31 @@ class Settings(BaseSettings):
     COHERE_STUB_MODE: bool = False
     WORKER_SERVICE_NAME: str = "exam-arena-worker"
 
+    # Multi-provider AI agent layer (see app/ai/providers and docs/ai-agents.md)
+    GROQ_API_KEY: str | None = None
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
+    GOOGLE_API_KEY: str | None = None
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-3.1-flash-lite"
+    # auto: stub when COHERE_STUB_MODE or ENVIRONMENT is ci/test, else live providers
+    AI_PROVIDER_MODE: str = "auto"
+    AI_PROVIDER_ORDER: str = "groq,gemini,cohere"
+    AI_REQUEST_TIMEOUT_SECONDS: float = 20.0
+    AI_MAX_RETRIES: int = 1
+    AI_BREAKER_FAILURES: int = 3
+    AI_BREAKER_COOLDOWN_SECONDS: float = 60.0
+    AI_AGENT_MAX_STEPS: int = 4
+    AI_AGENT_MAX_TOKENS: int = 16000
+    AI_AGENT_TIMEOUT_SECONDS: float = 45.0
+    AI_MAX_INPUT_CHARS: int = 4000
+    AI_USER_REQUESTS_PER_MINUTE: int = 12
+    AI_USER_DAILY_TOKEN_BUDGET: int = 150000
+    LANGSMITH_API_KEY: str | None = None
+    # Strings so an empty value in .env never breaks settings loading.
+    LANGSMITH_TRACING: str = ""
+    LANGSMITH_PROJECT: str = "exam-arena"
+    LANGSMITH_ENDPOINT: str = ""
+
     # Search-Sphere RAG Microservice Integration
     SEARCH_SPHERE_URL: str = "http://localhost:8000"
     SEARCH_SPHERE_API_KEY: str | None = None
@@ -56,6 +81,16 @@ class Settings(BaseSettings):
         if not v_str.startswith(("redis://", "rediss://", "unix://")):
             return f"redis://{v_str}"
         return v_str
+
+    @model_validator(mode="after")
+    def validate_production_secret_key(self) -> "Settings":
+        if self.ENVIRONMENT.lower() == "production":
+            weak = {"", "secret", "dev-secret", "changeme"}
+            if self.SECRET_KEY.strip() in weak or len(self.SECRET_KEY.strip()) < 32:
+                raise ValueError(
+                    "Production configuration error: SECRET_KEY must be at least 32 characters and non-default."
+                )
+        return self
 
 
 settings = Settings()

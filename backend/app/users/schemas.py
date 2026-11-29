@@ -89,7 +89,6 @@ class UserUpdate(BaseModel):
     pincode: str | None = None
     dateOfBirth: datetime | None = None
     role: Roles | None = None
-    password: str | None = None
 
     @field_validator("role")
     @classmethod

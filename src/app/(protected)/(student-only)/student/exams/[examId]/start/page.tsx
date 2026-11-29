@@ -11,6 +11,7 @@ import { AlertCircle, Clock, FileText, CheckCircle2 } from 'lucide-react';
 import { useAttemptEngine } from '@/hooks/useAttemptEngine';
 import { getErrorMessage } from '@/lib/error';
 import type { Exam } from '@/types';
+import { isAttemptFinished, studentExamHref } from '@/lib/attempt-status';
 
 export default function ExamStartPage() {
   const { examId } = useParams();
@@ -31,20 +32,21 @@ export default function ExamStartPage() {
         const res = await api.get(`/api/v1/exams/${examId}`);
         setExam(res.data);
 
-        // Check if student already submitted this exam
+        // Already finished (submitted/graded/expired)? Show the result path.
+        // An in-progress attempt resumes directly, without re-entering the
+        // access password.
         try {
-          const historyRes = await api.get('/api/v1/exams/student/me/history');
-          const pastAttempt = historyRes.data?.find(
-            (h: { examId: string; status: string }) => h.examId === examId
-          );
-          if (
-            pastAttempt &&
-            (pastAttempt.status === "SUBMITTED" || pastAttempt.status === "GRADED")
-          ) {
+          const studentExamsRes = await api.get('/api/v1/exams/student');
+          const match = Array.isArray(studentExamsRes.data)
+            ? studentExamsRes.data.find((e: { id: string }) => e.id === examId)
+            : undefined;
+          if (isAttemptFinished(match?.studentStatus)) {
             setAlreadyAttempted(true);
+          } else if (match?.studentStatus === "IN_PROGRESS" && match.attemptId) {
+            router.replace(studentExamHref(examId as string, match.studentStatus));
           }
         } catch {
-          // ignore history check error
+          // Non-fatal: /attempts/start reports an existing attempt anyway.
         }
       } catch {
         setError("Failed to load exam details. It may not exist or not be published.");
@@ -53,7 +55,7 @@ export default function ExamStartPage() {
       }
     };
     if (examId) fetchExam();
-  }, [examId]);
+  }, [examId, router]);
 
   const handleStart = async () => {
     if (!accepted) return;
@@ -68,11 +70,11 @@ export default function ExamStartPage() {
       // Create attempt backend side with optional examCode
       const res = await api.post('/api/v1/attempts/start', {
         examId,
-        examCode: examCodeInput.trim() || undefined,
+        accessPassword: examCodeInput.trim() || undefined,
       });
       const attemptData = res.data; // StudentExamResponse
 
-      if (attemptData.status === "SUBMITTED" || attemptData.status === "GRADED") {
+      if (isAttemptFinished(attemptData.status)) {
         setAlreadyAttempted(true);
         setStarting(false);
         return;

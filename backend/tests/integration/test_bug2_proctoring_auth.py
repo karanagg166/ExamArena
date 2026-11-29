@@ -201,3 +201,17 @@ async def test_proctoring_authorization_matrix_and_audit_integrity(
             assert log.metadata_["examId"] == real_exam_id
             assert log.metadata_["studentId"] == real_student_id
             assert log.metadata_["violationType"] == "TAB_SWITCH"
+    # Retried browser reports with the same ID count once.
+    from uuid import uuid4
+
+    report = {"violationType": "FULLSCREEN_EXIT", "eventId": str(uuid4())}
+    path = f"/api/v1/attempts/{attempt_id}/proctoring-violation"
+    first = await client_student_1.post(path, json=report)
+    second = await client_student_1.post(path, json=report)
+    assert first.status_code == second.status_code == 200
+    assert first.json()["warningCount"] == second.json()["warningCount"] == 5
+    assert (await client_student_1.post(path, json={"violationType": "UNKNOWN"})).status_code == 422
+
+    attempt.status = StudentExamStatus.SUBMITTED
+    await db_session.commit()
+    assert (await client_student_1.post(path, json={**report, "eventId": str(uuid4())})).status_code == 409

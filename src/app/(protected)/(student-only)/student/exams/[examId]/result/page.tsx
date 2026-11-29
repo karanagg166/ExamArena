@@ -53,6 +53,9 @@ export default function ExamResultPage() {
     }, [examId]);
 
     const isReleased = exam?.isResultsReleased ?? attempt?.isResultsReleased ?? false;
+    const isExpired = attempt?.status === "EXPIRED";
+    const marks = typeof attempt?.marksObtained === "number" ? attempt.marksObtained : null;
+    const statusLabel = attempt?.status === "GRADED" ? "Graded" : isExpired ? "Time expired" : "Submitted";
 
     if (loading) {
         return (
@@ -75,12 +78,14 @@ export default function ExamResultPage() {
 
                     <div className="space-y-2">
                         <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                            {isReleased ? "Exam Results Released" : "Exam Submitted Successfully"}
+                            {isReleased ? "Exam Results Released" : isExpired ? "Exam Time Expired" : "Exam Submitted Successfully"}
                         </h2>
                         <p className="text-[var(--text-muted)] text-sm sm:text-base leading-relaxed max-w-lg mx-auto">
                             {isReleased
                                 ? "Your teacher has evaluated and released the results for this exam. See your total score and answer breakdown below."
-                                : "Your submission has been securely recorded. The teacher will evaluate and release results soon. Your score and answer key will become available automatically once released."}
+                                : isExpired
+                                  ? "The exam time ran out. Your answers saved before the deadline were submitted automatically and will be evaluated."
+                                  : "Your submission has been securely recorded. The teacher will evaluate and release results soon. Your score and answer key will become available automatically once released."}
                         </p>
                     </div>
 
@@ -89,19 +94,19 @@ export default function ExamResultPage() {
                             <div>
                                 <p className="text-xs text-zinc-400">Score Obtained</p>
                                 <p className="text-xl font-bold text-emerald-400 mt-0.5">
-                                    {attempt.marksObtained} <span className="text-xs text-zinc-500 font-normal">/ {exam.maxMarks}</span>
+                                    {marks ?? "—"} <span className="text-xs text-zinc-500 font-normal">/ {exam.maxMarks}</span>
                                 </p>
                             </div>
                             <div>
                                 <p className="text-xs text-zinc-400">Percentage</p>
                                 <p className="text-xl font-bold text-white mt-0.5">
-                                    {exam.maxMarks > 0 ? `${((attempt.marksObtained / exam.maxMarks) * 100).toFixed(1)}%` : "N/A"}
+                                    {exam.maxMarks > 0 && marks !== null ? `${((marks / exam.maxMarks) * 100).toFixed(1)}%` : "N/A"}
                                 </p>
                             </div>
                             <div className="col-span-2 sm:col-span-1">
                                 <p className="text-xs text-zinc-400">Status</p>
-                                <Badge variant="success" className="mt-1 text-xs">
-                                    Graded
+                                <Badge variant={attempt.status === "GRADED" ? "success" : "info"} className="mt-1 text-xs">
+                                    {statusLabel}
                                 </Badge>
                             </div>
                         </div>

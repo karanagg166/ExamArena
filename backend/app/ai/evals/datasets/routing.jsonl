@@ -1,0 +1,30 @@
+{"id":"r01","role":"STUDENT","message":"How did I do in my last maths exam?","scope":{},"expected":"tutor"}
+{"id":"r02","role":"STUDENT","message":"Which topics am I weakest in?","scope":{},"expected":"tutor"}
+{"id":"r03","role":"STUDENT","message":"Explain why I lost marks on question 3","scope":{"examId":"exam-1"},"expected":"tutor"}
+{"id":"r04","role":"STUDENT","message":"Make me a study plan for next week","scope":{},"expected":"tutor"}
+{"id":"r05","role":"STUDENT","message":"hello","scope":{},"expected":"tutor"}
+{"id":"r06","role":"STUDENT","message":"Generate 5 MCQs on photosynthesis","scope":{},"expected":"tutor"}
+{"id":"r07","role":"TEACHER","message":"Generate 5 multiple choice questions on photosynthesis","scope":{"examId":"exam-1"},"expected":"question_generation"}
+{"id":"r08","role":"TEACHER","message":"Write three short answer questions about the French Revolution","scope":{"examId":"exam-1"},"expected":"question_generation"}
+{"id":"r09","role":"TEACHER","message":"Draft an essay question on climate change for this exam","scope":{"examId":"exam-1"},"expected":"question_generation"}
+{"id":"r10","role":"TEACHER","message":"Can you create a quiz on fractions?","scope":{"examId":"exam-1"},"expected":"question_generation"}
+{"id":"r11","role":"PRINCIPAL","message":"Suggest some true/false questions about the water cycle","scope":{"examId":"exam-2"},"expected":"question_generation"}
+{"id":"r12","role":"TEACHER","message":"Grade this answer using the rubric","scope":{"answerId":"ans-1"},"expected":"grading"}
+{"id":"r13","role":"TEACHER","message":"How many marks should this essay get?","scope":{"answerId":"ans-1"},"expected":"grading"}
+{"id":"r14","role":"TEACHER","message":"Give me a grading draft for this submission","scope":{"answerId":"ans-1"},"expected":"grading"}
+{"id":"r15","role":"TEACHER","message":"Evaluate the student's response","scope":{"answerId":"ans-1"},"expected":"grading"}
+{"id":"r16","role":"TEACHER","message":"How is my class performing this term?","scope":{"classId":"class-1"},"expected":"analytics"}
+{"id":"r17","role":"TEACHER","message":"Which students are struggling in this exam?","scope":{"examId":"exam-1"},"expected":"analytics"}
+{"id":"r18","role":"PRINCIPAL","message":"Give me an overview of results across the school","scope":{},"expected":"analytics"}
+{"id":"r19","role":"TEACHER","message":"What is the pass rate and average for this exam?","scope":{"examId":"exam-1"},"expected":"analytics"}
+{"id":"r20","role":"TEACHER","message":"Summarize pending grading work","scope":{},"expected":"analytics"}
+{"id":"r21","role":"TEACHER","message":"Show me insights for class 10-A","scope":{"classId":"class-1"},"expected":"analytics"}
+{"id":"r22","role":"TEACHER","message":"Were there any tab switches during this attempt?","scope":{"attemptId":"att-1"},"expected":"proctoring"}
+{"id":"r23","role":"TEACHER","message":"Summarise the proctoring signals","scope":{"attemptId":"att-1"},"expected":"proctoring"}
+{"id":"r24","role":"PRINCIPAL","message":"Is this attempt suspicious? It shows fullscreen exits","scope":{"attemptId":"att-1"},"expected":"proctoring"}
+{"id":"r25","role":"TEACHER","message":"Review the violations for this student","scope":{"attemptId":"att-1"},"expected":"proctoring"}
+{"id":"r26","role":"TEACHER","message":"hi there","scope":{},"expected":"analytics"}
+{"id":"r27","role":"ADMIN","message":"Create 4 hard MCQs on algebra","scope":{"examId":"exam-3"},"expected":"question_generation"}
+{"id":"r28","role":"TEACHER","message":"What happened in this attempt?","scope":{"attemptId":"att-1"},"expected":"proctoring"}
+{"id":"r29","role":"TEACHER","message":"Score this response","scope":{"answerId":"ans-2"},"expected":"grading"}
+{"id":"r30","role":"STUDENT","message":"How can I improve my science score?","scope":{},"expected":"tutor"}

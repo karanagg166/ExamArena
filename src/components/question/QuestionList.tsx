@@ -94,10 +94,32 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
     return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
   });
 
+  // Sections that appear in `questions` after mount (e.g. a paper import
+  // reloads the exam) must still be rendered, or their questions vanish
+  // from the builder while still being saved.
+  const visibleSections = useMemo(() => {
+    const known = new Set(sectionConfigs.map((s) => s.name));
+    const extra: SectionConfig[] = [];
+    (questions || []).forEach((q) => {
+      const secName = q.section?.trim() || "Section A";
+      if (known.has(secName)) return;
+      known.add(secName);
+      extra.push({
+        name: secName,
+        questionType: q.questionType || "MULTIPLE_CHOICE",
+        marksPerQuestion: q.marks || 1,
+        negativeMarking: (q.negativeMarks ?? 0) > 0,
+        negativeMarks: q.negativeMarks ?? 0,
+      });
+    });
+    if (extra.length === 0) return sectionConfigs;
+    return [...sectionConfigs, ...extra].sort((a, b) => a.name.localeCompare(b.name));
+  }, [sectionConfigs, questions]);
+
   // Group questions by section name
   const groupedQuestions = useMemo(() => {
     const map: Record<string, { questions: QuestionUpsert[]; globalIndices: number[] }> = {};
-    sectionConfigs.forEach((sec) => {
+    visibleSections.forEach((sec) => {
       map[sec.name] = { questions: [], globalIndices: [] };
     });
 
@@ -111,12 +133,12 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
     });
 
     return map;
-  }, [questions, sectionConfigs]);
+  }, [questions, visibleSections]);
 
   // ── Section Actions ──────────────────────────────────────────────────────────
 
   const addSection = () => {
-    const nextName = getNextSectionLetter(sectionConfigs.map((s) => s.name));
+    const nextName = getNextSectionLetter(visibleSections.map((s) => s.name));
     const newConfig: SectionConfig = {
       name: nextName,
       questionType: "MULTIPLE_CHOICE",
@@ -128,8 +150,8 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
   };
 
   const removeSection = (sectionName: string) => {
-    if (sectionConfigs.length <= 1) return;
-    setSectionConfigs((prev) => prev.filter((s) => s.name !== sectionName));
+    if (visibleSections.length <= 1) return;
+    setSectionConfigs(visibleSections.filter((s) => s.name !== sectionName));
     // Also remove questions belonging to this section and re-sequence question numbers
     const remainingQuestions = (questions || [])
       .filter((q) => q.section !== sectionName)
@@ -141,9 +163,10 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
     sectionName: string,
     updates: Partial<SectionConfig>
   ) => {
-    setSectionConfigs((prev) =>
-      prev.map((s) => (s.name === sectionName ? { ...s, ...updates } : s))
-    );
+    setSectionConfigs((prev) => {
+      const base = prev.some((s) => s.name === sectionName) ? prev : visibleSections;
+      return base.map((s) => (s.name === sectionName ? { ...s, ...updates } : s));
+    });
 
     // Propagate updates to all questions in this section
     const newQuestions = (questions || []).map((q) => {
@@ -281,7 +304,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
           className="shrink-0"
         >
           <PlusCircle className="mr-2 h-4 w-4 text-indigo-400" />
-          Add Next Section ({getNextSectionLetter(sectionConfigs.map((s) => s.name))})
+          Add Next Section ({getNextSectionLetter(visibleSections.map((s) => s.name))})
         </Button>
       </div>
 
@@ -290,7 +313,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
         <span className="text-xs font-semibold text-[var(--text-dimmed)] uppercase tracking-wider mr-2">
           Sections:
         </span>
-        {sectionConfigs.map((sec) => {
+        {visibleSections.map((sec) => {
           const qCount = groupedQuestions[sec.name]?.questions.length || 0;
           const secMarks = qCount * sec.marksPerQuestion;
           return (
@@ -324,7 +347,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
 
       {/* ── Sections List ── */}
       <div className="space-y-6">
-        {sectionConfigs.map((sec) => {
+        {visibleSections.map((sec) => {
           const secQuestions = groupedQuestions[sec.name]?.questions || [];
           const globalIndices = groupedQuestions[sec.name]?.globalIndices || [];
           const isCollapsed = collapsedSections[sec.name] || false;
@@ -359,7 +382,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    {sectionConfigs.length > 1 && (
+                    {visibleSections.length > 1 && (
                       <Button
                         type="button"
                         variant="ghost"

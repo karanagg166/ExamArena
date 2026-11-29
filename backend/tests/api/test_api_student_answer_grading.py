@@ -556,3 +556,68 @@ async def test_student_response_never_leaks_ai_proposal(db_session, grading_setu
     assert "aiWarnings" not in dumped
     assert "aiGradedAt" not in dumped
     assert "gradedBy" not in dumped
+
+
+@pytest.mark.asyncio
+async def test_moderation_requires_manual_grade(auth_client_factory, db_session, grading_setup):
+    """A moderator disagreement stays a draft until a teacher explicitly enters a grade."""
+    answer = grading_setup["answer"]
+    answer.aiSuggestedMarks = 4
+    answer.aiConfidence = "LOW"
+    await db_session.commit()
+
+    teacher = await auth_client_factory(grading_setup["teacher_user"])
+    base = f"/api/v1/student-answers/{answer.id}/grade"
+    assert (await teacher.post(f"{base}/accept-ai")).status_code == 400
+    await db_session.refresh(answer)
+    assert answer.gradingStatus == GradingStatus.PENDING
+
+    saved = await teacher.patch(base, json={"marks": 3, "feedback": "Reviewed trade-offs."})
+    assert saved.status_code == 200
+    assert saved.json()["marksAwarded"] == 3
+    await db_session.refresh(grading_setup["attempt"])
+    assert grading_setup["attempt"].marksObtained == 3
+
+
+@pytest.mark.asyncio
+async def test_rubric_authoring_and_result_downloads(auth_client_factory, db_session, grading_setup):
+    from io import BytesIO
+
+    from openpyxl import load_workbook
+    from PyPDF2 import PdfReader
+
+    teacher = await auth_client_factory(grading_setup["teacher_user"])
+    student = await auth_client_factory(grading_setup["student_user"])
+    exam = grading_setup["exam"]
+    question = grading_setup["question"]
+    attempt = grading_setup["attempt"]
+
+    context = {
+        "referenceAnswer": "Publish the event with an outbox entry inside the transaction.",
+        "gradingRubric": [
+            {"criterion": "Atomic write", "marks": 3},
+            {"criterion": "Reliable replay", "marks": 2},
+        ],
+    }
+    path = f"/api/v1/questions/{question.id}"
+    assert (await student.patch(path, json=context)).status_code == 403
+    assert (await teacher.patch(path, json={**context, "gradingRubric": context["gradingRubric"][:1]})).status_code == 422
+    saved = await teacher.patch(path, json=context)
+    assert saved.status_code == 200
+    await db_session.refresh(question)
+    assert question.referenceAnswer == context["referenceAnswer"]
+    assert [item["marks"] for item in question.gradingRubric] == [3, 2]
+
+    attempt.warningCount = 2
+    await db_session.commit()
+    base = f"/api/v1/exams/{exam.id}/export"
+    assert (await student.get(f"{base}/excel")).status_code == 403
+    xlsx = await teacher.get(f"{base}/excel")
+    assert xlsx.status_code == 200
+    assert xlsx.headers["cache-control"] == "private, no-store"
+    assert load_workbook(BytesIO(xlsx.content)).active["I6"].value == 2
+
+    pdf = await teacher.get(f"{base}/pdf")
+    assert pdf.status_code == 200
+    assert pdf.headers["content-type"] == "application/pdf"
+    assert "Signals: 2" in PdfReader(BytesIO(pdf.content)).pages[0].extract_text()

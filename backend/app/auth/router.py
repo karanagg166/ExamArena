@@ -6,9 +6,16 @@ from jose import jwt
 
 from app.api.deps import get_current_user
 from app.audit.actions import AuditAction, AuditResourceType
+from app.audit.context import get_current_client_ip
 from app.audit.service import record_audit_event
 from app.core.config import settings
-from app.core.security import create_access_token, verify_password
+from app.core.rate_limit import (
+    login_failures_per_account,
+    login_failures_per_client,
+    raise_if_limited,
+    signups_per_client,
+)
+from app.core.security import create_access_token, verify_password_async
 from app.users.crud import (
     change_user_password as crud_change_password,
 )
@@ -37,6 +44,13 @@ async def signup(user_data: UserRequest, response: Response):
     - Creates account
     - Returns JWT in secure HttpOnly cookie
     """
+    client_ip = get_current_client_ip() or "unknown"
+    raise_if_limited(
+        signups_per_client,
+        client_ip,
+        "Too many sign-up attempts from this network. Please try again later.",
+    )
+    signups_per_client.hit(client_ip)
 
     # Check if user already exists
     existing_user = await get_user_by_email(user_data.email)
@@ -88,6 +102,11 @@ async def login(credentials: LoginRequest, response: Response):
     Login with email and password
     - Returns JWT in secure HttpOnly cookie
     """
+    email_key = credentials.email.strip().lower()
+    client_key = f"{get_current_client_ip() or 'unknown'}|{email_key}"
+    limited_detail = "Too many failed login attempts. Please try again later."
+    raise_if_limited(login_failures_per_client, client_key, limited_detail)
+    raise_if_limited(login_failures_per_account, email_key, limited_detail)
 
     # Find user
     user = await get_user_by_email(credentials.email)
@@ -98,11 +117,13 @@ async def login(credentials: LoginRequest, response: Response):
             status="FAILURE",
             metadata={"reason": "INVALID_EMAIL", "email": credentials.email},
         )
+        login_failures_per_client.hit(client_key)
+        login_failures_per_account.hit(email_key)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
         )
-    if not verify_password(credentials.password, user.password):
+    if not await verify_password_async(credentials.password, user.password):
         await record_audit_event(
             action=AuditAction.AUTH_LOGIN_FAILED,
             resource_type=AuditResourceType.AUTH,
@@ -113,12 +134,15 @@ async def login(credentials: LoginRequest, response: Response):
             status="FAILURE",
             metadata={"reason": "INVALID_PASSWORD"},
         )
+        login_failures_per_client.hit(client_key)
+        login_failures_per_account.hit(email_key)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
         )
 
     # Generate token
+    login_failures_per_client.reset(client_key)
     access_token = create_access_token(user.id)
 
     # Record persistent audit event
@@ -187,7 +211,14 @@ async def logout(
         resource_type=AuditResourceType.AUTH,
         status="SUCCESS",
     )
-    response.delete_cookie(key="access_token", httponly=True)
+    is_production = settings.ENVIRONMENT == "production"
+    response.delete_cookie(
+        key="access_token",
+        path="/",
+        httponly=True,
+        secure=is_production,
+        samesite="none" if is_production else "lax",
+    )
     return {"message": "Logged out successfully"}
 
 
@@ -205,7 +236,13 @@ async def update_current_user_info(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
     """Update current authenticated user"""
-    updated = await update_user(current_user.id, user_data)
+    try:
+        updated = await update_user(current_user.id, user_data)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
     await record_audit_event(
         action=AuditAction.USER_PROFILE_UPDATED,
         resource_type=AuditResourceType.USER,

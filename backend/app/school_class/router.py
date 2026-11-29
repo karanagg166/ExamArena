@@ -8,7 +8,7 @@ from app.api.deps import get_current_user
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
 from app.core.models import Role
-from app.core.school_access import require_staff_class
+from app.core.school_access import require_school_admin, require_staff_class
 from app.principals.crud import get_principal_by_teacher_id
 from app.students.crud import get_student_by_user_id, get_students_by_class_id
 from app.students.schemas import StudentResponse
@@ -165,8 +165,15 @@ async def delete_class(
     class_id: str,
     current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
-    """Delete a school class."""
-    success = await delete_school_class(class_id, current_user.id)
+    """Delete a school class (its school's principal or a platform admin only)."""
+    school_class = await get_school_class_by_id(class_id)
+    if not school_class:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Class not found"
+        )
+    async with db.get_session() as session:
+        await require_school_admin(current_user, school_class.schoolId, session)
+    success = await delete_school_class(class_id, school_id=school_class.schoolId)
     if not success:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -238,11 +245,13 @@ async def assign_teacher_endpoint(
 
     await _check_class_access(current_user, school_class)
 
-    success = await assign_teacher_to_class(class_id, payload.teacherId)
+    success = await assign_teacher_to_class(
+        class_id, payload.teacherId, subject=payload.subject
+    )
     if not success:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Failed to assign teacher to class. Verify teacher exists.",
+            detail="Failed to assign teacher to class. The teacher must already belong to this school.",
         )
 
     await record_audit_event(

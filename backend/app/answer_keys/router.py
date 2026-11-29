@@ -123,15 +123,21 @@ async def dispatch_answer_key_job(
 )
 async def upload_answer_key(
     exam_id: str,
+    background_tasks: BackgroundTasks,
+    current_user: Annotated[UserResponse, Depends(get_current_user)],
     file: UploadFile = File(...),
-    current_user: Annotated[UserResponse, Depends(get_current_user)] = None,
-    background_tasks: BackgroundTasks = BackgroundTasks(),
 ):
     """Upload an answer key (PDF, PNG, JPG, JPEG) to extract answers and rubrics asynchronously."""
     teacher, exam = await require_exam_answer_key_access(current_user, exam_id)
     teacher_id = teacher.id if teacher else exam.teacherId
 
-    content = await file.read()
+    max_bytes = settings.ANSWER_KEY_IMPORT_MAX_FILE_MB * 1024 * 1024
+    content = await file.read(max_bytes + 1)
+    if len(content) > max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File exceeds maximum allowed size of {settings.ANSWER_KEY_IMPORT_MAX_FILE_MB} MB",
+        )
 
     try:
         clean_ext, verified_mime = validate_uploaded_file(
@@ -235,8 +241,8 @@ async def get_answer_key_import(
 )
 async def retry_answer_key_import(
     import_id: str,
-    background_tasks: BackgroundTasks = BackgroundTasks(),
-    current_user: Annotated[UserResponse, Depends(get_current_user)] = None,
+    background_tasks: BackgroundTasks,
+    current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
     """Retry a failed or stuck answer key import job."""
     record = await crud.get_answer_key_import_by_id(import_id)

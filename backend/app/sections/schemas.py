@@ -16,7 +16,9 @@ class QuestionType(StrEnum):
 SECTION_NAME_PATTERN = re.compile(r"^Section [A-Z]$")
 
 
-class SectionBase(BaseModel):
+class SectionFields(BaseModel):
+    """Shape shared by section inputs and responses (no input validation)."""
+
     name: str
     description: str | None = None
     questionType: QuestionType
@@ -24,6 +26,10 @@ class SectionBase(BaseModel):
     durationMinutes: int | None = None
     negativeMarking: bool = False
     negativeMarks: float = 0.0
+
+
+class SectionBase(SectionFields):
+    """Validated input for teacher-authored sections."""
 
     @field_validator("name")
     @classmethod
@@ -79,7 +85,10 @@ class SectionUpdateRequest(BaseModel):
         return v
 
 
-class SectionResponse(SectionBase):
+class SectionResponse(SectionFields):
+    # Responses must serialise every stored row. Sections created by AI import
+    # or legacy data may not follow the authoring rules (e.g. "Physics"), and
+    # re-validating them here turned GET /exams/{id} into a 500.
     id: str
     examId: str
     sortOrder: int

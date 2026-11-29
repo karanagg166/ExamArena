@@ -56,6 +56,10 @@ class ExamType(enum.StrEnum):
     QUIZ = "QUIZ"
     ASSIGNMENT = "ASSIGNMENT"
     MOCK = "MOCK"
+    # Competitive-exam formats (typically +4/-1 marking) and free-form.
+    JEE_MAINS = "JEE_MAINS"
+    NEET = "NEET"
+    CUSTOM = "CUSTOM"
 
 
 class Qualification(enum.StrEnum):
@@ -683,6 +687,8 @@ class Question(Base):
         ),
         Index("question_examid_idx", "examId"),
         Index("question_sectionid_idx", "sectionId"),
+        Index("question_difficulty_idx", "difficulty"),
+        Index("question_category_idx", "category"),
     )
 
     id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid)
@@ -695,6 +701,11 @@ class Question(Base):
     explanation: Mapped[str | None] = mapped_column(String, nullable=True)
     referenceAnswer: Mapped[str | None] = mapped_column(Text, nullable=True)
     gradingRubric: Mapped[list[dict] | None] = mapped_column(JSON, nullable=True)
+    # Per-question deduction; None falls back to the section/exam policy.
+    negativeMarks: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Question-bank metadata: EASY/MEDIUM/HARD and a free-form topic label.
+    difficulty: Mapped[str | None] = mapped_column(String(6), nullable=True)
+    category: Mapped[str | None] = mapped_column(String(100), nullable=True)
     questionType: Mapped[QuestionType] = mapped_column(
         SQLEnum(QuestionType, native_enum=False),
         default=QuestionType.MULTIPLE_CHOICE,
