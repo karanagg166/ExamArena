@@ -1,27 +1,23 @@
 from typing import Any
 
-from app.core.models import Role
+from app.core import authz
 from app.exams.schemas import ExamResponse
 from app.users.schemas import UserResponse
 
 
-def can_manage_exam(
+async def can_manage_exam(
     current_user: UserResponse,
-    teacher: Any | None,
-    exam: ExamResponse,
+    exam: Any,
+    session: Any = None,
 ) -> bool:
-    """Return whether a user may view solutions or mutate an exam."""
-    if current_user.role == Role.ADMIN:
-        return True
-    if not teacher or not exam.teacher:
+    """Return whether a user may view solutions or mutate an exam.
+
+    Evaluates ``exam#manage`` in the ReBAC engine (platform admin, the owning
+    teacher, or a principal of the owner's school), reading live assignments.
+    """
+    if exam is None or not getattr(exam, "id", None):
         return False
-    if exam.teacher.id == teacher.id:
-        return True
-    return bool(
-        current_user.role == Role.PRINCIPAL
-        and teacher.schoolId
-        and exam.teacher.schoolId == teacher.schoolId
-    )
+    return await authz.check("exam", exam.id, "manage", current_user.id, session)
 
 
 def redact_exam_solutions(

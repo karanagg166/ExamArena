@@ -44,7 +44,7 @@ async def require_exam_import_access(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Exam not found",
         )
-    if not can_manage_exam(current_user, teacher, exam):
+    if not await can_manage_exam(current_user, exam):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to manage this exam",

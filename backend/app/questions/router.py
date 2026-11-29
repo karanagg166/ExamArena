@@ -53,7 +53,7 @@ async def _require_exam_manager(current_user: UserResponse, exam_id: str) -> Non
     exam = await exam_crud.get_exam_by_id(exam_id)
     if not exam:
         raise HTTPException(status_code=404, detail="Exam not found")
-    if not can_manage_exam(current_user, teacher, exam):
+    if not await can_manage_exam(current_user, exam):
         raise HTTPException(
             status_code=403, detail="Not authorized to manage this exam"
         )

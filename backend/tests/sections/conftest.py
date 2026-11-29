@@ -44,4 +44,16 @@ def mock_sections_db(mocker):
             return_value=exam,
         ),
     }
+
+    # Authorization is exercised against the real engine in tests/authz and
+    # tests/api; here exam ownership is decided from the mocked records.
+    async def _owner_manages(user, exam, session=None):
+        teacher = patches["get_teacher_by_user_id"].return_value
+        if user.role == "ADMIN":
+            return True
+        return bool(teacher and exam.teacher and exam.teacher.id == teacher.id)
+
+    patches["can_manage_exam"] = mocker.patch(
+        "app.sections.router.can_manage_exam", side_effect=_owner_manages
+    )
     return patches
