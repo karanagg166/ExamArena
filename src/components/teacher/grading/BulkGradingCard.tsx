@@ -97,9 +97,9 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
       <GlassCard padding="md" className="flex items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-foreground">
+            <h2 className="text-sm font-bold text-foreground">
               Subjective Grading
-            </h3>
+            </h2>
             <Badge variant="secondary">0 subjective answers</Badge>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -115,9 +115,9 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-foreground">
+            <h2 className="text-base font-bold text-foreground">
               Subjective Grading
-            </h3>
+            </h2>
             <Badge variant="info">
               {summary.totalSubjectiveAnswers} total subjective {summary.totalSubjectiveAnswers === 1 ? "answer" : "answers"}
             </Badge>

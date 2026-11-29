@@ -82,7 +82,7 @@ export function ClassAnalyticsPanel({ classId }: { classId: string }) {
       )}
 
       <div className="space-y-3">
-        <h3 className="text-lg font-semibold text-[var(--text-primary)]">Class leaderboard</h3>
+        <h2 className="text-lg font-semibold text-[var(--text-primary)]">Class leaderboard</h2>
         {data.leaderboard.leaderboard.length === 0 ? (
           <p className="text-sm text-[var(--text-muted)]">No finalized results to rank yet.</p>
         ) : (

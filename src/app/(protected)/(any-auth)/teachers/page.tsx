@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useId } from "react";
+import { controlClass } from "@/components/ui/input";
 import { api } from "@/lib/axios";
 import { blockNonDigits, blockNonPhone } from "@/lib/utils";
 import type { Teacher } from "@/types/teacher";
@@ -267,15 +268,17 @@ function FilterSelect({
   options: string[];
   onChange: (v: string) => void;
 }) {
+  const id = useId();
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-medium text-muted-foreground">
+      <label htmlFor={id} className="text-sm font-medium text-foreground">
         {label}
       </label>
       <select
+        id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 rounded-lg border border-border bg-muted px-3 text-sm text-foreground focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500"
+        className={`${controlClass} h-10`}
       >
         <option value="">All</option>
         {options.map((o) => (

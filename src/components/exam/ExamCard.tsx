@@ -30,9 +30,9 @@ export function ExamCard({ exam }: ExamCardProps) {
         )}
       </div>
 
-      <h3 className="mt-3 line-clamp-2 text-lg font-semibold leading-snug text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
+      <h2 className="mt-3 line-clamp-2 text-lg font-semibold leading-snug text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
         {exam.name}
-      </h3>
+      </h2>
       {exam.description && (
         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{exam.description}</p>
       )}

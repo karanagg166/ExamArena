@@ -141,7 +141,7 @@ export function QuestionOptions({ type, options, onChange }: QuestionOptionsProp
           variant="outline"
           size="sm"
           onClick={addOption}
-          className="w-full mt-2 border-dashed border-[var(--border-strong)] text-[var(--accent)] hover:text-[var(--accent-hover)] hover:border-[var(--accent)]/50"
+          className="w-full mt-2 border-dashed border-[var(--border-strong)] text-primary hover:text-[var(--accent-hover)] hover:border-primary/50"
         >
           <PlusCircle className="h-4 w-4 mr-1.5" />
           Add Option

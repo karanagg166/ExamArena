@@ -166,7 +166,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
               onChange={handleDateChange}
             />
             <p className="text-xs text-[var(--text-muted)]">
-              ℹ️ Time is in Indian Standard Time (IST, UTC+5:30). Students can take this exam at any time on or after this scheduled start time.
+              Times are in Indian Standard Time (IST, UTC+5:30). Students can take this exam at any time on or after this scheduled start time.
             </p>
           </div>
 
@@ -189,8 +189,8 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
               <Label className="text-[var(--text-muted)] text-xs">Total / Max Marks (Auto-Calculated)</Label>
               <div className="h-10 px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 flex items-center justify-between">
                 <span className="text-xs text-[var(--text-muted)]">Sum of all question marks</span>
-                <span className="font-semibold text-foreground bg-indigo-600/30 border border-indigo-500/40 px-2.5 py-0.5 rounded-md text-sm">
-                  {exam.maxMarks || 0} Marks
+                <span className="rounded-sm bg-accent px-2 py-0.5 text-sm font-semibold tabular-nums text-accent-foreground">
+                  {exam.maxMarks || 0} marks
                 </span>
               </div>
             </div>
@@ -212,11 +212,11 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
                 Choose whether this exam is open to any student in the school, or protected with a secret password.
               </p>
             </div>
-            <div className="inline-flex rounded-xl border border-[var(--border-default)] p-1 bg-[var(--surface-1)] shrink-0">
+            <div className="inline-flex shrink-0 gap-1 rounded-md bg-muted p-1">
               <Button
                 type="button"
                 size="sm"
-                variant={exam.isPublic !== false ? "secondary" : "ghost"}
+                variant={exam.isPublic !== false ? "outline" : "ghost"}
                 onClick={() => onChange({ isPublic: true })}
               >
                 Public Exam
@@ -224,7 +224,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
               <Button
                 type="button"
                 size="sm"
-                variant={exam.isPublic === false ? "secondary" : "ghost"}
+                variant={exam.isPublic === false ? "outline" : "ghost"}
                 onClick={() => onChange({ isPublic: false })}
               >
                 Password Protected
@@ -294,7 +294,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
             <Button
               type="button"
               size="sm"
-              variant={exam.isPublished ? "ghost" : "secondary"}
+              variant={exam.isPublished ? "ghost" : "outline"}
               onClick={() => onChange({ isPublished: false })}
             >
               Draft
@@ -302,7 +302,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
             <Button
               type="button"
               size="sm"
-              variant={exam.isPublished ? "secondary" : "ghost"}
+              variant={exam.isPublished ? "outline" : "ghost"}
               onClick={() => onChange({ isPublished: true })}
             >
               Published

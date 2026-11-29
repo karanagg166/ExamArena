@@ -70,7 +70,7 @@ export default function SchoolPage() {
             >
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-[var(--accent-muted)] p-2">
-                  <Icon className="h-4 w-4 text-[var(--accent)]" />
+                  <Icon className="h-4 w-4 text-primary" />
                 </div>
                 <div>
                   <p className="text-xs text-[var(--text-dimmed)] font-semibold">

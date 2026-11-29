@@ -479,9 +479,9 @@ function PrincipalTeacherRequestsContent() {
           filteredTeacherSchool.length === 0 ? (
             <GlassCard padding="lg" className="text-center py-16 space-y-3">
               <Building2 size={40} className="mx-auto text-muted-foreground" />
-              <h3 className="text-lg font-semibold text-foreground">
-                No Faculty Join Requests
-              </h3>
+              <h2 className="text-lg font-semibold text-foreground">
+                No teacher requests
+              </h2>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                 No teachers currently have join requests under the selected status.
               </p>

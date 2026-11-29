@@ -43,9 +43,9 @@ export default function TeacherProfileCard({
 
           <div className="grid md:grid-cols-2 gap-8 mt-8 border-t border-border pt-8">
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-muted-foreground">
+              <h2 className="text-sm font-semibold text-muted-foreground">
                 Contact Information
-              </h3>
+              </h2>
               <div className="space-y-3">
                 <div className="flex items-center gap-3 text-foreground">
                   <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
@@ -74,10 +74,10 @@ export default function TeacherProfileCard({
 
             <div className="space-y-6">
               <div className="space-y-4">
-                <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+                <h2 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
                   <GraduationCap size={16} />
                   Qualifications
-                </h3>
+                </h2>
                 <div className="flex flex-wrap gap-2">
                   {teacher.qualifications?.length > 0 ? (
                     teacher.qualifications.map((qual, i) => (
@@ -98,10 +98,10 @@ export default function TeacherProfileCard({
               </div>
 
               <div className="space-y-4 border-t border-border pt-6">
-                <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+                <h2 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
                   <BookOpen size={16} />
                   Subjects Taught
-                </h3>
+                </h2>
                 <div className="flex flex-wrap gap-2">
                   {teacher.subjects?.length > 0 ? (
                     teacher.subjects.map((sub, i) => (

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════
-   EXAMARENA PALETTE (generated: four hue families + a warm neutral)
+   EXAMARENA PALETTE (generated: four hue families + a neutral)
    Tailwind's named scales are remapped onto these families, so any utility
    that names a hue (indigo-600, emerald-50, zinc-400...) stays on-system:
      ink blue  <- indigo, violet, purple, blue, sky, cyan, fuchsia
@@ -7,7 +7,7 @@
      red pen   <- red, rose, pink
      ochre     <- amber, yellow, orange
      neutral   <- zinc, slate, gray, neutral, stone
-                  (warm paper greys in light, green-black in dark)
+                  (cool paper greys in light, green-black in dark)
    New code should prefer the semantic tokens in globals.css.
    ═══════════════════════════════════════════════════════ */
 
@@ -56,17 +56,17 @@
   --ochre-800: oklch(0.38 0.111 72);
   --ochre-900: oklch(0.31 0.091 72);
   --ochre-950: oklch(0.24 0.072 72);
-  --neutral-50: oklch(0.975 0.006 85);
-  --neutral-100: oklch(0.952 0.006 85);
-  --neutral-200: oklch(0.905 0.006 85);
-  --neutral-300: oklch(0.845 0.006 85);
-  --neutral-400: oklch(0.7 0.01 85);
-  --neutral-500: oklch(0.56 0.01 85);
-  --neutral-600: oklch(0.46 0.01 85);
-  --neutral-700: oklch(0.38 0.01 85);
-  --neutral-800: oklch(0.29 0.01 85);
-  --neutral-900: oklch(0.22 0.01 85);
-  --neutral-950: oklch(0.17 0.01 85);
+  --neutral-50: oklch(0.975 0.006 255);
+  --neutral-100: oklch(0.952 0.006 255);
+  --neutral-200: oklch(0.905 0.006 255);
+  --neutral-300: oklch(0.845 0.006 255);
+  --neutral-400: oklch(0.7 0.01 255);
+  --neutral-500: oklch(0.56 0.01 255);
+  --neutral-600: oklch(0.46 0.01 255);
+  --neutral-700: oklch(0.38 0.01 255);
+  --neutral-800: oklch(0.29 0.01 255);
+  --neutral-900: oklch(0.22 0.01 255);
+  --neutral-950: oklch(0.17 0.01 255);
 }
 
 .dark {

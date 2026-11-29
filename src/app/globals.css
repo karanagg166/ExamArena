@@ -7,7 +7,7 @@
 
 /* ═══════════════════════════════════════════════════════
    EXAMARENA DESIGN SYSTEM
-   Light theme is "paper": warm off-white sheets, ink text, hairline rules.
+   Light theme is "paper": cool off-white sheets, ink text, hairline rules.
    Dark theme is "blackboard": green-black ground, chalk text.
    One accent (ink blue) for actions and selection. Red is reserved for
    errors and the teacher's marking voice; green for success; ochre for
@@ -16,7 +16,7 @@
 
 :root {
   /* ── Semantic tokens: light / paper ── */
-  --background: oklch(0.966 0.007 85);        /* page ground, warm paper   */
+  --background: oklch(0.968 0.004 255);        /* page ground: copier paper */
   --foreground: oklch(0.235 0.012 265);       /* ink                       */
   --card: oklch(1 0 0);                       /* a sheet on the desk       */
   --card-foreground: var(--foreground);
@@ -24,15 +24,15 @@
   --popover-foreground: var(--foreground);
   --primary: oklch(0.44 0.12 264);            /* ink blue                  */
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.935 0.008 85);
+  --secondary: oklch(0.935 0.008 255);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.935 0.008 85);             /* wells, sidebar, chips     */
+  --muted: oklch(0.935 0.008 255);             /* wells, sidebar, chips     */
   --muted-foreground: oklch(0.47 0.016 265);  /* ≥5.3:1 on every surface   */
   --accent: oklch(0.935 0.02 264);            /* hover / selected tint     */
   --accent-foreground: oklch(0.36 0.11 264);
   --destructive: oklch(0.5 0.17 27);          /* red pen                   */
-  --border: oklch(0.885 0.01 85);             /* hairline rule             */
-  --input: oklch(0.66 0.012 85);              /* control edge, ≥3:1        */
+  --border: oklch(0.885 0.01 255);             /* hairline rule             */
+  --input: oklch(0.66 0.012 255);              /* control edge, ≥3:1        */
   --ring: oklch(0.5 0.13 264);
   --radius: 0.625rem;
 
@@ -43,7 +43,7 @@
   --danger-soft: oklch(0.955 0.03 27);
   --info-soft: oklch(0.95 0.025 264);
 
-  --sidebar: oklch(0.945 0.008 85);
+  --sidebar: oklch(0.945 0.008 255);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -61,7 +61,7 @@
   /* Legacy aliases kept so older markup stays on-system */
   --surface-1: var(--card);
   --surface-2: var(--muted);
-  --surface-3: oklch(0.9 0.01 85);
+  --surface-3: oklch(0.9 0.01 255);
   --text-primary: var(--foreground);
   --text-secondary: oklch(0.4 0.014 265);
   --text-muted: var(--muted-foreground);
@@ -77,13 +77,13 @@
   --color-error-muted: var(--danger-soft);
   --color-info-muted: var(--info-soft);
   --border-subtle: var(--border);
-  --border-default: oklch(0.84 0.012 85);
+  --border-default: oklch(0.84 0.012 255);
   --border-strong: var(--input);
 
   /* One elevation, used only by things that float (menus, dialogs, toasts) */
-  --shadow-sm: 0 1px 2px oklch(0.3 0.02 85 / 0.06);
-  --shadow-md: 0 4px 12px -2px oklch(0.3 0.02 85 / 0.1), 0 1px 3px oklch(0.3 0.02 85 / 0.06);
-  --shadow-lg: 0 16px 40px -12px oklch(0.3 0.02 85 / 0.22), 0 2px 6px oklch(0.3 0.02 85 / 0.06);
+  --shadow-sm: 0 1px 2px oklch(0.3 0.02 255 / 0.06);
+  --shadow-md: 0 4px 12px -2px oklch(0.3 0.02 255 / 0.1), 0 1px 3px oklch(0.3 0.02 255 / 0.06);
+  --shadow-lg: 0 16px 40px -12px oklch(0.3 0.02 255 / 0.22), 0 2px 6px oklch(0.3 0.02 255 / 0.06);
 
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -282,6 +282,8 @@
 
 }
 
+/* Custom classes live in the components layer so utilities can override them. */
+@layer components {
 /* ═══════════════════════════════════════════════════════
    SURFACES
    One rule for depth: sheets have a hairline border and no shadow.
@@ -406,6 +408,8 @@
 .badge-success { color: var(--success); background: var(--success-soft); }
 .badge-error { color: var(--destructive); background: var(--danger-soft); }
 .badge-warning { color: var(--warning); background: var(--warning-soft); }
+
+}
 
 /* ═══════════════════════════════════════════════════════
    MOTION

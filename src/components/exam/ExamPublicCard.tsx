@@ -35,9 +35,9 @@ export function ExamPublicCard({ exam, isStudent }: ExamPublicCardProps) {
         <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{exam.maxMarks} marks</span>
       </div>
 
-      <h3 className="mt-3 line-clamp-2 text-lg font-semibold leading-snug text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
+      <h2 className="mt-3 line-clamp-2 text-lg font-semibold leading-snug text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
         {exam.name}
-      </h3>
+      </h2>
       <p className="mt-1 text-sm text-muted-foreground">
         {exam.teacher?.user.name || "Unknown Teacher"}
         {exam.teacher?.school ? ` · ${exam.teacher.school.name}` : ""}
