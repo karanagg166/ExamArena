@@ -60,6 +60,9 @@ class RequestCorrelationAndLoggingMiddleware(BaseHTTPMiddleware):
             response.headers.setdefault("X-Content-Type-Options", "nosniff")
             response.headers.setdefault("X-Frame-Options", "DENY")
             response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+            response.headers.setdefault(
+                "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+            )
 
             # Avoid spamming logs for health checks
             if request.url.path != "/health":
@@ -71,6 +74,13 @@ class RequestCorrelationAndLoggingMiddleware(BaseHTTPMiddleware):
                     duration_ms,
                     client_ip,
                     request_id,
+                    extra={
+                        "http_method": request.method,
+                        "path": request.url.path,
+                        "status": response.status_code,
+                        "duration_ms": round(duration_ms, 2),
+                        "client_ip": client_ip,
+                    },
                 )
 
             return response

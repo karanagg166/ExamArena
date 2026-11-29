@@ -499,6 +499,19 @@ async def init_db() -> None:
         except Exception as err:
             print("DB Migration notice (class enrollment):", err)
 
+    # Index review (prisma/migrations/20261130_authz_listing_indexes).
+    for statement in (
+        'CREATE INDEX IF NOT EXISTS "student_schoolid_rollno_id_idx" ON "Student" ("schoolId", "rollNo", id)',
+        'CREATE INDEX IF NOT EXISTS "studentexam_studentid_submittedat_idx" ON "StudentExam" ("studentId", "submittedAt")',
+        'CREATE INDEX IF NOT EXISTS "teacher_schoolid_idx" ON "Teacher" ("schoolId")',
+        'CREATE INDEX IF NOT EXISTS "school_createdby_idx" ON "School" ("createdBy")',
+    ):
+        try:
+            async with engine.begin() as conn:
+                await conn.execute(text(statement))
+        except Exception as err:
+            print("DB Migration notice (indexes):", err)
+
     try:
         async with AsyncSessionLocal() as session:
             from app.exams.crud import migrate_legacy_exam_passwords

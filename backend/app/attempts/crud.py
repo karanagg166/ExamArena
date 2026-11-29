@@ -15,6 +15,8 @@ from app.attempts.schemas import (
     StudentExamResponse,
     StudentExamSubmit,
 )
+from app.audit.actions import AuditAction, AuditResourceType
+from app.audit.service import record_audit_event
 from app.core.models import (
     Correctness,
     Exam,
@@ -300,6 +302,16 @@ async def start_exam_attempt(
         from sqlalchemy.exc import IntegrityError
 
         try:
+            await s.flush()
+            # Audit row commits atomically with the attempt (no lost events,
+            # no audit for attempts that were rolled back).
+            await record_audit_event(
+                action=AuditAction.EXAM_ATTEMPT_STARTED,
+                resource_type=AuditResourceType.EXAM_ATTEMPT,
+                resource_id=new_attempt.id,
+                metadata={"examId": exam.id, "status": new_attempt.status},
+                session=s,
+            )
             await s.commit()
         except IntegrityError:
             await s.rollback()
@@ -393,6 +405,11 @@ async def submit_exam_attempt(
 
         if db_attempt.status in (AttemptStatus.SUBMITTED, AttemptStatus.GRADED):
             raise ValueError("This exam has already been submitted and attempted.")
+        if db_attempt.status != AttemptStatus.IN_PROGRESS:
+            # EXPIRED (or any non-active) attempts are closed: re-submitting
+            # one, e.g. after a teacher extends the duration, must not replace
+            # the scored expiry with fresh answers.
+            raise ValueError("This attempt is closed and can no longer be submitted.")
 
         db_answers_by_id = {answer.id: answer for answer in db_attempt.answers or []}
         submitted_answer_ids = {answer.id for answer in submit_data.answers}
@@ -486,6 +503,17 @@ async def submit_exam_attempt(
         db_attempt.submittedAt = datetime.now(UTC)
         db_attempt.status = (
             AttemptStatus.SUBMITTED if has_pending_subjective else AttemptStatus.GRADED
+        )
+        await record_audit_event(
+            action=AuditAction.EXAM_SUBMITTED,
+            resource_type=AuditResourceType.EXAM_ATTEMPT,
+            resource_id=db_attempt.id,
+            metadata={
+                "examId": db_attempt.examId,
+                "marksObtained": db_attempt.marksObtained,
+                "status": db_attempt.status,
+            },
+            session=s,
         )
 
         await s.commit()

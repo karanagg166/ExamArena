@@ -43,7 +43,9 @@ ARG DATABASE_URL
 ENV DATABASE_URL=$DATABASE_URL
 
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# --timeout-graceful-shutdown: drain in-flight requests on SIGTERM before
+# lifespan shutdown closes DB/Redis (Render sends SIGTERM, then SIGKILL at 30 s).
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --timeout-graceful-shutdown 25"]
 
 # ── Worker Stage ───────────────────────────────────────────────
 FROM base AS worker

@@ -1,9 +1,12 @@
-from sqlalchemy import select
+import base64
+import json
+
+from sqlalchemy import select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 import app.core.database as db
-from app.core.models import Student, User
+from app.core.models import School, SchoolClass, Student, User
 from app.students.schemas import (
     StudentCreate,
     StudentFilterParams,
@@ -69,18 +72,49 @@ async def get_student_by_id(student_id: str, session: AsyncSession | None = None
         return await _do_get(s)
 
 
+STUDENT_LIST_HARD_CAP = 5000
+
+
+def encode_student_cursor(roll_no: str, student_id: str) -> str:
+    raw = json.dumps([roll_no, student_id]).encode()
+    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
+def decode_student_cursor(cursor: str) -> tuple[str, str]:
+    try:
+        padded = cursor + "=" * (-len(cursor) % 4)
+        roll_no, student_id = json.loads(base64.urlsafe_b64decode(padded))
+        return str(roll_no), str(student_id)
+    except Exception as exc:
+        raise ValueError("Invalid cursor") from exc
+
+
+def _contains(column, value: str):
+    escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return column.ilike(f"%{escaped}%", escape="\\")
+
+
 async def get_students(
-    filters: StudentFilterParams, session: AsyncSession | None = None
-) -> list[StudentListItemResponse]:
-    """Get all students with optional filters."""
+    filters: StudentFilterParams,
+    session: AsyncSession | None = None,
+    *,
+    limit: int | None = None,
+    cursor: str | None = None,
+) -> tuple[list[StudentListItemResponse], str | None]:
+    """List students; every filter and the page boundary run in SQL.
+
+    Keyset pagination on (rollNo, id): pass ``limit`` (and the returned
+    cursor) to page; without ``limit`` the full scoped list is returned up to
+    a hard safety cap. Returns (items, next_cursor).
+    """
 
     async def _do_get_all(s: AsyncSession):
-        stmt = select(Student).options(
-            selectinload(Student.user),
-            selectinload(Student.schoolClass),
-            selectinload(Student.school),
+        stmt = (
+            select(Student, User, SchoolClass, School)
+            .join(User, User.id == Student.userId)
+            .join(SchoolClass, SchoolClass.id == Student.classId)
+            .join(School, School.id == Student.schoolId)
         )
-
         if filters.scopeSchoolId:
             stmt = stmt.where(Student.schoolId == filters.scopeSchoolId)
         if filters.scopeClassId:
@@ -89,54 +123,47 @@ async def get_students(
             stmt = stmt.where(Student.classId.in_(filters.scopeClassIds))
         if filters.scopeUserId is not None:
             stmt = stmt.where(Student.userId == filters.scopeUserId)
-        if filters.rollNo:
-            stmt = stmt.where(Student.rollNo.ilike(f"%{filters.rollNo}%"))
+        for value, column in (
+            (filters.rollNo, Student.rollNo),
+            (filters.name, User.name),
+            (filters.email, User.email),
+            (filters.classYear, SchoolClass.year),
+            (filters.section, SchoolClass.section),
+            (filters.schoolName, School.name),
+            (filters.schoolCode, School.schoolCode),
+        ):
+            if value:
+                stmt = stmt.where(_contains(column, value))
+        if cursor:
+            after_roll, after_id = decode_student_cursor(cursor)
+            stmt = stmt.where(tuple_(Student.rollNo, Student.id) > (after_roll, after_id))
+        page = min(max(1, limit), 500) if limit is not None else STUDENT_LIST_HARD_CAP
+        stmt = stmt.order_by(Student.rollNo, Student.id).limit(page + 1)
 
-        students = (await s.execute(stmt)).scalars().all()
-
-        results: list[StudentListItemResponse] = []
-        for student in students:
-            user = getattr(student, "user", None)
-            name = getattr(user, "name", "") or ""
-            email = getattr(user, "email", "") or ""
-            phone_no = getattr(user, "phoneNo", None)
-            school_class = getattr(student, "schoolClass", None)
-            school = getattr(student, "school", None)
-            class_name = getattr(school_class, "name", None)
-            class_year = (getattr(school_class, "year", "") or "").lower()
-            class_section = (getattr(school_class, "section", "") or "").lower()
-            school_name = (getattr(school, "name", "") or "").lower()
-            school_code = (getattr(school, "schoolCode", "") or "").lower()
-
-            if filters.name and filters.name.lower() not in name.lower():
-                continue
-            if filters.email and filters.email.lower() not in email.lower():
-                continue
-            if filters.classYear and filters.classYear.lower() not in class_year:
-                continue
-            if filters.section and filters.section.lower() not in class_section:
-                continue
-            if filters.schoolName and filters.schoolName.lower() not in school_name:
-                continue
-            if filters.schoolCode and filters.schoolCode.lower() not in school_code:
-                continue
-
-            results.append(
-                StudentListItemResponse(
-                    id=student.id,
-                    userId=student.userId,
-                    rollNo=student.rollNo,
-                    classId=student.classId,
-                    className=class_name,
-                    schoolId=student.schoolId,
-                    schoolName=getattr(school, "name", None),
-                    name=name,
-                    email=email,
-                    phoneNo=phone_no,
-                )
+        rows = (await s.execute(stmt)).all()
+        has_more = len(rows) > page
+        rows = rows[:page]
+        results = [
+            StudentListItemResponse(
+                id=student.id,
+                userId=student.userId,
+                rollNo=student.rollNo,
+                classId=student.classId,
+                className=school_class.name,
+                schoolId=student.schoolId,
+                schoolName=school.name,
+                name=user.name or "",
+                email=user.email or "",
+                phoneNo=user.phoneNo,
             )
-
-        return results
+            for student, user, school_class, school in rows
+        ]
+        next_cursor = (
+            encode_student_cursor(rows[-1][0].rollNo, rows[-1][0].id)
+            if has_more and rows
+            else None
+        )
+        return results, next_cursor
 
     if session:
         return await _do_get_all(session)

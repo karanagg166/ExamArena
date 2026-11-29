@@ -36,10 +36,14 @@ class UpstashRedisRESTClient:
     async def get(self, key: str) -> str | None:
         return await self._execute(["GET", key])
 
-    async def set(self, key: str, value: str, ex: int | None = None) -> bool:
+    async def set(
+        self, key: str, value: str, ex: int | None = None, nx: bool = False
+    ) -> bool:
         cmd = ["SET", key, str(value)]
         if ex is not None:
             cmd.extend(["EX", str(ex)])
+        if nx:
+            cmd.append("NX")
         res = await self._execute(cmd)
         return res == "OK"
 
@@ -76,7 +80,12 @@ class InMemoryRedisFallback:
     async def get(self, key: str) -> str | None:
         return self._store.get(key)
 
-    async def set(self, key: str, value: str, ex: int | None = None) -> bool:
+    async def set(
+        self, key: str, value: str, ex: int | None = None, nx: bool = False
+    ) -> bool:
+        # Single-threaded event loop: check-then-set is atomic here.
+        if nx and key in self._store:
+            return False
         self._store[key] = str(value)
         return True
 
