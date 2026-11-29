@@ -73,20 +73,20 @@ export default function ClassRequestsPage() {
   };
 
   return (
-    <div className="page-shell text-white">
+    <div className="page-shell text-foreground">
       <div className="mx-auto max-w-4xl space-y-6">
-        <Button variant="ghost" className="text-zinc-400 hover:text-white" onClick={() => router.back()}>
+        <Button variant="ghost" className="text-muted-foreground hover:text-foreground" onClick={() => router.back()}>
           <ArrowLeft className="mr-2 h-4 w-4" /> Back to {currentClass?.name || "Class"}
         </Button>
         <Card>
           <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-amber-400/10 p-2 text-amber-300"><Clock3 className="h-5 w-5" /></div>
+              <div className="rounded-lg bg-amber-400/10 p-2 text-warning"><Clock3 className="h-5 w-5" /></div>
               <div>
                 <CardTitle>
                   Pending enrollment requests{currentClass?.name ? ` — ${currentClass.name}` : ""}
                 </CardTitle>
-                <p className="mt-1 text-sm text-zinc-400">
+                <p className="mt-1 text-sm text-muted-foreground">
                   Approve and assign a permanent, immutable roll number to each student.
                 </p>
               </div>
@@ -96,17 +96,17 @@ export default function ClassRequestsPage() {
             {loading ? (
               <div className="flex min-h-40 items-center justify-center"><Spinner className="h-7 w-7 border-4" /></div>
             ) : error ? (
-              <p className="text-sm text-red-300">{error}</p>
+              <p className="text-sm text-destructive">{error}</p>
             ) : classRequests.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-zinc-700 p-8 text-center text-sm text-zinc-500">No pending join requests.</div>
+              <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No pending join requests.</div>
             ) : (
-              <div className="divide-y divide-zinc-800 rounded-xl border border-zinc-800">
+              <div className="divide-y divide-border rounded-xl border border-border">
                 {classRequests.map((request) => (
                   <div key={request.id} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="font-medium text-zinc-100">{request.studentName}</p>
-                      <p className="text-sm text-zinc-400">{request.studentEmail}</p>
-                      <p className="mt-1 text-xs text-zinc-500">Requested {formatDateTimeIST(request.requestedAt)}</p>
+                      <p className="font-medium text-foreground">{request.studentName}</p>
+                      <p className="text-sm text-muted-foreground">{request.studentEmail}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Requested {formatDateTimeIST(request.requestedAt)}</p>
                     </div>
                     <div className="flex gap-2">
                       <Button
@@ -134,35 +134,35 @@ export default function ClassRequestsPage() {
 
         {/* Approve & Assign Roll Number Modal */}
         {approvingReq && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-in fade-in duration-200">
+            <div className="w-full max-w-md bg-card border border-border rounded-3xl p-6 space-y-5 animate-in zoom-in-95 duration-200">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-xl font-bold text-white">
+                  <h3 className="text-xl font-bold text-foreground">
                     Approve Student Enrollment
                   </h3>
-                  <p className="text-xs text-zinc-400 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Student: <strong>{approvingReq.studentName}</strong>
                   </p>
                 </div>
                 <button
                   onClick={() => setApprovingReq(null)}
-                  className="text-zinc-500 hover:text-white"
+                  className="text-muted-foreground hover:text-foreground"
                 >
                   ✕
                 </button>
               </div>
 
-              <div className="rounded-xl bg-zinc-950/60 p-3.5 border border-zinc-800 text-xs space-y-1 text-zinc-300">
+              <div className="rounded-xl bg-muted p-3.5 border border-border text-xs space-y-1 text-muted-foreground">
                 <p><strong>Email:</strong> {approvingReq.studentEmail}</p>
                 <p><strong>Class:</strong> {approvingReq.className}</p>
-                <p className="text-amber-400 font-semibold pt-1">
+                <p className="text-warning font-semibold pt-1">
                   Note: Roll numbers are permanently locked once approved.
                 </p>
               </div>
 
               <div className="space-y-3">
-                <label className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                <label className="text-xs font-bold text-muted-foreground">
                   Roll Number Mode
                 </label>
 
@@ -172,12 +172,12 @@ export default function ClassRequestsPage() {
                     onClick={() => setRollNoMode("AUTO")}
                     className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all ${
                       rollNoMode === "AUTO"
-                        ? "border-indigo-500 bg-indigo-950/30 text-indigo-400 ring-2 ring-indigo-500/20"
-                        : "border-zinc-800 text-zinc-400 hover:border-zinc-700"
+                        ? "border-indigo-500 bg-indigo-950/30 text-primary ring-2 ring-indigo-500/20"
+                        : "border-border text-muted-foreground hover:border-border"
                     }`}
                   >
                     Automatic Next
-                    <p className="text-[10px] font-normal text-zinc-500 mt-0.5">
+                    <p className="text-xs font-normal text-muted-foreground mt-0.5">
                       Sequential roll number
                     </p>
                   </button>
@@ -187,12 +187,12 @@ export default function ClassRequestsPage() {
                     onClick={() => setRollNoMode("CUSTOM")}
                     className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all ${
                       rollNoMode === "CUSTOM"
-                        ? "border-indigo-500 bg-indigo-950/30 text-indigo-400 ring-2 ring-indigo-500/20"
-                        : "border-zinc-800 text-zinc-400 hover:border-zinc-700"
+                        ? "border-indigo-500 bg-indigo-950/30 text-primary ring-2 ring-indigo-500/20"
+                        : "border-border text-muted-foreground hover:border-border"
                     }`}
                   >
                     Custom Roll No
-                    <p className="text-[10px] font-normal text-zinc-500 mt-0.5">
+                    <p className="text-xs font-normal text-muted-foreground mt-0.5">
                       Enter manual number
                     </p>
                   </button>
@@ -200,9 +200,9 @@ export default function ClassRequestsPage() {
 
                 {rollNoMode === "CUSTOM" && (
                   <div className="space-y-1.5 pt-1">
-                    <label className="text-xs text-zinc-400">Enter Roll Number</label>
+                    <label className="text-xs text-muted-foreground">Enter Roll Number</label>
                     <div className="relative">
-                      <Hash size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+                      <Hash size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <input
                         type="text"
                         inputMode="numeric"
@@ -210,20 +210,20 @@ export default function ClassRequestsPage() {
                         value={customRollNo}
                         onChange={(e) => setCustomRollNo(e.target.value.replace(/\D/g, ""))}
                         placeholder="e.g. 101, 102 (numbers only)"
-                        className="w-full pl-8 pr-4 py-2 text-sm rounded-xl border border-zinc-700 bg-zinc-800 text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        className="w-full pl-8 pr-4 py-2 text-sm rounded-xl border border-border bg-muted text-foreground focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                       />
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setApprovingReq(null)}
                   disabled={isSubmitting}
-                  className="text-zinc-400 hover:text-white"
+                  className="text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </Button>

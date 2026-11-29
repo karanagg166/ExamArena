@@ -14,8 +14,7 @@ export default function StudentAnalyticsPage() {
     <div className="page-shell">
       <div className="max-w-6xl mx-auto space-y-8">
         <PageHeader
-          overline="Performance"
-          title="My Analytics"
+          title="Progress"
           subtitle="Scores, averages and history across the exams you have completed."
         />
         {loading ? (
@@ -23,7 +22,7 @@ export default function StudentAnalyticsPage() {
             <Spinner className="h-8 w-8 border-4" />
           </div>
         ) : error || !data ? (
-          <LoadError title="Could not load your analytics" message={error} onRetry={() => void reload()} />
+          <LoadError title="We couldn’t load your progress" message={error} onRetry={() => void reload()} />
         ) : (
           <StudentPerformancePanel data={data} />
         )}

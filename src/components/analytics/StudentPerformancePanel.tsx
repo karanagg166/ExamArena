@@ -1,6 +1,7 @@
 "use client";
 
 import { Award, BarChart3, CheckCircle2, Clock, TrendingDown, TrendingUp } from "lucide-react";
+import { humanizeStatus } from "@/lib/format";
 import { StatCard } from "@/components/ui/stat-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { GlassCard } from "@/components/ui/glass-card";
@@ -35,12 +36,12 @@ export function StudentPerformancePanel({ data }: { data: StudentResults }) {
 
       <div className="flex flex-wrap gap-3 text-sm text-[var(--text-muted)]">
         <span className="inline-flex items-center gap-1.5">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Passed {summary.passed}
+          <CheckCircle2 className="w-4 h-4 text-success" /> Passed {summary.passed}
         </span>
         <span>Failed {summary.failed}</span>
         {summary.pendingSubjectiveGradingExams > 0 && (
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-amber-400" /> {summary.pendingSubjectiveGradingExams} awaiting grading
+            <Clock className="w-4 h-4 text-warning" /> {summary.pendingSubjectiveGradingExams} awaiting grading
           </span>
         )}
       </div>
@@ -48,7 +49,7 @@ export function StudentPerformancePanel({ data }: { data: StudentResults }) {
       <GlassCard padding="none" className="overflow-x-auto">
         <table className="w-full text-sm text-left">
           <caption className="sr-only">Exam history</caption>
-          <thead className="text-xs uppercase text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
+          <thead className="text-xs text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
             <tr>
               <th scope="col" className="py-3 px-4">Exam</th>
               <th scope="col" className="py-3 px-4">Date</th>
@@ -74,7 +75,7 @@ export function StudentPerformancePanel({ data }: { data: StudentResults }) {
                   </td>
                   <td className="py-3 px-4 text-center">{released ? pct(item.percentage) : "—"}</td>
                   <td className="py-3 px-4 text-center">
-                    <Badge variant={item.isFinalized ? "success" : "warning"}>{item.status.replace("_", " ")}</Badge>
+                    <Badge variant={item.isFinalized ? "success" : "warning"}>{humanizeStatus(item.status)}</Badge>
                   </td>
                 </tr>
               );

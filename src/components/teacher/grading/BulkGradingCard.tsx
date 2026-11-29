@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import {
-  Sparkles,
+  Wand2,
   CheckCircle2,
   Clock,
   Bot,
@@ -70,8 +70,8 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
   if (loading) {
     return (
       <GlassCard padding="md" className="space-y-3">
-        <div className="flex items-center gap-3 text-slate-400">
-          <Spinner className="h-4 w-4 text-indigo-500" />
+        <div className="flex items-center gap-3 text-muted-foreground">
+          <Spinner className="h-4 w-4 text-primary" />
           <span className="text-xs font-semibold">Loading subjective grading summary...</span>
         </div>
       </GlassCard>
@@ -81,7 +81,7 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
   if (error && !summary) {
     return (
       <GlassCard padding="md" className="space-y-3 border-red-500/20 bg-red-500/5">
-        <div className="flex items-center gap-2 text-red-500 text-sm">
+        <div className="flex items-center gap-2 text-destructive text-sm">
           <AlertCircle size={16} />
           <span>{error}</span>
         </div>
@@ -97,12 +97,12 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
       <GlassCard padding="md" className="flex items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+            <h2 className="text-sm font-bold text-foreground">
               Subjective Grading
-            </h3>
+            </h2>
             <Badge variant="secondary">0 subjective answers</Badge>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             No subjective answers require grading. All questions in this exam are objective or auto-graded.
           </p>
         </div>
@@ -115,14 +115,14 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-bold text-foreground">
               Subjective Grading
-            </h3>
+            </h2>
             <Badge variant="info">
               {summary.totalSubjectiveAnswers} total subjective {summary.totalSubjectiveAnswers === 1 ? "answer" : "answers"}
             </Badge>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Generate draft AI grading suggestions for submitted short answers and essays. Teacher review remains mandatory.
           </p>
         </div>
@@ -141,7 +141,7 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
               </>
             ) : (
               <>
-                <Sparkles size={15} />
+                <Wand2 size={15} aria-hidden="true" />
                 <span>Evaluate Pending with AI</span>
               </>
             )}
@@ -151,14 +151,14 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
 
       {/* Confirmation Modal / Inline Callout */}
       {showConfirm && (
-        <div className="rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 p-4 space-y-3 animate-fade-in">
+        <div className="rounded-xl border border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-950/30 p-4 space-y-3 animate-fade-in">
           <div className="flex items-start gap-3">
-            <Info className="h-5 w-5 text-indigo-600 dark:text-indigo-400 mt-0.5 shrink-0" />
+            <Info className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div className="space-y-1">
-              <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h4 className="text-sm font-semibold text-foreground">
                 Confirm AI Evaluation Batch
               </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
+              <p className="text-xs text-muted-foreground">
                 Generate AI grading suggestions for up to 20 pending subjective answers? No marks will be finalized automatically. All suggestions are saved as drafts for teacher review.
               </p>
             </div>
@@ -186,16 +186,16 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
 
       {/* Batch Result Notice */}
       {lastResult && (
-        <div className="rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5 space-y-1.5 animate-fade-in">
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-            <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400" />
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5 space-y-1.5 animate-fade-in">
+          <div className="flex items-center gap-2 text-xs font-semibold text-success">
+            <CheckCircle2 size={15} className="text-success" />
             <span>
               {lastResult.processedCount} AI grading {lastResult.processedCount === 1 ? "suggestion" : "suggestions"} created.
             </span>
           </div>
-          <div className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap gap-x-4 gap-y-1 pl-6">
+          <div className="text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 pl-6">
             {lastResult.failedCount > 0 && (
-              <span className="text-amber-600 dark:text-amber-400">
+              <span className="text-warning">
                 {lastResult.failedCount} {lastResult.failedCount === 1 ? "answer" : "answers"} could not be evaluated.
               </span>
             )}
@@ -208,7 +208,7 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
 
       {/* Error Notice */}
       {error && (
-        <div className="rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/20 p-3 flex items-center gap-2 text-xs text-red-600 dark:text-red-400">
+        <div className="rounded-xl border border-red-500/30 bg-red-50/50 dark:bg-red-950/20 p-3 flex items-center gap-2 text-xs text-destructive">
           <AlertCircle size={15} className="shrink-0" />
           <span>{error}</span>
         </div>
@@ -216,48 +216,48 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
 
       {/* Stats Counter Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40 p-3.5 space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Total</span>
-            <HelpCircle size={15} className="text-slate-400" />
+        <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
+          <div className="flex items-center justify-between text-muted-foreground">
+            <span className="text-xs font-semibold">Total</span>
+            <HelpCircle size={15} className="text-muted-foreground" />
           </div>
-          <p className="text-xl font-bold text-slate-800 dark:text-slate-200">
+          <p className="text-xl font-bold text-foreground">
             {summary.totalSubjectiveAnswers}
           </p>
-          <p className="text-[11px] text-slate-400">Subjective answers</p>
+          <p className="text-xs text-muted-foreground">Subjective answers</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40 p-3.5 space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Pending</span>
-            <Clock size={15} className="text-amber-500" />
+        <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
+          <div className="flex items-center justify-between text-muted-foreground">
+            <span className="text-xs font-semibold">Pending</span>
+            <Clock size={15} className="text-warning" />
           </div>
-          <p className="text-xl font-bold text-amber-600 dark:text-amber-400">
+          <p className="text-xl font-bold text-warning">
             {summary.pending}
           </p>
-          <p className="text-[11px] text-slate-400">Awaiting AI evaluation</p>
+          <p className="text-xs text-muted-foreground">Awaiting AI evaluation</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40 p-3.5 space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">AI Suggestions</span>
-            <Bot size={15} className="text-indigo-500" />
+        <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
+          <div className="flex items-center justify-between text-muted-foreground">
+            <span className="text-xs font-semibold">AI Suggestions</span>
+            <Bot size={15} className="text-primary" />
           </div>
-          <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+          <p className="text-xl font-bold text-primary">
             {summary.aiSuggestionsReady}
           </p>
-          <p className="text-[11px] text-slate-400">Draft suggestions ready</p>
+          <p className="text-xs text-muted-foreground">Draft suggestions ready</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40 p-3.5 space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Teacher Graded</span>
-            <CheckCircle2 size={15} className="text-emerald-500" />
+        <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
+          <div className="flex items-center justify-between text-muted-foreground">
+            <span className="text-xs font-semibold">Teacher Graded</span>
+            <CheckCircle2 size={15} className="text-success" />
           </div>
-          <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+          <p className="text-xl font-bold text-success">
             {summary.teacherGraded}
           </p>
-          <p className="text-[11px] text-slate-400">Final marks approved</p>
+          <p className="text-xs text-muted-foreground">Final marks approved</p>
         </div>
       </div>
     </GlassCard>

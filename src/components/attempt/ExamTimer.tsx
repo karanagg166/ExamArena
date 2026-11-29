@@ -9,6 +9,10 @@ export interface ExamTimerProps {
   onTimeUp: () => void;
 }
 
+/**
+ * The exam clock. Calm by default; amber under five minutes, red in the last
+ * minute. It never flashes: urgency comes from colour and a spoken notice.
+ */
 export const ExamTimer = ({ durationMinutes, onTimeUp }: ExamTimerProps) => {
   const { timeRemainingSeconds, status } = useAttemptEngine();
   const hasCalledTimeUp = useRef(false);
@@ -38,27 +42,32 @@ export const ExamTimer = ({ durationMinutes, onTimeUp }: ExamTimerProps) => {
 
   const isWarning = safeTime < 300 && safeTime > 60; // less than 5 mins
   const isCritical = safeTime <= 60; // less than 1 min
+  const state = isCritical ? 'critical' : isWarning ? 'warning' : 'normal';
 
   return (
-    <div 
+    <div
       role="timer"
       aria-label="Exam Time Remaining"
+      data-state={state}
       className={cn(
-        "flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono font-semibold text-sm md:text-base border shrink-0 transition-colors shadow-sm",
+        "flex shrink-0 items-center gap-2 rounded-md border px-3 py-1.5 transition-colors duration-300",
         isCritical
-          ? "bg-red-500/15 border-red-500/50 text-red-400 animate-pulse"
-          : isWarning 
-            ? "bg-amber-500/10 border-amber-500/30 text-amber-400" 
-            : "bg-white/5 border-white/10 text-white"
+          ? "border-destructive/40 bg-danger-soft text-destructive"
+          : isWarning
+            ? "border-warning/40 bg-warning-soft text-warning"
+            : "border-border bg-card text-foreground"
       )}
     >
-      <Clock className={cn("w-4 h-4 shrink-0", isCritical ? "text-red-400" : isWarning ? "text-amber-400" : "text-indigo-400")} />
-      <span className="hidden sm:inline-block text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-sans mr-0.5">Time:</span>
-      <div className="flex items-center">
+      <Clock className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+      <span className="hidden text-xs font-semibold sm:inline">Time left</span>
+      <div className="flex items-center font-mono text-base font-semibold tabular-nums md:text-lg">
         {hours > 0 && <span>{hours.toString().padStart(2, '0')}:</span>}
         <span>{minutes.toString().padStart(2, '0')}:</span>
         <span>{seconds.toString().padStart(2, '0')}</span>
       </div>
+      <span className="sr-only" aria-live="polite">
+        {isCritical ? 'Less than one minute left.' : isWarning ? 'Less than five minutes left.' : ''}
+      </span>
     </div>
   );
 };

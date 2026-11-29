@@ -144,45 +144,45 @@ export default function TeacherDashboard() {
   }
 
   return (
-    <div className="page-shell text-white">
+    <div className="page-shell text-foreground">
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold">Teacher Professional Profile</h1>
-            <p className="text-zinc-400 mt-1">
+            <p className="text-muted-foreground mt-1">
               Manage qualifications, subjects, and department.
             </p>
           </div>
           <div className="flex items-center gap-3">
             <a
               href="/profile"
-              className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-lg transition-colors text-sm"
+              className="px-4 py-2 bg-muted hover:bg-muted rounded-lg transition-colors text-sm"
             >
               Edit Personal Info
             </a>
             <button
               onClick={() => setIsEditing(!isEditing)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--brand-hover)]"
             >
               {isEditing ? (
                 <X className="w-4 h-4" />
               ) : (
                 <Edit2 className="w-4 h-4" />
               )}
-              {isEditing ? "Cancel" : "Edit Profile"}
+              {isEditing ? "Cancel" : "Edit profile"}
             </button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-6">
-          <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-6 max-w-3xl">
+          <div className="bg-card border border-border rounded-xl p-6 max-w-3xl">
             <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-indigo-400" />
+              <GraduationCap className="w-5 h-5 text-primary" />
               Professional Details
             </h2>
             <div className="space-y-4">
               <div>
-                <label className="text-sm text-zinc-400 block mb-2">
+                <label className="text-sm text-muted-foreground block mb-2">
                   Qualifications
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -194,15 +194,15 @@ export default function TeacherDashboard() {
                         disabled={!isEditing}
                         onClick={() => toggleSelection("qualifications", qual)}
                         className={`px-3 py-2 rounded-lg text-sm border transition-colors ${hasValue(formData.qualifications, qual)
-                            ? "bg-indigo-600/20 text-indigo-300 border-indigo-500/50"
-                            : "bg-zinc-900 text-zinc-400 border-zinc-800 hover:bg-zinc-800"
+                            ? "bg-indigo-600/20 text-primary border-indigo-500/50"
+                            : "bg-card text-muted-foreground border-border hover:bg-muted"
                           } disabled:opacity-50 disabled:cursor-not-allowed`}
                       >
                         {qual}
                       </button>
                     ))
                   ) : (
-                    <p className="text-sm text-zinc-500">
+                    <p className="text-sm text-muted-foreground">
                       No qualifications available.
                     </p>
                   )}
@@ -210,7 +210,7 @@ export default function TeacherDashboard() {
               </div>
 
               <div>
-                <label className="text-sm text-zinc-400">
+                <label className="text-sm text-muted-foreground">
                   Experience (years)
                 </label>
                 <input
@@ -225,11 +225,11 @@ export default function TeacherDashboard() {
                     })
                   }
                   disabled={!isEditing}
-                  className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 disabled:opacity-50"
+                  className="w-full mt-1 bg-card border border-border rounded-lg px-3 py-2 disabled:opacity-50"
                 />
               </div>
               <div>
-                <label className="text-sm text-zinc-400">Department</label>
+                <label className="text-sm text-muted-foreground">Department</label>
                 <input
                   type="text"
                   value={formData.department}
@@ -238,11 +238,11 @@ export default function TeacherDashboard() {
                   }
                   disabled={!isEditing}
                   placeholder="e.g., Mathematics"
-                  className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 disabled:opacity-50"
+                  className="w-full mt-1 bg-card border border-border rounded-lg px-3 py-2 disabled:opacity-50"
                 />
               </div>
               <div>
-                <label className="text-sm text-zinc-400 block mb-2">
+                <label className="text-sm text-muted-foreground block mb-2">
                   Subjects
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -254,15 +254,15 @@ export default function TeacherDashboard() {
                         disabled={!isEditing}
                         onClick={() => toggleSelection("subjects", subject)}
                         className={`px-3 py-2 rounded-lg text-sm border transition-colors ${hasValue(formData.subjects, subject)
-                            ? "bg-indigo-600/20 text-indigo-300 border-indigo-500/50"
-                            : "bg-zinc-900 text-zinc-400 border-zinc-800 hover:bg-zinc-800"
+                            ? "bg-indigo-600/20 text-primary border-indigo-500/50"
+                            : "bg-card text-muted-foreground border-border hover:bg-muted"
                           } disabled:opacity-50 disabled:cursor-not-allowed`}
                       >
                         {subject}
                       </button>
                     ))
                   ) : (
-                    <p className="text-sm text-zinc-500">
+                    <p className="text-sm text-muted-foreground">
                       No subjects available.
                     </p>
                   )}

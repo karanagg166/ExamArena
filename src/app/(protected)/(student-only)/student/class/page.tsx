@@ -54,15 +54,15 @@ export default function StudentClassPage() {
 
   if (error) {
     return (
-      <div className="page-shell text-white">
+      <div className="page-shell text-foreground">
         <Card className="max-w-2xl border-red-500/30">
           <CardHeader>
-            <CardTitle className="text-red-300">
-              ⚠️ Unable to load class
+            <CardTitle className="text-destructive">
+              We couldn’t load your class
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-red-200">{error}</p>
+            <p className="text-sm text-destructive">{error}</p>
           </CardContent>
         </Card>
       </div>
@@ -72,24 +72,24 @@ export default function StudentClassPage() {
   if (!schoolClass) return null;
 
   return (
-    <div className="page-shell text-white">
+    <div className="page-shell text-foreground">
       <Card className="max-w-3xl space-y-6">
         <CardHeader>
           <CardTitle className="text-2xl">{schoolClass.name}</CardTitle>
           {schoolClass.schoolName && (
-            <p className="text-sm text-zinc-400">{schoolClass.schoolName}</p>
+            <p className="text-sm text-muted-foreground">{schoolClass.schoolName}</p>
           )}
         </CardHeader>
 
         <CardContent className="space-y-6">
           {/* Basic Info */}
-          <div className="grid gap-2 text-sm text-zinc-300 sm:grid-cols-2">
+          <div className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
             <p>
-              <span className="text-zinc-500">Class Name:</span> {schoolClass.name}
+              <span className="text-muted-foreground">Class Name:</span> {schoolClass.name}
             </p>
             {schoolClass.year && (
               <p>
-                <span className="text-zinc-500">Section:</span> {schoolClass.year} - {schoolClass.section}
+                <span className="text-muted-foreground">Section:</span> {schoolClass.year} - {schoolClass.section}
               </p>
             )}
           </div>
@@ -97,17 +97,17 @@ export default function StudentClassPage() {
           {/* Teachers */}
           {schoolClass.teachers && schoolClass.teachers.length > 0 ? (
             <div className="space-y-2">
-              <h3 className="text-sm font-medium text-zinc-400 uppercase tracking-wide">
+              <h3 className="text-sm font-medium text-muted-foreground">
                 Teachers ({schoolClass.teachers.length})
               </h3>
               <div className="grid gap-2 sm:grid-cols-2">
                 {schoolClass.teachers.map((teacher) => (
                   <div
                     key={teacher.id}
-                    className="rounded-lg border border-zinc-700 bg-zinc-800/50 px-4 py-3 text-sm"
+                    className="rounded-lg border border-border bg-muted px-4 py-3 text-sm"
                   >
-                    <p className="font-medium text-zinc-200">{teacher.name}</p>
-                    <p className="text-zinc-500 text-xs mt-0.5">
+                    <p className="font-medium text-foreground">{teacher.name}</p>
+                    <p className="text-muted-foreground text-xs mt-0.5">
                       {teacher.department || "No Department"}
                     </p>
                   </div>
@@ -115,7 +115,7 @@ export default function StudentClassPage() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-muted-foreground">
               No teachers assigned to this class.
             </p>
           )}

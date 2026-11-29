@@ -46,15 +46,19 @@ describe('Component: ExamTimer (C20-C21)', () => {
     vi.mocked(attemptEngine.useAttemptEngine).mockReturnValue(mockEngineState(240));
 
     const { container } = render(<ExamTimer onTimeUp={vi.fn()} />);
-    expect(container.firstChild).toHaveClass('text-amber-400');
+    expect(container.firstChild).toHaveAttribute('data-state', 'warning');
+    expect(container.firstChild).toHaveClass('text-warning');
   });
 
-  it('applies critical pulse styling when under 1 minute (<60s)', () => {
+  it('applies critical styling (without flashing) when under 1 minute (<60s)', () => {
     vi.mocked(attemptEngine.useAttemptEngine).mockReturnValue(mockEngineState(45));
 
     const { container } = render(<ExamTimer onTimeUp={vi.fn()} />);
-    expect(container.firstChild).toHaveClass('text-red-400');
-    expect(container.firstChild).toHaveClass('animate-pulse');
+    expect(container.firstChild).toHaveAttribute('data-state', 'critical');
+    expect(container.firstChild).toHaveClass('text-destructive');
+    // Urgency is colour plus a spoken notice; the clock never flashes.
+    expect(container.firstChild).not.toHaveClass('animate-pulse');
+    expect(screen.getByText('Less than one minute left.')).toBeInTheDocument();
   });
 
   it('calls onTimeUp when time reaches 0', () => {

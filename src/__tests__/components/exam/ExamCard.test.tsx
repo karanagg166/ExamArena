@@ -58,15 +58,15 @@ describe('Component: ExamCard (C6-C8)', () => {
   it('C7: renders exam code, type badge, and published status badge', () => {
     render(<ExamCard exam={mockExam} />);
     expect(screen.getByText(/EXM-ABC123/)).toBeInTheDocument();
-    expect(screen.getByText('MIDTERM')).toBeInTheDocument();
+    expect(screen.getByText('Midterm')).toBeInTheDocument();
     expect(screen.getByText(/Published/i)).toBeInTheDocument();
   });
 
   it('C8: renders duration, questions count, and marks info', () => {
     render(<ExamCard exam={mockExam} />);
-    expect(screen.getByText('90 mins')).toBeInTheDocument();
-    expect(screen.getByText('2 Questions')).toBeInTheDocument();
-    expect(screen.getByText('100 Marks')).toBeInTheDocument();
+    expect(screen.getByText('90 min')).toBeInTheDocument();
+    expect(screen.getByText(/2 questions/)).toBeInTheDocument();
+    expect(screen.getByText(/100 marks/)).toBeInTheDocument();
   });
 
   it('renders Draft badge when exam is not published', () => {

@@ -13,8 +13,8 @@ export default function TeacherError({
     <ErrorUI
       error={error}
       reset={reset}
-      title="Teacher Portal Error"
-      subtitle="An error occurred in the teacher section."
+      title="This teacher page didn’t load"
+      subtitle="Something went wrong while loading it. Your exams and marks are safe. Try again, or go back to the home page."
     />
   );
 }

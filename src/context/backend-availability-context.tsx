@@ -145,7 +145,7 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
         clearTimers();
         setStatus("offline");
         setDatabaseStatus("disconnected");
-        setErrorMessage("Internet connection offline. Please check your network.");
+        setErrorMessage("You’re offline. Check your internet connection.");
         return false;
       }
 
@@ -186,7 +186,7 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
             clearTimers();
             setStatus("degraded");
             setErrorMessage(
-              `Configuration/Authentication error (${res.status}). Verify API endpoint and permissions.`
+              `The exam server turned the request down (${res.status}). Ask your school’s administrator to check the setup.`
             );
           }
           return false;
@@ -218,8 +218,8 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
           startElapsedTracking();
           setErrorMessage(
             !isDbConnected
-              ? "Database is waking up from scale-to-zero..."
-              : "Application server is warming up..."
+              ? "Its database is starting up. This usually takes under a minute."
+              : "It is starting up. This usually takes under a minute."
           );
         }
 
@@ -228,7 +228,7 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
           stopElapsedTracking();
           clearTimers();
           setStatus("degraded");
-          setErrorMessage("Backend recovery took longer than expected. Please retry.");
+          setErrorMessage("The exam server is taking longer than usual to start. Try again in a minute.");
           return false;
         }
 
@@ -255,7 +255,7 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
           stopElapsedTracking();
           clearTimers();
           setStatus("offline");
-          setErrorMessage("Service is temporarily unreachable. Please retry.");
+          setErrorMessage("The exam server can’t be reached right now. Try again in a minute.");
           return false;
         }
 

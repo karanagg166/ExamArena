@@ -7,7 +7,7 @@ import { ExamSearchFilters } from "@/components/exam/ExamSearchFilters";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Search, Compass } from "lucide-react";
+import { Search } from "lucide-react";
 import type { Exam } from "@/types";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -64,24 +64,18 @@ export default function ExamsDiscoveryPage() {
   const hasActiveFilters = Object.values(filters).some(Boolean);
 
   return (
-    <div className="container mx-auto py-8 px-4">
+    <div className="page-shell-wide">
       <PageHeader
-        title="Public Assessments"
-        description="Discover and view detailed profiles of published examinations from schools and teachers worldwide."
-        className="mb-10"
-        actions={
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20 text-sm font-medium">
-            <Compass className="w-4 h-4" />
-            <span>Discovery Hub</span>
-          </div>
-        }
+        title="Find an exam"
+        description="Search published exams by name, code, teacher or school. Password-protected exams ask for the password when you start."
+        className="mb-8"
       />
 
       {/* Active filters indicator */}
       {hasActiveFilters && (
         <div className="flex items-center gap-2 mb-6 text-sm text-muted-foreground">
           <Search className="w-4 h-4" />
-          <span>Showing results based on applied filters</span>
+          <span>Filtered results</span>
         </div>
       )}
 
@@ -121,7 +115,7 @@ export default function ExamsDiscoveryPage() {
           ) : (
             <EmptyState
               icon={<Search className="w-12 h-12" />}
-              title="No Exams Found"
+              title="No exams match"
               description={
                 hasActiveFilters
                   ? "No results match your filters. Try adjusting them."

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { humanizeEnum } from "@/lib/format";
 import { QuestionCard } from "./QuestionCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -286,7 +287,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-400" />
+            <Layers className="w-5 h-5 text-primary" />
             <h2 className="text-xl font-bold text-[var(--text-primary)]">
               Exam Sections & Questions
             </h2>
@@ -303,14 +304,14 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
           size="sm"
           className="shrink-0"
         >
-          <PlusCircle className="mr-2 h-4 w-4 text-indigo-400" />
+          <PlusCircle className="mr-2 h-4 w-4 text-primary" />
           Add Next Section ({getNextSectionLetter(visibleSections.map((s) => s.name))})
         </Button>
       </div>
 
       {/* ── Sections Overview Strip ── */}
       <div className="flex flex-wrap items-center gap-2 bg-[var(--surface-1)] p-3 rounded-xl border border-[var(--border-subtle)]">
-        <span className="text-xs font-semibold text-[var(--text-dimmed)] uppercase tracking-wider mr-2">
+        <span className="text-xs font-semibold text-[var(--text-dimmed)] mr-2">
           Sections:
         </span>
         {visibleSections.map((sec) => {
@@ -321,27 +322,27 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
               key={sec.name}
               className="flex items-center gap-2 bg-[var(--surface-2)] px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] text-xs"
             >
-              <span className="font-bold text-white">{sec.name}</span>
+              <span className="font-bold text-foreground">{sec.name}</span>
               <span className="text-[var(--text-muted)]">
-                ({sec.questionType.replace(/_/g, " ")})
+                ({humanizeEnum(sec.questionType)})
               </span>
-              <Badge variant="default" className="text-[10px]">
+              <Badge variant="default" className="text-xs">
                 {sec.marksPerQuestion}M/Q
               </Badge>
               {sec.negativeMarking && (
-                <Badge variant="warning" className="text-[10px]">
+                <Badge variant="warning" className="text-xs">
                   -{sec.negativeMarks} Neg
                 </Badge>
               )}
-              <Badge variant="neutral" className="text-[10px]">
+              <Badge variant="neutral" className="text-xs">
                 {qCount} Q ({secMarks} Marks)
               </Badge>
             </div>
           );
         })}
         <div className="ml-auto text-xs text-[var(--text-muted)]">
-          Total: <strong className="text-white">{(questions || []).length}</strong> Questions •{" "}
-          <strong className="text-emerald-400">{totalExamMarks}</strong> Marks
+          Total: <strong className="text-foreground">{(questions || []).length}</strong> Questions •{" "}
+          <strong className="text-success">{totalExamMarks}</strong> Marks
         </div>
       </div>
 
@@ -356,21 +357,21 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
             <GlassCard
               key={sec.name}
               padding="none"
-              className="border-2 border-indigo-500/20 bg-[var(--surface-1)]/90 overflow-hidden shadow-lg"
+              className="border-2 border-indigo-500/20 bg-[var(--surface-1)]/90 overflow-hidden"
             >
               {/* ── Section Configuration Header ── */}
-              <div className="p-5 border-b border-[var(--border-subtle)] bg-gradient-to-r from-indigo-500/10 via-[var(--surface-2)] to-transparent">
+              <div className="p-5 border-b border-[var(--border-subtle)]">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center font-bold text-white text-base shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center font-bold text-foreground text-base shrink-0">
                       {sec.name.replace("Section ", "")}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-lg font-bold text-white tracking-wide">
+                        <h3 className="text-lg font-bold text-foreground tracking-wide">
                           {sec.name}
                         </h3>
-                        <Badge variant={sec.negativeMarking ? "warning" : "success"} className="text-[10px]">
+                        <Badge variant={sec.negativeMarking ? "warning" : "success"} className="text-xs">
                           {sec.negativeMarking ? `Negative: -${sec.negativeMarks}` : "No Negative Penalty"}
                         </Badge>
                       </div>
@@ -388,7 +389,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
                         variant="ghost"
                         size="sm"
                         onClick={() => removeSection(sec.name)}
-                        className="text-red-400 hover:bg-red-400/10 hover:text-red-300 h-8 px-2"
+                        className="text-destructive hover:bg-red-400/10 hover:text-destructive h-8 px-2"
                         title={`Delete ${sec.name}`}
                       >
                         <Trash2 className="w-4 h-4 mr-1" />
@@ -398,7 +399,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
                     <button
                       type="button"
                       onClick={() => toggleSectionCollapse(sec.name)}
-                      className="p-2 rounded-lg bg-[var(--surface-3)] text-[var(--text-muted)] hover:text-white transition-colors"
+                      className="p-2 rounded-lg bg-[var(--surface-3)] text-[var(--text-muted)] hover:text-foreground transition-colors"
                       title={isCollapsed ? "Expand section" : "Collapse section"}
                     >
                       {isCollapsed ? (
@@ -411,7 +412,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
                 </div>
 
                 {/* Section Parameters Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mt-4 pt-4 border-t border-white/5">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mt-4 pt-4 border-t border-border">
                   <div className="sm:col-span-4 space-y-1">
                     <Label className="text-xs text-[var(--text-muted)] font-medium">
                       Question Type
@@ -518,9 +519,9 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
                         </p>
                         <p className="text-xs text-[var(--text-muted)]">
                           Questions added here will automatically have{" "}
-                          <strong className="text-white">{sec.marksPerQuestion} Marks</strong> and type{" "}
-                          <strong className="text-white">
-                            {sec.questionType.replace(/_/g, " ")}
+                          <strong className="text-foreground">{sec.marksPerQuestion} Marks</strong> and type{" "}
+                          <strong className="text-foreground">
+                            {humanizeEnum(sec.questionType)}
                           </strong>
                           .
                         </p>
