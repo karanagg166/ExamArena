@@ -71,7 +71,9 @@ class Settings(BaseSettings):
     # Client IP derivation behind reverse proxies (see app/core/client_ip.py).
     # 0 = ignore X-Forwarded-For entirely (safe default). On Render, which puts
     # exactly one load balancer in front of the service, set this to 1.
-    TRUSTED_PROXY_HOPS: int = 0
+    # Unset: 1 on Vercel (its edge overwrites X-Forwarded-For with the client
+    # IP), else 0.
+    TRUSTED_PROXY_HOPS: int | None = None
     # Optional comma-separated CIDRs of trusted proxies. When set, the forwarded
     # chain is honoured only if the direct peer is inside one of them.
     TRUSTED_PROXY_CIDRS: str = ""

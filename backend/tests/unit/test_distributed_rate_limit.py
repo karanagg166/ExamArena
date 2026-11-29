@@ -170,5 +170,18 @@ def test_bad_config_never_blocks_boot_or_requests(monkeypatch):
     monkeypatch.setenv("EXAM_ACCESS_MAX_FAILURES", "lots")
     monkeypatch.setenv("TRUSTED_PROXY_HOPS", "")
     cfg = Settings()
-    assert cfg.EXAM_ACCESS_MAX_FAILURES == 5 and cfg.TRUSTED_PROXY_HOPS == 0
+    assert cfg.EXAM_ACCESS_MAX_FAILURES == 5 and cfg.TRUSTED_PROXY_HOPS is None
     assert parse_cidrs("10.0.0.0/8, not-a-cidr") == parse_cidrs("10.0.0.0/8")
+
+
+def test_vercel_trusts_its_edge_header_by_default(monkeypatch):
+    from app.core import client_ip
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "TRUSTED_PROXY_HOPS", None)
+    monkeypatch.delenv("VERCEL", raising=False)
+    assert client_ip.default_trusted_hops() == 0
+    monkeypatch.setenv("VERCEL", "1")
+    assert client_ip.default_trusted_hops() == 1
+    monkeypatch.setattr(settings, "TRUSTED_PROXY_HOPS", 0)
+    assert client_ip.default_trusted_hops() == 0

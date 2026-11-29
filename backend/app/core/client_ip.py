@@ -97,12 +97,23 @@ def resolve_client_ip(
     return _valid_ip(chain[-trusted_hops]) or fallback
 
 
+def default_trusted_hops() -> int:
+    """Explicit setting wins; Vercel's edge rewrites XFF to the client IP."""
+    import os
+
+    from app.core.config import settings
+
+    if settings.TRUSTED_PROXY_HOPS is not None:
+        return max(0, settings.TRUSTED_PROXY_HOPS)
+    return 1 if os.getenv("VERCEL") else 0
+
+
 def client_ip_from_scope(peer: str | None, headers) -> str:
     from app.core.config import settings
 
     return resolve_client_ip(
         peer,
         headers.get("x-forwarded-for"),
-        trusted_hops=settings.TRUSTED_PROXY_HOPS,
+        trusted_hops=default_trusted_hops(),
         trusted_cidrs=settings.TRUSTED_PROXY_CIDRS,
     )

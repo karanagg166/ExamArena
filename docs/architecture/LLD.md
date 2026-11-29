@@ -37,7 +37,8 @@ flowchart TD
 
 | Mode | Rule |
 |---|---|
-| default (`TRUSTED_PROXY_HOPS=0`, no CIDRs) | TCP peer; header ignored |
+| `TRUSTED_PROXY_HOPS` unset | 1 on Vercel (its edge overwrites `X-Forwarded-For` with the client IP), otherwise 0 |
+| hops = 0, no CIDRs | TCP peer; header ignored |
 | hops = N | N-th entry from the right (each trusted proxy appends one); fewer entries than N → peer |
 | CIDRs | header honoured only if the peer is trusted; walk right-to-left skipping trusted addresses |
 
@@ -195,5 +196,6 @@ analytics no longer loops per exam.
   (ideally `CONCURRENTLY`) when convenient; the code does not depend on them.
 * New settings all have safe defaults and tolerate malformed values; nothing
   added can refuse to boot. Set `TRUSTED_PROXY_HOPS` to match the platform
-  (Render: 1; Vercel: leave 0 unless verified, since the platform's
-  forwarding header semantics differ).
+  (Render: 1; Vercel: leave unset, which means 1 because Vercel's edge
+  overwrites `X-Forwarded-For`; without that every Vercel user would share
+  one signup/login window).
