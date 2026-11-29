@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { humanizeEnum } from "@/lib/format";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -302,7 +303,7 @@ export default function ClassPage() {
               {/* Stats Row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <GlassCard padding="md" className="space-y-1">
-                  <p className="text-xs text-muted-foreground uppercase font-semibold flex items-center gap-1.5">
+                  <p className="text-xs text-muted-foreground font-semibold flex items-center gap-1.5">
                     <Users className="w-4 h-4 text-primary" /> Total Students
                   </p>
                   <p className="text-2xl font-bold text-foreground">
@@ -311,7 +312,7 @@ export default function ClassPage() {
                 </GlassCard>
 
                 <GlassCard padding="md" className="space-y-1">
-                  <p className="text-xs text-muted-foreground uppercase font-semibold flex items-center gap-1.5">
+                  <p className="text-xs text-muted-foreground font-semibold flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-success" /> Total Submissions
                   </p>
                   <p className="text-2xl font-bold text-success">
@@ -320,7 +321,7 @@ export default function ClassPage() {
                 </GlassCard>
 
                 <GlassCard padding="md" className="space-y-1">
-                  <p className="text-xs text-muted-foreground uppercase font-semibold flex items-center gap-1.5">
+                  <p className="text-xs text-muted-foreground font-semibold flex items-center gap-1.5">
                     <TrendingUp className="w-4 h-4 text-warning" /> Class Average
                   </p>
                   <p className="text-2xl font-bold text-warning">
@@ -348,7 +349,7 @@ export default function ClassPage() {
                               {exam.examTitle}
                             </h4>
                             <p className="text-xs text-muted-foreground">
-                              {exam.subject} • Max Marks: {exam.maxMarks}
+                              {humanizeEnum(exam.subject)} · {exam.maxMarks} marks
                             </p>
                           </div>
                           <Badge
@@ -409,7 +410,7 @@ export default function ClassPage() {
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm text-muted-foreground">
-                      <thead className="text-xs uppercase bg-muted text-muted-foreground border-b border-border">
+                      <thead className="text-xs bg-muted text-muted-foreground border-b border-border">
                         <tr>
                           <th className="px-4 py-3">Roll No</th>
                           <th className="px-4 py-3">Student Name</th>

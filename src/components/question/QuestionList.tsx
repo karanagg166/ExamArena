@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { humanizeEnum } from "@/lib/format";
 import { QuestionCard } from "./QuestionCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -323,7 +324,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
             >
               <span className="font-bold text-foreground">{sec.name}</span>
               <span className="text-[var(--text-muted)]">
-                ({sec.questionType.replace(/_/g, " ")})
+                ({humanizeEnum(sec.questionType)})
               </span>
               <Badge variant="default" className="text-xs">
                 {sec.marksPerQuestion}M/Q
@@ -520,7 +521,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
                           Questions added here will automatically have{" "}
                           <strong className="text-foreground">{sec.marksPerQuestion} Marks</strong> and type{" "}
                           <strong className="text-foreground">
-                            {sec.questionType.replace(/_/g, " ")}
+                            {humanizeEnum(sec.questionType)}
                           </strong>
                           .
                         </p>

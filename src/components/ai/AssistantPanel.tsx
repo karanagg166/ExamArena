@@ -77,11 +77,11 @@ export function AssistantPanel({ context }: { context?: ChatScope }) {
     return (
       <Button
         variant="outline"
-        className="fixed right-4 bottom-20 z-40 h-11 bg-popover px-4 shadow-md md:bottom-6"
+        className="fixed right-4 bottom-20 z-40 h-11 w-11 bg-popover px-0 shadow-md md:bottom-6 md:w-auto md:px-4"
         onClick={() => setOpen(true)}
         aria-label="Open AI assistant"
       >
-        <MessageCircleQuestion aria-hidden="true" /> Assistant
+        <MessageCircleQuestion aria-hidden="true" /> <span className="hidden md:inline">Assistant</span>
       </Button>
     );
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import { humanizeStatus } from "@/lib/format";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   UserCheck,
@@ -277,7 +278,7 @@ function PrincipalTeacherRequestsContent() {
                 onClick={() => router.push("/principal")}
                 className="flex items-center gap-2 text-xs"
               >
-                <ArrowLeft size={14} /> Back to Dashboard
+                <ArrowLeft size={14} /> Back to home
               </Button>
             </div>
           }
@@ -507,7 +508,7 @@ function PrincipalTeacherRequestsContent() {
                             : "warning"
                         }
                       >
-                        {req.status}
+                        {humanizeStatus(req.status)}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">
@@ -587,7 +588,7 @@ function PrincipalTeacherRequestsContent() {
                             : "warning"
                         }
                       >
-                        {req.status}
+                        {humanizeStatus(req.status)}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">
@@ -670,7 +671,7 @@ function PrincipalTeacherRequestsContent() {
                             : "warning"
                         }
                       >
-                        {req.status}
+                        {humanizeStatus(req.status)}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">

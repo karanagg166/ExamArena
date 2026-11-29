@@ -24,3 +24,20 @@ export function humanizeEnum(value: string | null | undefined): string {
 export function plural(n: number, singular: string, pluralForm = `${singular}s`): string {
   return `${n} ${n === 1 ? singular : pluralForm}`;
 }
+
+const STATUS: Record<string, string> = {
+  GRADED: "Marked",
+  SUBMITTED: "Submitted",
+  EXPIRED: "Time ran out",
+  IN_PROGRESS: "In progress",
+  NOT_ATTEMPTED: "Not started",
+  PENDING: "Pending",
+  APPROVED: "Approved",
+  REJECTED: "Declined",
+};
+
+/** Attempt and request statuses in plain words. Unknown values are humanized. */
+export function humanizeStatus(value: string | null | undefined): string {
+  if (!value) return "";
+  return STATUS[value] ?? humanizeEnum(value);
+}

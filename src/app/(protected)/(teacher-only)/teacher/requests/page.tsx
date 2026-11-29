@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import { humanizeStatus } from "@/lib/format";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -340,11 +341,11 @@ function TeacherRequestsContent() {
                 <p className="text-xs text-muted-foreground max-w-md mx-auto">
                   When students enter your 8-character class join code, their enrollment applications will appear right here for approval.
                 </p>
-                <Link href="/teacher/classes">
-                  <Button size="sm" variant="outline" className="mt-2 text-xs">
+                <Button size="sm" variant="outline" className="mt-2 text-xs" asChild>
+                  <Link href="/teacher/classes">
                     View Class Join Codes <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </GlassCard>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -370,7 +371,7 @@ function TeacherRequestsContent() {
                             : "destructive"
                         }
                       >
-                        {req.status}
+                        {humanizeStatus(req.status)}
                       </Badge>
                     </div>
 
@@ -422,11 +423,11 @@ function TeacherRequestsContent() {
                 <p className="text-xs text-muted-foreground">Track and manage your requests to join educational institutions.</p>
               </div>
               {!school && (
-                <Link href="/teacher/school/join">
-                  <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs">
+                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs" asChild>
+                  <Link href="/teacher/school/join">
                     <Plus className="w-3.5 h-3.5 mr-1" /> Browse Schools to Join
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               )}
             </div>
 
@@ -446,11 +447,11 @@ function TeacherRequestsContent() {
                     </p>
                   </div>
                 </div>
-                <Link href="/teacher/school" className="shrink-0">
-                  <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs">
+                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs" asChild>
+                  <Link href="/teacher/school">
                     View School Profile <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             )}
 
@@ -466,11 +467,11 @@ function TeacherRequestsContent() {
                     : "You have not submitted any join requests to schools yet. Browse registered institutions to join their faculty."}
                 </p>
                 {!school && (
-                  <Link href="/teacher/school/join">
-                    <Button size="sm" variant="outline" className="mt-2 text-xs">
+                  <Button size="sm" variant="outline" className="mt-2 text-xs" asChild>
+                    <Link href="/teacher/school/join">
                       Browse Schools <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 )}
               </GlassCard>
             ) : (
@@ -494,13 +495,13 @@ function TeacherRequestsContent() {
                             : "destructive"
                         }
                       >
-                        {req.status}
+                        {humanizeStatus(req.status)}
                       </Badge>
                     </div>
 
                     <div className="text-xs text-muted-foreground flex items-center gap-1.5 pt-2 border-t border-border">
                       <Clock size={13} />
-                      Status: {req.status} • Submitted on {formatDateIST(req.requestedAt)}
+                      Status: {humanizeStatus(req.status)} • Submitted on {formatDateIST(req.requestedAt)}
                     </div>
                   </div>
                 ))}
@@ -517,11 +518,11 @@ function TeacherRequestsContent() {
                 <h3 className="text-lg font-bold text-foreground">Class Teaching Requests</h3>
                 <p className="text-xs text-muted-foreground">Classes you have requested to teach sent to your Principal.</p>
               </div>
-              <Link href="/teacher/classes">
-                <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs">
+              <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs" asChild>
+                <Link href="/teacher/classes">
                   <GraduationCap className="w-3.5 h-3.5 mr-1" /> Request New Class
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
 
             {myClassRequests.length === 0 ? (
@@ -531,11 +532,11 @@ function TeacherRequestsContent() {
                 <p className="text-xs text-muted-foreground max-w-md mx-auto">
                   Browse your school&apos;s available classes to request teaching privileges for specific batches.
                 </p>
-                <Link href="/teacher/classes">
-                  <Button size="sm" variant="outline" className="mt-2 text-xs">
+                <Button size="sm" variant="outline" className="mt-2 text-xs" asChild>
+                  <Link href="/teacher/classes">
                     View School Classes <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </GlassCard>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -558,7 +559,7 @@ function TeacherRequestsContent() {
                             : "destructive"
                         }
                       >
-                        {req.status}
+                        {humanizeStatus(req.status)}
                       </Badge>
                     </div>
 

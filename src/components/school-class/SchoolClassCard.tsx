@@ -1,5 +1,6 @@
 import type { SchoolClass } from "@/types/index";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { Copy, Trash2, Check } from "lucide-react";
 import { useSchoolClassStore, useAuthStore } from "@/stores";
 import { toast } from "sonner";
@@ -20,7 +21,6 @@ export default function SchoolClassCard({
   isTeacherAssigned,
   onRequestJoin,
 }: SchoolClassCardProps) {
-  const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const deleteClass = useSchoolClassStore((s) => s.deleteClass);
 
@@ -59,116 +59,93 @@ export default function SchoolClassCard({
     }
   };
 
-  return (
-    <div
-      onClick={() => router.push(`${basePath}/${schoolClass.id}`)}
-      className="group relative bg-card border border-border rounded-2xl p-5 shadow-sm hover:border-indigo-500/50 hover:bg-muted transition-all duration-200 cursor-pointer overflow-hidden flex flex-col justify-between"
-    >
-      {/* Accent bar on hover */}
-      <div className="absolute top-0 left-0 w-full h-1 bg-[var(--brand)] opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+  const teacherCount = schoolClass.teachers?.length ?? 0;
 
-      {/* Header */}
+  return (
+    <article className="group relative flex flex-col justify-between rounded-lg border border-border bg-card p-5 transition-colors duration-150 hover:border-input">
       <div>
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-base font-semibold text-foreground">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold text-foreground">
+              {/* The whole card is clickable through this link's stretched hit area. */}
+              <Link
+                href={`${basePath}/${schoolClass.id}`}
+                className="after:absolute after:inset-0 after:rounded-lg group-hover:underline group-hover:decoration-border group-hover:underline-offset-4 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ring"
+              >
                 {schoolClass.name}
-              </h3>
-              {isAssigned && (
-                <span className="rounded-full bg-emerald-500/20 text-success border border-emerald-500/30 px-2 py-0.5 text-xs font-semibold flex items-center gap-1">
-                  <Check className="w-3 h-3" /> Already Teaching
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
+              </Link>
+            </h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {schoolClass.year && schoolClass.section
-                ? `Year: ${schoolClass.year} • Section: ${schoolClass.section}`
+                ? `Year ${schoolClass.year} · Section ${schoolClass.section}`
                 : schoolClass.schoolName || ""}
+              {` · ${teacherCount} teacher${teacherCount !== 1 ? "s" : ""}`}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="relative z-10 flex items-center gap-1">
             {schoolClass.joinCode && (
               <button
                 type="button"
                 onClick={handleCopyCode}
                 title="Copy class join code"
-                className="flex items-center gap-1.5 font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-muted border border-border text-primary hover:bg-muted hover:text-primary transition-colors"
+                aria-label={`Copy join code ${schoolClass.joinCode}`}
+                className="flex h-8 items-center gap-1.5 rounded-sm px-2 font-mono text-xs font-semibold text-foreground hover:bg-muted"
               >
-                <Copy className="w-3 h-3" />
-                <span>{schoolClass.joinCode}</span>
+                <Copy className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
+                {schoolClass.joinCode}
               </button>
             )}
-            <span className="shrink-0 text-xs bg-indigo-950/60 text-primary font-medium px-2.5 py-1 rounded-full border border-indigo-500/30">
-              {schoolClass.teachers?.length ?? 0} teacher
-              {schoolClass.teachers?.length !== 1 ? "s" : ""}
-            </span>
             {showDelete && (
               <button
                 type="button"
                 onClick={handleDelete}
                 title="Delete class"
-                className="p-1 text-muted-foreground hover:text-destructive hover:bg-red-500/10 rounded-lg transition-colors"
+                aria-label={`Delete class ${schoolClass.name}`}
+                className="flex h-8 w-8 items-center justify-center rounded-sm text-muted-foreground hover:bg-danger-soft hover:text-destructive"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
 
-        {/* Teachers list */}
+        {isAssigned && (
+          <p className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-success">
+            <Check className="h-3.5 w-3.5" aria-hidden="true" /> You teach this class
+          </p>
+        )}
+
         {schoolClass.teachers && schoolClass.teachers.length > 0 ? (
-          <div className="space-y-2">
+          <ul className="mt-4 divide-y divide-border border-y border-border text-sm">
             {schoolClass.teachers.map((teacher) => (
-              <div
-                key={teacher.id}
-                className="flex items-center justify-between rounded-lg bg-muted px-3 py-2 text-sm"
-              >
-                <div>
-                  <p className="font-medium text-foreground">{teacher.name}</p>
-                  <p className="text-xs text-muted-foreground">{teacher.department}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-muted-foreground">
+              <li key={teacher.id} className="flex items-baseline justify-between gap-3 py-2">
+                <span className="min-w-0">
+                  <span className="block truncate font-medium text-foreground">{teacher.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
                     {Array.isArray(teacher.subjects) && teacher.subjects.length > 0
                       ? teacher.subjects.join(", ")
                       : teacher.department || "Faculty"}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {teacher.experience ?? 0} yrs exp
-                  </p>
-                </div>
-              </div>
+                  </span>
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">{teacher.experience ?? 0} yrs</span>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
-          <p className="text-xs text-muted-foreground">No teachers assigned</p>
+          <p className="mt-4 text-xs text-muted-foreground">No teachers assigned yet.</p>
         )}
       </div>
 
-      {/* Footer & Action */}
-      <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground gap-2">
-        <span>
-          Created {formatDateIST(schoolClass.createdAt)}
-        </span>
-        {isAssigned ? (
-          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-success border border-emerald-500/30 font-semibold text-xs inline-flex items-center gap-1.5">
-            <Check className="w-3.5 h-3.5" /> Already Teaching This Class
-          </span>
-        ) : onRequestJoin ? (
-          <button
-            type="button"
-            onClick={handleRequestClick}
-            className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition-colors"
-          >
-            Request to Teach
-          </button>
+      <div className="mt-4 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span>Created {formatDateIST(schoolClass.createdAt)}</span>
+        {!isAssigned && onRequestJoin ? (
+          <Button type="button" size="xs" onClick={handleRequestClick} className="relative z-10">
+            Request to teach
+          </Button>
         ) : (
-          <span>
-            Updated {formatDateIST(schoolClass.updatedAt)}
-          </span>
+          !isAssigned && <span>Updated {formatDateIST(schoolClass.updatedAt)}</span>
         )}
       </div>
-    </div>
+    </article>
   );
 }

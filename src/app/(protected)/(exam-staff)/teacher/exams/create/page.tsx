@@ -108,12 +108,12 @@ export default function CreateExamPage() {
           subtitle="Set the details first, then add questions section by section."
           actions={
             <div className="flex gap-3">
-              <Link href="/teacher/exams">
-                <Button variant="ghost" className="hidden sm:flex">
+              <Button variant="ghost" className="hidden sm:flex" asChild>
+                <Link href="/teacher/exams">
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   Cancel
-                </Button>
-              </Link>
+                </Link>
+              </Button>
               <Button variant="primary" onClick={handleCreate} disabled={loading}>
                 <Save className="mr-2 h-4 w-4" />
                 {loading ? "Creating..." : "Save Exam"}

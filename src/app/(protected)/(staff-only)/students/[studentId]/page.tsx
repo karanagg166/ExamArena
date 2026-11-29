@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { humanizeEnum, humanizeStatus } from "@/lib/format";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/lib/axios";
@@ -392,7 +393,7 @@ export default function StudentDetailPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-border bg-muted text-xs font-semibold uppercase text-muted-foreground">
+                      <tr className="border-b border-border bg-muted text-xs font-semibold text-muted-foreground">
                         <th className="py-3.5 px-4">Exam Name</th>
                         <th className="py-3.5 px-4">Subject</th>
                         <th className="py-3.5 px-4">Type</th>
@@ -413,7 +414,7 @@ export default function StudentDetailPage() {
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-muted-foreground">
-                            {exam.subject || "General"}
+                            {humanizeEnum(exam.subject) || "General"}
                           </td>
                           <td className="py-3.5 px-4">
                             <Badge variant="outline" className="text-xs">
@@ -455,7 +456,7 @@ export default function StudentDetailPage() {
                                   : "bg-warning-soft text-warning"
                               }`}
                             >
-                              {exam.status}
+                              {humanizeStatus(exam.status)}
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-right">

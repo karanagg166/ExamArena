@@ -161,11 +161,11 @@ export default function PrincipalSchoolClassPage() {
         </Button>
       </div>
 
-      <Card className="border-border bg-muted">
+      <Card className="border-0 bg-transparent py-0 shadow-none">
         <CardHeader className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
-            <CardTitle className="text-3xl font-bold tracking-tight">
-              Classes Directory
+            <CardTitle className="page-title">
+              Classes
             </CardTitle>
             <CardDescription className="text-muted-foreground">
               Overview of all classes in {school.name}. Click into a class to view
@@ -176,7 +176,7 @@ export default function PrincipalSchoolClassPage() {
             <Button
               variant="outline"
               onClick={handleOpenAssignModal}
-              className="border-border hover:bg-muted text-zinc-200"
+              
             >
               <UserPlus className="mr-2 h-4 w-4 text-primary" />
               Assign Classes to Faculty

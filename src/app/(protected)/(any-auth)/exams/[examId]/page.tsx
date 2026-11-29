@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { humanizeEnum } from "@/lib/format";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/axios";
 import { PageHeader } from "@/components/ui/page-header";
@@ -74,12 +75,12 @@ export default function ExamDetailViewPage() {
         actions={
           <div className="flex flex-wrap gap-3">
             <Badge variant="default" className="px-3 py-1 text-sm">
-              {exam.type}
+              {humanizeEnum(exam.type)}
             </Badge>
             {exam.subject && (
               <Badge
                 variant="neutral"
-                className="px-3 py-1 text-sm border-border uppercase"
+                className="px-3 py-1 text-sm border-border"
               >
                 {exam.subject.replace("_", " ")}
               </Badge>
@@ -139,7 +140,7 @@ export default function ExamDetailViewPage() {
                                 variant="neutral"
                                 className="text-xs tracking-tighter opacity-70 font-semibold"
                               >
-                                {q.questionType.replace("_", " ")}
+                                {humanizeEnum(q.questionType)}
                               </Badge>
                               {q.wordLimit && (
                                 <Badge
