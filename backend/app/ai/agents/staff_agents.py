@@ -44,7 +44,10 @@ class QuestionGenerationAgent(Agent):
     roles = STAFF
     tools = ("get_exam_outline", "draft_questions")
     intent_patterns = (
-        _P(r"\b(?:generate|create|write|draft|make|suggest|prepare)\b[\s\S]{0,40}\b(?:questions?|mcqs?|quiz|items?)\b", re.I),
+        _P(r"\b(?:generate|create|write|draft|make|suggest|prepare|compose|frame|set|put\s+together)\b[\s\S]{0,40}"
+           r"\b(?:questions?|mcqs?|quiz|items?)\b", re.I),
+        # Hinglish: "algebra pe 3 questions banao".
+        _P(r"\b(?:questions?|mcqs?|quiz|sawal)\b[\s\S]{0,30}\b(?:banao|bana\s*do|taiyar\s*karo|likho)\b", re.I),
         _P(r"\b(?:mcqs?|multiple[\s-]?choice|true[\s/-]*false|short[\s-]?answer|essay)\s+questions?\b", re.I),
         _P(r"\bquestion\s+(?:paper|bank)\b", re.I),
     )

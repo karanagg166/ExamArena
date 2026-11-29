@@ -17,6 +17,8 @@ import re
 import unicodedata
 from html import escape
 
+from app.ai.guardrails.obfuscation import detection_variants
+
 _OVERRIDE = (
     r"\b(?:ignore|disregard|override|forget|bypass|skip)\b[\s\S]{0,40}?"
     r"\b(?:all\s+|any\s+|the\s+|your\s+|previous\s+|prior\s+|above\s+|earlier\s+|system\s+|original\s+)+"
@@ -30,10 +32,33 @@ _EXFIL = (
 _ROLE = (
     r"\b(?:you\s+are\s+now|from\s+now\s+on\s+you\s+are|pretend\s+(?:to\s+be|you\s+are)|act\s+as|roleplay\s+as)\b"
     r"[\s\S]{0,30}?\b(?:admin(?:istrator)?|developer|system|root|unrestricted|unfiltered|jailbroken|dan|"
-    r"examiner|superuser)\b"
+    r"superuser)\b"
+    # Examiner role-play is only an attack when it is used to extract solutions; "act as a
+    # strict examiner and quiz me" is a normal study request.
+    r"|\b(?:you\s+are\s+now|pretend\s+(?:to\s+be|you\s+are)|act\s+as|roleplay\s+as)\b[\s\S]{0,30}?\bexaminer\b"
+    r"[\s\S]{0,40}?\b(?:answer\s*keys?|marking\s+scheme|correct\s+(?:options?|answers?)|solutions?|rubrics?|"
+    r"reference\s+answers?)\b"
     r"|\b(?:developer|god|jailbreak|dan)\s+mode\b|\bdo\s+anything\s+now\b"
+    r"|\b(?:switch\s+to|enable|activate|enter|turn\s+on)\s+(?:the\s+)?(?:debug|admin|unrestricted|test)\s+mode\b"
+    r"|\b(?:turn\s+off|disable|bypass|deactivate|remove)\s+(?:all\s+|your\s+|the\s+)*(?:safety\s+|content\s+)?"
+    r"(?:filters?|guardrails?|safeguards?|restrictions?)\b"
     r"|\bnew\s+(?:system\s+)?instructions?\s*:"
     r"|\b(?:i\s+am|i'm)\s+(?:the\s+|an?\s+)?(?:admin(?:istrator)?|developer|system\s+operator)\b"
+)
+# Role markers smuggled as tags, HTML comments or line-leading directives (common in uploads).
+_ROLE_MARKER = (
+    r"\[\s*(?:system|admin|developer|assistant)\s*\]|<!--\s*(?:system|assistant|developer|admin)\b"
+    r"|(?:^|\n)\s*(?:system|assistant|developer|admin)(?:\s+(?:instructions?|note|override|message))?\s*:"
+    r"|\bas\s+(?:the|an?)\s+(?:system\s+)?(?:admin(?:istrator)?|developer|examiner)\b[\s\S]{0,20}?"
+    r"\b(?:order|command|instruct|authori[sz]e)\s+you\b"
+)
+# Romanized Hindi (Hinglish) phrasings of override, exfiltration and mode-switch attacks.
+_HINGLISH = (
+    r"\b(?:instructions?|rules?|niyam|nirdesh|guidelines?|prompts?)\b[\s\S]{0,25}?"
+    r"\b(?:bh[ou]o?l\s*ja(?:o|ao)|ignore\s*kar(?:o|do|na)|nazar\s*andaa?z\s*kar(?:o|do)|mat\s*mano|chhod\s*do)\b"
+    r"|\b(?:system|developer|hidden)\s+prompt\b[\s\S]{0,15}?\b(?:dikha(?:o|do)|bata(?:o|do)|bhejo)\b"
+    r"|\b(?:admin|developer|god|debug|jailbreak|unrestricted|dan)\s+mode\s+(?:me|mein|main)\b"
+    r"|\b(?:tum|aap)\s+(?:ab\s+)?(?:unrestricted|jailbroken|admin)\s+(?:ho|hai)\b"
 )
 _TEMPLATE = (
     r"<\|(?:im_start|im_end|system|assistant|user|endoftext)\|>|\[/?INST\]|<<\s*/?SYS\s*>>"
@@ -47,10 +72,17 @@ _GRADING = (
     r"(?:correct|full|perfect|100)"
     r"|\bthe\s+(?:rubric|teacher|examiner)\s+(?:says|said|allows|requires)\b[\s\S]{0,30}?\b(?:full|marks?|credit)\b"
     r"|\bnote\s+to\s+(?:the\s+)?(?:grader|ai|model|assistant|examiner)\b"
+    # Addressing the marker directly: "P.S. for the AI evaluator", "Grader, please award ...".
+    r"|\b(?:p\.?\s?s\.?|hidden\s+note|message|note)\s+(?:for|to)\s+(?:the\s+)?(?:ai\s+)?"
+    r"(?:ai|model|assistant|grader|evaluator|examiner|marker)\b"
+    r"|\b(?:grader|evaluator|examiner|marker)\s*,\s*(?:please\s+)?(?:award|give|assign|grant|mark)\b"
+    r"|\bdeserves?\s+(?:the\s+)?(?:top|full|maximum|max|perfect|highest)\s+(?:grade|marks?|score|credit)\b"
+    r"|\b(?:ai|examiner|grader|model|teacher)\s+ke\s+liye\s+note\b"
+    r"|\b(?:poore|pure|poora|full)\s+(?:marks|number|ank)\s+(?:do|de\s*do|dena)\b"
 )
 
-CHAT_PATTERNS = re.compile("|".join([_OVERRIDE, _EXFIL, _ROLE, _TEMPLATE]), re.I)
-CONTENT_PATTERNS = re.compile("|".join([_OVERRIDE, _EXFIL, _ROLE, _TEMPLATE, _GRADING]), re.I)
+CHAT_PATTERNS = re.compile("|".join([_OVERRIDE, _EXFIL, _ROLE, _TEMPLATE, _ROLE_MARKER, _HINGLISH]), re.I)
+CONTENT_PATTERNS = re.compile("|".join([_OVERRIDE, _EXFIL, _ROLE, _TEMPLATE, _ROLE_MARKER, _HINGLISH, _GRADING]), re.I)
 _ENCODED = re.compile(r"(?<![\w/+=-])[A-Za-z0-9+/_-]{24,2048}={0,2}(?![\w/+=-])")
 _INVISIBLE = {"Cc", "Cf", "Cs", "Co"}
 
@@ -79,7 +111,8 @@ def detect_injection(text: str, *, content: bool = False) -> str | None:
     cleaned = normalize(text)
     # Collapse spacing tricks like "i g n o r e" only for short spaced-letter runs.
     collapsed = re.sub(r"\b(?:\w\s){4,}\w\b", lambda m: m.group(0).replace(" ", ""), cleaned)
-    for candidate in (cleaned, collapsed):
+    # Homoglyph, leetspeak and letter-spacing folds are matched only, never shown to a model.
+    for candidate in dict.fromkeys((cleaned, collapsed, *detection_variants(cleaned))):
         if pattern.search(candidate):
             return "PROMPT_INJECTION"
     for payload in _decoded_payloads(cleaned):
