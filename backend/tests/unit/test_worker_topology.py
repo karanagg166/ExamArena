@@ -91,7 +91,12 @@ async def test_dispatch_import_job_routes_to_worker_when_available():
         with patch("arq.create_pool", return_value=mock_pool):
             mode = await dispatch_import_job("import_abc", mock_bg)
             assert mode == "arq_worker"
-            mock_pool.enqueue_job.assert_awaited_once_with("run_import_job", "import_abc", generation=1)
+            mock_pool.enqueue_job.assert_awaited_once_with(
+                "run_import_job",
+                "import_abc",
+                generation=1,
+                _job_id="question-import:import_abc:1",
+            )
             mock_bg.add_task.assert_not_called()
 
 
@@ -126,4 +131,32 @@ async def test_dispatch_answer_key_job_routes_correctly():
         with patch("arq.create_pool", return_value=mock_pool):
             mode = await dispatch_answer_key_job("ak_123", mock_bg)
             assert mode == "arq_worker"
-            mock_pool.enqueue_job.assert_awaited_once_with("run_answer_key_job", "ak_123", generation=1)
+            mock_pool.enqueue_job.assert_awaited_once_with(
+                "run_answer_key_job",
+                "ak_123",
+                generation=1,
+                _job_id="answer-key-import:ak_123:1",
+            )
+
+
+@pytest.mark.asyncio
+async def test_duplicate_enqueue_is_reported_as_queued_not_failed():
+    """ARQ returns None for an existing job id: the import is already queued."""
+    from app.imports.router import dispatch_import_job
+
+    mock_pool = AsyncMock()
+    mock_pool.get = AsyncMock(
+        side_effect=lambda k: b"healthy" if k == WORKER_HEARTBEAT_KEY else None
+    )
+    mock_pool.enqueue_job = AsyncMock(return_value=None)
+    mock_bg = MagicMock()
+
+    with patch("app.core.config.settings.REDIS_URL", "redis://localhost:6379"):
+        with patch("arq.create_pool", return_value=mock_pool):
+            with patch(
+                "app.imports.router.crud.update_question_import_failure"
+            ) as mark_failed:
+                mode = await dispatch_import_job("import_dup", mock_bg)
+    assert mode == "arq_worker"
+    mark_failed.assert_not_called()
+    mock_bg.add_task.assert_not_called()

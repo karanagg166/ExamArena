@@ -1,7 +1,7 @@
 """Actual HTTP/PostgreSQL catalog authorization; all material/provider data synthetic."""
 
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 import httpx
 import pytest
@@ -143,15 +143,19 @@ async def test_upload_rejects_another_schools_class_before_any_upstream_call(
 async def test_missing_student_enrollment_never_becomes_unrestricted_staff_scope(
     class_id,
 ):
-    row = SimpleNamespace(schoolId="synthetic-school", classId=class_id)
-    result = Mock()
-    result.scalar_one_or_none.return_value = row
-    session = SimpleNamespace(
-        execute=AsyncMock(return_value=result), scalar=AsyncMock()
-    )
-    with pytest.raises(HTTPException) as caught:
+    # The student has no class enrollment (class#student is empty) even
+    # though a school relation exists: must deny, never fall back to an
+    # unrestricted (None) class scope.
+    class Backend:
+        async def lookup_resources(self, rtype, permission, subject):
+            return set() if rtype == "class" else {"synthetic-school"}
+
+    session = SimpleNamespace(info={}, scalar=AsyncMock())
+    with patch(
+        "app.course_materials.permissions.authz.authorizer", return_value=Backend()
+    ), pytest.raises(HTTPException) as caught:
         await resolve_user_material_scope(
-            SimpleNamespace(id="synthetic-user", role=Role.STUDENT), None, session
+            SimpleNamespace(id="synthetic-user", role=Role.STUDENT), class_id, session
         )
     assert caught.value.status_code == 403
     session.scalar.assert_not_awaited()

@@ -114,6 +114,12 @@ def authorizer(session: Any):
     return backend
 
 
+def invalidate(session: Any) -> None:
+    """Forget memoized decisions, e.g. before re-checking grants after slow
+    upstream work during which another transaction may have revoked them."""
+    session.info.pop(_ENGINE_KEY, None)
+
+
 def _drop_memo(sync_session: Session, *_args) -> None:
     sync_session.info.pop(_ENGINE_KEY, None)
 
@@ -152,5 +158,6 @@ __all__ = [
     "check",
     "get_providers",
     "get_schema",
+    "invalidate",
     "user",
 ]

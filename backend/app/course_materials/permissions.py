@@ -117,6 +117,9 @@ async def assert_material_response_access(
     session: AsyncSession,
 ) -> None:
     """Re-read caller grants after upstream work, bypassing ORM identity caches."""
+    # Grants may have been revoked by another transaction meanwhile: drop the
+    # request-scoped ReBAC memo so this re-check reads live relations.
+    authz.invalidate(session)
     role = await session.scalar(select(User.role).where(User.id == current_user.id))
     if role == current_user.role:
         school_id, _ = await resolve_user_material_scope(
