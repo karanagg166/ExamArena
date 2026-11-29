@@ -3,6 +3,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from tests.authz.mocked_rules import patch_exam_rules
+
 
 @pytest.fixture
 def mock_exams_db(mocker):
@@ -70,4 +72,10 @@ def mock_exams_db(mocker):
     # The router imports get_student_by_user_id at module level; keep a single
     # source of truth so tests configure only the crud-level mock.
     patches["router_get_student_by_user_id"].side_effect = _delegate_student_lookup
+    patch_exam_rules(
+        mocker,
+        "app.exams.router",
+        patches["get_teacher_by_user_id"],
+        crud_student_lookup,
+    )
     return patches

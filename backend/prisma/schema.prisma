@@ -60,6 +60,7 @@ model Student {
   @@unique([classId, rollNo])
   @@index([classId])
   @@index([userId])
+  @@index([schoolId, rollNo, id], map: "student_schoolid_rollno_id_idx")
 }
 
 model Teacher {
@@ -81,6 +82,7 @@ model Teacher {
   teacherSchoolJoinRequests TeacherSchoolJoinRequest[]
 
   @@index([userId])
+  @@index([schoolId], map: "teacher_schoolid_idx")
 }
 
 model TeacherClass {
@@ -208,6 +210,8 @@ model School {
   teachers   Teacher[]
   teacherSchoolJoinRequests TeacherSchoolJoinRequest[]
   courseMaterials CourseMaterial[]
+
+  @@index([createdBy], map: "school_createdby_idx")
 }
 
 model Exam {
@@ -325,6 +329,7 @@ model StudentExam {
   @@unique([studentId, examId])
   @@index([studentId])
   @@index([examId])
+  @@index([studentId, submittedAt], map: "studentexam_studentid_submittedat_idx")
 }
 
 model StudentExamAnswer {

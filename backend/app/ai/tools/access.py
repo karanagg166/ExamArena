@@ -28,6 +28,6 @@ async def require_exam_manager(
     exam = await exam_crud.get_exam_by_id(exam_id, session=session)
     if not exam:
         raise HTTPException(status_code=404, detail="Exam not found")
-    if not can_manage_exam(user, teacher, exam):
+    if not await can_manage_exam(user, exam, session):
         raise HTTPException(status_code=403, detail="Not authorized to manage this exam")
     return exam, teacher

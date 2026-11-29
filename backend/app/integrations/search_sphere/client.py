@@ -18,6 +18,7 @@ import httpx
 
 from app.audit.context import get_current_request_id
 from app.core.config import settings
+from app.core.resilience import Bulkhead, ResilientClient
 from app.integrations.search_sphere.exceptions import (
     SearchSphereAuthenticationError,
     SearchSphereAuthorizationError,
@@ -33,6 +34,8 @@ from app.integrations.search_sphere.identifiers import (
     build_client_id,
     validate_identifier_token,
 )
+
+SEARCH_SPHERE_BULKHEAD = Bulkhead("search-sphere", limit=16, acquire_timeout=5.0)
 
 logger = logging.getLogger("exam_arena.search_sphere")
 
@@ -104,6 +107,10 @@ class SearchSphereClient:
             headers["X-Request-ID"] = req_id
 
         return headers
+
+    def _http(self) -> ResilientClient:
+        """Bounded, bulkheaded client; idempotent calls retry with jitter."""
+        return ResilientClient(timeout=self._get_timeout(), bulkhead=SEARCH_SPHERE_BULKHEAD)
 
     def _get_timeout(self) -> httpx.Timeout:
         """Create bounded timeout."""
@@ -198,7 +205,7 @@ class SearchSphereClient:
         }
 
         try:
-            async with httpx.AsyncClient(timeout=self._get_timeout()) as client:
+            async with self._http() as client:
                 resp = await client.post(url, json=payload, headers=headers)
                 if resp.status_code == 201:
                     return resp.json()
@@ -226,7 +233,7 @@ class SearchSphereClient:
         url = f"{self._base_url}/api/v1/collections/{collection_id}"
         headers = self._get_headers(tenant_id=tenant_id)
         try:
-            async with httpx.AsyncClient(timeout=self._get_timeout()) as client:
+            async with self._http() as client:
                 resp = await client.get(url, headers=headers)
                 return self._handle_response(resp)
         except httpx.TimeoutException as exc:
@@ -248,7 +255,7 @@ class SearchSphereClient:
         headers = self._get_headers(tenant_id=tenant_id)
 
         try:
-            async with httpx.AsyncClient(timeout=self._get_timeout()) as client:
+            async with self._http() as client:
                 resp = await client.delete(url, headers=headers)
                 data = self._handle_response(resp)
                 return data.get("success", True)
@@ -283,7 +290,7 @@ class SearchSphereClient:
             data["collection_id"] = collection_id
 
         try:
-            async with httpx.AsyncClient(timeout=self._get_timeout()) as client:
+            async with self._http() as client:
                 resp = await client.post(url, files=files, data=data, headers=headers)
                 return self._handle_response(resp)
         except httpx.TimeoutException as exc:
@@ -328,7 +335,7 @@ class SearchSphereClient:
         }
 
         try:
-            async with httpx.AsyncClient(timeout=self._get_timeout()) as client:
+            async with self._http() as client:
                 resp = await client.post(url, json=payload, headers=headers)
                 return self._handle_response(resp)
         except httpx.TimeoutException as exc:
@@ -350,7 +357,7 @@ class SearchSphereClient:
         headers = self._get_headers(tenant_id=tenant_id)
 
         try:
-            async with httpx.AsyncClient(timeout=self._get_timeout()) as client:
+            async with self._http() as client:
                 resp = await client.get(url, headers=headers)
                 return self._handle_response(resp)
         except httpx.TimeoutException as exc:
@@ -372,7 +379,7 @@ class SearchSphereClient:
         headers = self._get_headers(tenant_id=tenant_id)
 
         try:
-            async with httpx.AsyncClient(timeout=self._get_timeout()) as client:
+            async with self._http() as client:
                 resp = await client.delete(url, headers=headers)
                 data = self._handle_response(resp)
                 return data.get("success", True)
@@ -441,8 +448,10 @@ class SearchSphereClient:
             payload["metadata_filters"] = metadata_filters
 
         try:
-            async with httpx.AsyncClient(timeout=self._get_timeout()) as client:
-                resp = await client.post(url, json=payload, headers=headers)
+            async with self._http() as client:
+                resp = await client.post(
+                    url, json=payload, headers=headers, idempotent=True
+                )
                 return self._handle_response(resp)
         except httpx.TimeoutException as exc:
             raise SearchSphereTimeoutError(

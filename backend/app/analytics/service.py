@@ -45,6 +45,7 @@ from app.attempts.completion import (
     is_pending_grading,
 )
 from app.attempts.schemas import ExamScoreboardItem
+from app.core import authz
 from app.core.models import (
     Exam,
     Role,
@@ -68,6 +69,20 @@ from app.users.schemas import UserResponse
 
 logger = logging.getLogger("exam_arena.analytics.service")
 
+
+
+async def _managed_exam_ids(
+    current_user: UserResponse, session: AsyncSession, exam_ids: set[str]
+) -> set[str] | None:
+    """Teachers only see exams they manage: one batched ``exam#manage`` check.
+
+    Returns None for other roles (their scope is enforced elsewhere).
+    """
+    if current_user.role != Role.TEACHER:
+        return None
+    return await authz.authorizer(session).check_bulk(
+        "exam", exam_ids, "manage", authz.user(current_user.id)
+    )
 
 class AnalyticsService:
     """Service providing authorized analytical summaries and leaderboards."""
@@ -276,9 +291,9 @@ class AnalyticsService:
         attempts = (await session.execute(attempts_stmt)).scalars().all()
 
         # Teacher authorization filtering: ensure teacher only sees exams they can manage
-        teacher: Teacher | None = None
-        if current_user.role == Role.TEACHER:
-            teacher = await get_teacher_by_user_id(current_user.id, session=session)
+        managed = await _managed_exam_ids(
+            current_user, session, {att.examId for att in attempts}
+        )
 
         authorized_attempts: list[StudentExam] = []
         for att in attempts:
@@ -288,9 +303,8 @@ class AnalyticsService:
             if subject and exam.subject != subject:
                 continue
             # Check exam management permission if teacher
-            if current_user.role == Role.TEACHER:
-                if not can_manage_exam(current_user, teacher, exam):
-                    continue
+            if managed is not None and exam.id not in managed:
+                continue
             authorized_attempts.append(att)
 
         # Group by exam
@@ -440,9 +454,11 @@ class AnalyticsService:
         )
         students = (await session.execute(student_stmt)).scalars().all()
 
-        teacher: Teacher | None = None
-        if current_user.role == Role.TEACHER:
-            teacher = await get_teacher_by_user_id(current_user.id, session=session)
+        managed = await _managed_exam_ids(
+            current_user,
+            session,
+            {se.examId for st in students for se in (st.studentExams or [])},
+        )
 
         raw_entries: list[dict[str, Any]] = []
         pending_ids = await attempts_with_pending_grading(
@@ -474,9 +490,8 @@ class AnalyticsService:
                 if not exam or not is_finished(se.status):
                     continue
                 # If teacher, verify exam can be managed by this teacher
-                if current_user.role == Role.TEACHER:
-                    if not can_manage_exam(current_user, teacher, exam):
-                        continue
+                if managed is not None and exam.id not in managed:
+                    continue
 
                 exams_attempted_count += 1
 
@@ -578,7 +593,7 @@ class AnalyticsService:
             )
 
         # Check school/role authorization
-        teacher = await AnalyticsService._verify_student_access(
+        await AnalyticsService._verify_student_access(
             current_user, student, session
         )
 
@@ -602,6 +617,9 @@ class AnalyticsService:
             stmt = stmt.where(StudentExam.submittedAt <= date_to)
 
         attempts = (await session.execute(stmt)).scalars().all()
+        managed = await _managed_exam_ids(
+            current_user, session, {att.examId for att in attempts}
+        )
 
         # Scope exams to what caller may access
         filtered_attempts: list[StudentExam] = []
@@ -612,9 +630,8 @@ class AnalyticsService:
             if subject and exam.subject != subject:
                 continue
 
-            if current_user.role == Role.TEACHER:
-                if not can_manage_exam(current_user, teacher, exam):
-                    continue
+            if managed is not None and exam.id not in managed:
+                continue
 
             filtered_attempts.append(att)
 
@@ -735,10 +752,8 @@ class AnalyticsService:
             )
 
         # Authorize caller to manage this exam
-        teacher: Teacher | None = None
         if current_user.role != Role.ADMIN:
-            teacher = await get_teacher_by_user_id(current_user.id, session=session)
-            if not can_manage_exam(current_user, teacher, exam):
+            if not await can_manage_exam(current_user, exam, session):
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="Not authorized to access analytics for this exam",

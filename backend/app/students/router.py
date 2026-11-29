@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
@@ -29,6 +29,7 @@ router = APIRouter(prefix="/api/v1/students", tags=["students"])
 @router.get("", response_model=list[StudentListItemResponse])
 async def fetch_students(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
+    response: Response,
     name: str | None = None,
     email: str | None = None,
     rollNo: str | None = None,
@@ -36,9 +37,15 @@ async def fetch_students(
     section: str | None = None,
     schoolName: str | None = None,
     schoolCode: str | None = None,
+    limit: Annotated[int | None, Query(ge=1, le=500)] = None,
+    cursor: str | None = None,
     db: AsyncSession = Depends(get_db),
 ):
-    """List private student records within self or current staff class grants."""
+    """List private student records within self or current staff class grants.
+
+    Optional keyset pagination: pass ``limit`` and follow ``X-Next-Cursor``
+    (also sent as an RFC 8288 ``Link: rel="next"`` header).
+    """
     filters = StudentFilterParams(
         name=name,
         email=email,
@@ -60,7 +67,16 @@ async def fetch_students(
         filters.scopeSchoolId = access.school_id
         filters.scopeClassIds = access.class_ids
 
-    return await get_students(filters, session=db)
+    try:
+        items, next_cursor = await get_students(
+            filters, session=db, limit=limit, cursor=cursor
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    if next_cursor and response is not None:
+        response.headers["X-Next-Cursor"] = next_cursor
+        response.headers["Link"] = f'<?cursor={next_cursor}&limit={limit}>; rel="next"'
+    return items
 
 
 @router.get("/me", response_model=StudentResponse)
