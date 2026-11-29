@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
+import { Flag } from 'lucide-react';
 import { useAttemptEngine } from '@/hooks/useAttemptEngine';
 import { Question } from '@/types/question';
-import { GlassCard } from '@/components/ui/glass-card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { controlClass } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 interface AttemptQuestionProps {
   question: Question;
@@ -12,15 +14,37 @@ interface AttemptQuestionProps {
   totalQuestions?: number;
 }
 
+const answerHint: Record<string, string> = {
+  MULTIPLE_CHOICE: 'Choose one answer',
+  MULTIPLE_SELECT: 'Choose every answer that applies',
+  TRUE_FALSE: 'True or false',
+  SHORT_ANSWER: 'Write a short answer',
+  ESSAY: 'Write your answer',
+};
+
+const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
+
 export const AttemptQuestion = ({ question, questionIndex, totalQuestions }: AttemptQuestionProps) => {
   const { answers, updateAnswer, markQuestionForReview, unmarkQuestionForReview } = useAttemptEngine();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+
+  // Move focus to the new question so keyboard and screen reader users land
+  // on it after using the palette or Previous/Next (not on first load).
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    headingRef.current?.focus({ preventScroll: false });
+  }, [question.id]);
 
   const answerState = answers[question.id];
   const isMarked = answerState?.status === 'MARKED_FOR_REVIEW';
 
   const handleOptionToggle = (optionId: string) => {
     let currentSelected = answerState?.selectedOptions?.map(o => o.optionId) || [];
-    
+
     if (question.questionType === 'MULTIPLE_CHOICE' || question.questionType === 'TRUE_FALSE') {
       currentSelected = [optionId]; // Single selection
     } else if (question.questionType === 'MULTIPLE_SELECT') {
@@ -30,7 +54,7 @@ export const AttemptQuestion = ({ question, questionIndex, totalQuestions }: Att
         currentSelected = [...currentSelected, optionId];
       }
     }
-    
+
     updateAnswer(question.id, answerState?.textAnswer, currentSelected.map(id => ({ optionId: id })));
   };
 
@@ -43,141 +67,132 @@ export const AttemptQuestion = ({ question, questionIndex, totalQuestions }: Att
   };
 
   const toggleReviewMark = (checked: boolean | string) => {
-      if (checked) {
-          markQuestionForReview(question.id);
-      } else {
-          unmarkQuestionForReview(question.id);
-      }
+    if (checked) {
+      markQuestionForReview(question.id);
+    } else {
+      unmarkQuestionForReview(question.id);
+    }
   };
 
   const selectedOptionsList = answerState?.selectedOptions?.map(o => o.optionId) || [];
-
-  // Determine display question numbering
   const displayNum = questionIndex !== undefined ? questionIndex + 1 : (question.questionNumber || 1);
+  const isChoice = ['MULTIPLE_CHOICE', 'MULTIPLE_SELECT', 'TRUE_FALSE'].includes(question.questionType);
+  const words = countWords(answerState?.textAnswer || '');
+  const overLimit = !!question.wordLimit && words > question.wordLimit;
+  const hintId = `q-hint-${question.id}`;
 
   return (
-    <GlassCard padding="lg" className="min-h-[500px] flex flex-col">
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-6">
-        <div>
-          <div className="flex items-center gap-3 mb-2 flex-wrap">
-            <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight">
-              Question {displayNum}
-              {totalQuestions ? (
-                <span className="text-sm font-normal text-[var(--text-muted)] ml-2">
-                  of {totalQuestions}
-                </span>
-              ) : null}
-            </h2>
-          </div>
-          
-          <div className="flex items-center gap-2 flex-wrap">
-            {question.section && (
-              <span className="text-xs font-semibold text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 rounded-md">
-                {question.section}
-              </span>
-            )}
-            <span className="text-xs text-[var(--text-muted)] bg-[var(--surface-3)] px-2.5 py-0.5 rounded-md capitalize">
-              {question.questionType === 'MULTIPLE_CHOICE'
-                ? 'Single Choice (MCQ)'
-                : question.questionType === 'MULTIPLE_SELECT'
-                ? 'Multiple Select'
-                : question.questionType === 'TRUE_FALSE'
-                ? 'True / False'
-                : question.questionType === 'SHORT_ANSWER'
-                ? 'Short Answer'
-                : question.questionType.replace(/_/g, " ")}
-            </span>
-            {question.questionType === 'MULTIPLE_SELECT' && (
-              <span className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-md font-medium">
-                Multiple options may be correct
-              </span>
-            )}
-          </div>
+    <article className="rounded-lg border border-border bg-card" aria-labelledby={`q-title-${question.id}`}>
+      <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 md:px-8">
+        <div className="min-w-0">
+          <h2
+            id={`q-title-${question.id}`}
+            ref={headingRef}
+            tabIndex={-1}
+            className="font-heading text-xl font-semibold text-foreground outline-none"
+          >
+            Question {displayNum}
+            {totalQuestions ? <span className="sr-only"> of {totalQuestions}</span> : null}
+          </h2>
+          <p id={hintId} className="mt-0.5 text-sm text-muted-foreground">
+            {answerHint[question.questionType] ?? question.questionType.replace(/_/g, ' ').toLowerCase()}
+            {question.section ? ` · ${question.section}` : ''}
+          </p>
         </div>
-        
-        <div className="bg-indigo-500/10 border border-indigo-500/20 px-3.5 py-1.5 rounded-lg self-start shrink-0">
-          <span className="text-indigo-400 font-semibold text-sm">
-            {question.marks} Mark{question.marks === 1 ? '' : 's'}
-          </span>
-        </div>
-      </div>
+        <p className="shrink-0 pt-1 text-sm font-semibold tabular-nums text-foreground">
+          {question.marks} mark{question.marks === 1 ? '' : 's'}
+        </p>
+      </header>
 
-      <div className="flex-1 space-y-8">
-        <div className="text-base md:text-lg text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap">
+      <div className="space-y-6 px-5 py-6 md:px-8 md:py-8">
+        <p className="max-w-[68ch] whitespace-pre-wrap text-[1.0625rem] leading-relaxed text-foreground md:text-lg">
           {question.text}
-        </div>
+        </p>
 
         {question.imageUrl && (
           <Image
             src={question.imageUrl}
-            alt="Question figure"
+            alt={`Figure for question ${displayNum}`}
             width={768}
             height={432}
             unoptimized
-            className="max-w-md w-full h-auto rounded-lg border border-[var(--border-subtle)]"
+            className="h-auto w-full max-w-md rounded-md border border-border"
           />
         )}
 
-        <div className="space-y-3 mt-8">
-          {(question.questionType === 'MULTIPLE_CHOICE' || question.questionType === 'MULTIPLE_SELECT' || question.questionType === 'TRUE_FALSE') && (
-            <div className="space-y-3">
-              {(question.options || []).map((option) => (
-                <label 
-                  key={option.id} 
-                  className={`flex items-start gap-4 p-4 rounded-xl border-2 transition-all cursor-pointer hover:bg-[var(--surface-2)] ${
-                    selectedOptionsList.includes(option.id) 
-                      ? 'border-indigo-500 bg-indigo-500/5' 
-                      : 'border-[var(--border-subtle)] bg-[var(--surface-1)]'
-                  }`}
-                >
-                  <div className="pt-0.5">
-                    <input 
+        {isChoice && (
+          <fieldset aria-describedby={hintId}>
+            <legend className="sr-only">Answer options for question {displayNum}</legend>
+            <div className="space-y-2.5">
+              {(question.options || []).map((option, idx) => {
+                const selected = selectedOptionsList.includes(option.id);
+                return (
+                  <label
+                    key={option.id}
+                    className={cn(
+                      'flex cursor-pointer items-start gap-3.5 rounded-md border px-4 py-3.5 transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring',
+                      selected
+                        ? 'border-primary bg-accent'
+                        : 'border-border bg-card hover:border-input hover:bg-muted/50'
+                    )}
+                  >
+                    <input
                       type={question.questionType === 'MULTIPLE_SELECT' ? 'checkbox' : 'radio'}
                       name={`question-${question.id}`}
                       value={option.id}
-                      className="w-5 h-5 accent-indigo-500 cursor-pointer"
-                      checked={selectedOptionsList.includes(option.id)}
+                      className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer focus-visible:outline-none"
+                      checked={selected}
                       onChange={() => handleOptionToggle(option.id)}
                     />
-                  </div>
-                  <span className="text-[var(--text-primary)]">{option.text}</span>
-                </label>
-              ))}
+                    <span className="w-5 shrink-0 text-sm font-semibold text-muted-foreground" aria-hidden="true">
+                      {String.fromCharCode(65 + idx)}
+                    </span>
+                    <span className="text-[0.9375rem] leading-relaxed text-foreground">{option.text}</span>
+                  </label>
+                );
+              })}
             </div>
-          )}
+          </fieldset>
+        )}
 
-          {(question.questionType === 'SHORT_ANSWER' || question.questionType === 'ESSAY') && (
-            <div className="space-y-2">
-                <textarea
-                  className="w-full h-48 p-4 rounded-xl bg-[var(--surface-1)] border border-[var(--border-subtle)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none transition-all placeholder:text-[var(--text-dimmed)]"
-                  placeholder="Type your answer here..."
-                  value={answerState?.textAnswer || ''}
-                  onChange={handleTextChange}
-                />
-                {question.wordLimit && (
-                   <p className="text-xs text-[var(--text-muted)] text-right">
-                       Word limit: {question.wordLimit} words
-                   </p>
-                )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="mt-8 pt-6 border-t border-[var(--border-subtle)] flex items-center justify-between">
-        <label className="flex items-center gap-2 cursor-pointer group">
-            <Checkbox 
-                checked={isMarked} 
-                onCheckedChange={toggleReviewMark} 
-                className="data-[state=checked]:bg-purple-600 data-[state=checked]:border-purple-600"
+        {(question.questionType === 'SHORT_ANSWER' || question.questionType === 'ESSAY') && (
+          <div className="space-y-1.5">
+            <label htmlFor={`answer-${question.id}`} className="sr-only">
+              Your answer to question {displayNum}
+            </label>
+            <textarea
+              id={`answer-${question.id}`}
+              aria-describedby={hintId}
+              className={cn(controlClass, 'min-h-48 resize-y py-3 text-[0.9375rem] leading-relaxed', question.questionType === 'ESSAY' && 'min-h-72')}
+              placeholder="Type your answer here..."
+              value={answerState?.textAnswer || ''}
+              onChange={handleTextChange}
             />
-            <span className="text-sm text-[var(--text-muted)] group-hover:text-white transition-colors">Mark for review</span>
-        </label>
-        
-        <Button variant="ghost" size="sm" onClick={clearResponse} className="text-[var(--text-dimmed)] hover:text-white">
-          Clear Response
-        </Button>
+            <p className={cn('text-right text-xs tabular-nums', overLimit ? 'font-semibold text-warning' : 'text-muted-foreground')}>
+              {words} {words === 1 ? 'word' : 'words'}
+              {question.wordLimit ? ` of ${question.wordLimit}` : ''}
+            </p>
+          </div>
+        )}
       </div>
-    </GlassCard>
+
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 md:px-8">
+        <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm">
+          <Checkbox
+            checked={isMarked}
+            onCheckedChange={toggleReviewMark}
+            className="data-[state=checked]:border-warning data-[state=checked]:bg-warning data-[state=checked]:text-card"
+          />
+          <Flag className={cn('h-4 w-4', isMarked ? 'text-warning' : 'text-muted-foreground')} aria-hidden="true" />
+          <span className={cn(isMarked ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+            {isMarked ? 'Flagged to review' : 'Mark for review'}
+          </span>
+        </label>
+
+        <Button variant="ghost" size="sm" onClick={clearResponse} className="text-muted-foreground">
+          Clear response
+        </Button>
+      </footer>
+    </article>
   );
 };

@@ -13,8 +13,8 @@ export default function RootError({
     <ErrorUI
       error={error}
       reset={reset}
-      title="Application Error"
-      subtitle="An unexpected error occurred while loading this page."
+      title="This page didn’t load"
+      subtitle="Something went wrong while loading it. Try again, or go back to the home page."
     />
   );
 }

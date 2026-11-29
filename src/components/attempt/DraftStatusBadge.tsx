@@ -1,55 +1,87 @@
 import { AlertCircle, Check, Loader2, WifiOff } from "lucide-react";
 import type { DraftStatus } from "@/hooks/useDraftAutosave";
+import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
 
-const base = "hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-md border";
+const base = "inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold";
 
 interface DraftStatusBadgeProps {
   status: DraftStatus;
   onRetry: () => void;
 }
 
-/** Header indicator for the attempt's server draft autosave state. */
+function Label({ short, long }: { short: string; long: string }) {
+  return (
+    <>
+      <span className="sm:hidden">{short}</span>
+      <span className="hidden sm:inline">{long}</span>
+    </>
+  );
+}
+
+const retryClass = "ml-1 rounded-sm underline underline-offset-2 hover:no-underline";
+
+/**
+ * Header indicator for the attempt's autosave. Always visible, so a student
+ * never has to wonder whether an answer has been kept.
+ */
 export function DraftStatusBadge({ status, onRetry }: DraftStatusBadgeProps) {
+  let content: ReactNode = null;
   switch (status) {
     case "saving":
-      return (
-        <span className={`${base} text-amber-400 bg-amber-400/10 border-amber-400/20`}>
-          <Loader2 className="w-3 h-3 animate-spin" /> Saving draft...
+      content = (
+        <span className={cn(base, "text-muted-foreground")}>
+          <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          <Label short="Saving" long="Saving draft..." />
         </span>
       );
+      break;
     case "saved":
-      return (
-        <span className={`${base} text-emerald-400 bg-emerald-400/10 border-emerald-400/20`}>
-          <Check className="w-3 h-3" /> Draft saved
+      content = (
+        <span className={cn(base, "text-success")}>
+          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+          <Label short="Saved" long="Draft saved" />
         </span>
       );
+      break;
     case "unsaved":
-      return (
-        <span className={`${base} text-amber-300 bg-amber-300/10 border-amber-300/20`}>
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" /> Unsaved changes
+      content = (
+        <span className={cn(base, "text-muted-foreground")}>
+          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+          <Label short="Not saved yet" long="Unsaved changes" />
         </span>
       );
+      break;
     case "conflict":
-      return (
-        <span className={`${base} text-amber-500 bg-amber-500/10 border-amber-500/20`}>
-          <AlertCircle className="w-3 h-3" /> Conflict
-          <button onClick={onRetry} className="underline hover:text-white ml-1">Retry</button>
+      content = (
+        <span className={cn(base, "text-warning")}>
+          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" /> Conflict
+          <button type="button" onClick={onRetry} className={retryClass}>Retry</button>
         </span>
       );
+      break;
     case "offline":
-      return (
-        <span className={`${base} text-yellow-400 bg-yellow-400/10 border-yellow-400/20`}>
-          <WifiOff className="w-3 h-3" /> Offline (will sync)
+      content = (
+        <span className={cn(base, "text-warning")}>
+          <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
+          <Label short="Offline" long="Offline (will sync)" />
         </span>
       );
+      break;
     case "error":
-      return (
-        <span className={`${base} text-rose-400 bg-rose-400/10 border-rose-400/20`}>
-          <AlertCircle className="w-3 h-3" /> Save failed
-          <button onClick={onRetry} className="underline hover:text-white ml-1">Retry</button>
+      content = (
+        <span className={cn(base, "text-destructive")}>
+          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" /> Save failed
+          <button type="button" onClick={onRetry} className={retryClass}>Retry</button>
         </span>
       );
+      break;
     default:
       return null;
   }
+  return (
+    <span role="status" aria-live="polite" className="shrink-0">
+      {content}
+    </span>
+  );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { humanizeEnum } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -80,7 +81,7 @@ export function TeacherGradingPanel({ answer, onChange, onBusyChange }: Props) {
           Question {answer.questionNumber} — {answer.maxMarks} marks
         </h2>
         <p className="text-sm text-[var(--text-muted)]">
-          {answer.questionType.replaceAll("_", " ")}
+          {humanizeEnum(answer.questionType)}
         </p>
         <p>{gradingStatusLabel(answer.finalGrade?.gradingStatus)}</p>
       </header>
@@ -317,7 +318,7 @@ export function TeacherGradingPanel({ answer, onChange, onBusyChange }: Props) {
           )}
           {operation && <p role="status">{operation}</p>}
           {error && (
-            <p role="alert" className="text-red-500">
+            <p role="alert" className="text-destructive">
               {error}
             </p>
           )}

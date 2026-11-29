@@ -23,11 +23,11 @@ export function ExamMarkingSettings({ negativeMarking, negativeMarks, onChange }
             Deduct marks for wrong objective answers. Unattempted questions are never penalised.
           </p>
         </div>
-        <div className="inline-flex rounded-xl border border-[var(--border-default)] p-1 bg-[var(--surface-1)] shrink-0">
+        <div className="inline-flex shrink-0 gap-1 rounded-md bg-muted p-1">
           <Button
             type="button"
             size="sm"
-            variant={enabled ? "ghost" : "secondary"}
+            variant={enabled ? "ghost" : "outline"}
             aria-pressed={!enabled}
             onClick={() => onChange({ negativeMarking: false, negativeMarks: 0 })}
           >
@@ -36,7 +36,7 @@ export function ExamMarkingSettings({ negativeMarking, negativeMarks, onChange }
           <Button
             type="button"
             size="sm"
-            variant={enabled ? "secondary" : "ghost"}
+            variant={enabled ? "outline" : "ghost"}
             aria-pressed={enabled}
             onClick={() => onChange({ negativeMarking: true, negativeMarks: negativeMarks && negativeMarks > 0 ? negativeMarks : 1 })}
           >

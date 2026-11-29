@@ -329,7 +329,7 @@ test.describe('Full-Stack Real Exam Lifecycle & Verification (Unmocked)', () => 
     // 2. In Student UI, verify pending release message is shown
     const studentPage = await student1Context.newPage();
     await studentPage.goto(`/student/exams/${examId}/result`);
-    await expect(studentPage.getByText(/pending teacher release|evaluate and release results soon/i).first()).toBeVisible({ timeout: 15000 });
+    await expect(studentPage.getByText(/pending teacher release|evaluate and release results soon|waiting for your teacher to release/i).first()).toBeVisible({ timeout: 15000 });
     // Total score must NOT be visible yet
     await expect(studentPage.getByText(/Score Obtained/i)).not.toBeVisible();
     await studentPage.close();
@@ -399,7 +399,7 @@ test.describe('Full-Stack Real Exam Lifecycle & Verification (Unmocked)', () => 
     await expect(studentPage.getByText(/100.0%/i).or(studentPage.getByText(/100%/i)).first()).toBeVisible();
 
     // Assert Answer Key & Explanations section
-    await expect(studentPage.getByText(/answer key & explanations/i).first()).toBeVisible();
+    await expect(studentPage.getByText(/answer key (&|and) explanations/i).first()).toBeVisible();
 
     await studentPage.close();
   });

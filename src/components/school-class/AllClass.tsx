@@ -55,7 +55,7 @@ export const Page = () => {
   }
 
   return (
-    <div className="page-shell text-white">
+    <div className="page-shell text-foreground">
       <Card className="mb-4">
         <CardHeader className="flex flex-row items-center justify-between gap-3">
           <div>
@@ -71,7 +71,7 @@ export const Page = () => {
       <FormMessage message={error} type="error" className="mb-4" />
 
       {classes.length === 0 ? (
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-muted-foreground">
           No classes found. Create one to get started.
         </p>
       ) : (
@@ -79,7 +79,7 @@ export const Page = () => {
           {classes.map((schoolClass) => (
             <Card key={schoolClass.id}>
               <CardContent className="pt-5">
-                <p className="text-sm font-medium text-zinc-200">
+                <p className="text-sm font-medium text-foreground">
                   {schoolClass.name}
                 </p>
               </CardContent>

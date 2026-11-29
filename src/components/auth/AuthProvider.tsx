@@ -29,7 +29,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   if ((loading || !initialized) && !isPublicPage && !user) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <div className="text-muted-foreground text-sm animate-pulse">Loading authorization...</div>
+        <div className="text-muted-foreground text-sm" role="status">Checking your access…</div>
       </div>
     );
   }

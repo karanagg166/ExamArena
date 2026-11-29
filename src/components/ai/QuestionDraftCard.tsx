@@ -30,12 +30,12 @@ export function QuestionDraftCard({ draft, index, busy, onAccept, onReject }: Qu
 
   return (
     <article
-      className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-white/[0.03] p-4"
+      className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-muted p-4"
       aria-label={`Draft question ${index + 1}`}
     >
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="rounded-md bg-indigo-500/15 px-2 py-0.5 text-indigo-200">{TYPE_LABELS[draft.questionType]}</span>
-        <span className="rounded-md bg-zinc-500/20 px-2 py-0.5 text-zinc-300">{draft.difficulty}</span>
+        <span className="rounded-md bg-indigo-500/15 px-2 py-0.5 text-primary">{TYPE_LABELS[draft.questionType]}</span>
+        <span className="rounded-md bg-muted px-2 py-0.5 text-muted-foreground">{draft.difficulty}</span>
         <span className="text-[var(--text-dimmed)]">AI-generated draft — review before adding</span>
       </div>
       <label className="block text-xs text-[var(--text-dimmed)]" htmlFor={`draft-text-${draft.draftId}`}>
@@ -63,9 +63,9 @@ export function QuestionDraftCard({ draft, index, busy, onAccept, onReject }: Qu
           {draft.options.map((option, i) => (
             <li key={`${draft.draftId}-${i}`} className="flex items-center gap-2">
               {option.isCorrect ? (
-                <CheckCircle2 className="size-4 text-emerald-400" aria-label="Correct option" />
+                <CheckCircle2 className="size-4 text-success" aria-label="Correct option" />
               ) : (
-                <span className="inline-block size-4 rounded-full border border-zinc-500" aria-hidden />
+                <span className="inline-block size-4 rounded-full border border-input" aria-hidden />
               )}
               <span>{option.text}</span>
             </li>
@@ -81,12 +81,12 @@ export function QuestionDraftCard({ draft, index, busy, onAccept, onReject }: Qu
             <li key={item.criterion}>{item.criterion} — {item.marks} marks</li>
           ))}
           {rubricTotal !== marks && (
-            <li className="text-amber-300">Rubric totals {rubricTotal}; set marks to match before accepting.</li>
+            <li className="text-warning">Rubric totals {rubricTotal}; set marks to match before accepting.</li>
           )}
         </ul>
       )}
       {draft.warnings.map((warning) => (
-        <p key={warning} className="flex items-center gap-1 text-xs text-amber-300">
+        <p key={warning} className="flex items-center gap-1 text-xs text-warning">
           <AlertTriangle className="size-3" aria-hidden /> {warning}
         </p>
       ))}

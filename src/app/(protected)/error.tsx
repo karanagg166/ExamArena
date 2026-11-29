@@ -13,8 +13,8 @@ export default function ProtectedError({
     <ErrorUI
       error={error}
       reset={reset}
-      title="Dashboard Error"
-      subtitle="Failed to load requested resource or section."
+      title="Your home page didn’t load"
+      subtitle="Something went wrong while loading it. Try again, or go back to the home page."
     />
   );
 }

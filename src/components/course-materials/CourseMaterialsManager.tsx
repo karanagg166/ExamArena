@@ -220,26 +220,26 @@ export function CourseMaterialsManager() {
 
       {/* Notifications */}
       {actionError && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3.5 flex items-start gap-3 text-red-300 text-xs sm:text-sm">
-          <AlertCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3.5 flex items-start gap-3 text-destructive text-xs sm:text-sm">
+          <AlertCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-semibold text-red-200">Action Failed</p>
-            <p className="mt-0.5 text-red-300/90">{actionError}</p>
+            <p className="font-semibold text-destructive">Action Failed</p>
+            <p className="mt-0.5 text-destructive">{actionError}</p>
           </div>
-          <button onClick={() => setActionError(null)} className="text-red-400 hover:text-red-200">
+          <button onClick={() => setActionError(null)} className="text-destructive hover:text-destructive">
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
       {actionSuccess && (
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3.5 flex items-start gap-3 text-emerald-300 text-xs sm:text-sm">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3.5 flex items-start gap-3 text-success text-xs sm:text-sm">
+          <CheckCircle2 className="h-4 w-4 text-success shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-semibold text-emerald-200">Success</p>
-            <p className="mt-0.5 text-emerald-300/90">{actionSuccess}</p>
+            <p className="font-semibold text-success">Success</p>
+            <p className="mt-0.5 text-success">{actionSuccess}</p>
           </div>
-          <button onClick={() => setActionSuccess(null)} className="text-emerald-400 hover:text-emerald-200">
+          <button onClick={() => setActionSuccess(null)} className="text-success hover:text-success">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -248,7 +248,7 @@ export function CourseMaterialsManager() {
       {/* Materials List */}
       {loading ? (
         <div className="flex min-h-[30vh] items-center justify-center">
-          <Spinner className="h-8 w-8 text-indigo-500" />
+          <Spinner className="h-8 w-8 text-primary" />
         </div>
       ) : materials.length === 0 ? (
         <Card className="border border-dashed border-border p-8 text-center bg-card/40">
@@ -284,7 +284,7 @@ export function CourseMaterialsManager() {
               >
                 <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="rounded-lg bg-indigo-500/10 p-2.5 text-indigo-400 shrink-0 mt-0.5">
+                    <div className="rounded-lg bg-indigo-500/10 p-2.5 text-primary shrink-0 mt-0.5">
                       <FileText className="h-5 w-5" />
                     </div>
                     <div className="space-y-1 min-w-0">
@@ -292,10 +292,10 @@ export function CourseMaterialsManager() {
                         <h4 className="font-semibold text-foreground text-sm truncate" title={item.title}>
                           {item.title}
                         </h4>
-                        <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-wider">
+                        <Badge variant="outline" className="text-xs font-mono">
                           {item.subject}
                         </Badge>
-                        <Badge variant="secondary" className="text-[10px]">
+                        <Badge variant="secondary" className="text-xs">
                           {item.documentType}
                         </Badge>
                       </div>
@@ -317,7 +317,7 @@ export function CourseMaterialsManager() {
                       )}
 
                       {isFailed && item.processingError && (
-                        <p className="text-xs text-red-400 mt-1 flex items-center gap-1">
+                        <p className="text-xs text-destructive mt-1 flex items-center gap-1">
                           <AlertCircle className="h-3 w-3 shrink-0" />
                           <span>{item.processingError}</span>
                         </p>
@@ -328,21 +328,21 @@ export function CourseMaterialsManager() {
                   {/* Status & Actions */}
                   <div className="flex items-center gap-2.5 sm:self-center shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0">
                     {isReady && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-success border border-emerald-500/20">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>Ready</span>
                       </span>
                     )}
 
                     {isProcessing && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-warning border border-amber-500/20">
                         <Clock className="h-3.5 w-3.5 animate-pulse" />
                         <span>Indexing...</span>
                       </span>
                     )}
 
                     {isFailed && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/10 text-destructive border border-red-500/20">
                         <AlertCircle className="h-3.5 w-3.5" />
                         <span>Failed</span>
                       </span>
@@ -370,7 +370,7 @@ export function CourseMaterialsManager() {
                       disabled={deletingId === item.id}
                       onClick={() => handleDelete(item)}
                       title="Delete material"
-                      className="h-8 px-2 text-xs text-muted-foreground hover:text-red-400"
+                      className="h-8 px-2 text-xs text-muted-foreground hover:text-destructive"
                     >
                       {deletingId === item.id ? (
                         <Spinner className="h-3.5 w-3.5" />
@@ -389,11 +389,11 @@ export function CourseMaterialsManager() {
 
       {/* Upload Modal Dialog */}
       {isUploadOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <Upload className="h-5 w-5 text-indigo-500" />
+                <Upload className="h-5 w-5 text-primary" />
                 Upload Course Material
               </h3>
               <button
@@ -409,7 +409,7 @@ export function CourseMaterialsManager() {
             </p>
 
             {uploadError && (
-              <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-red-300 text-xs">
+              <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-destructive text-xs">
                 {uploadError}
               </div>
             )}

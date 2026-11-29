@@ -13,8 +13,8 @@ export default function PublicError({
     <ErrorUI
       error={error}
       reset={reset}
-      title="Page Error"
-      subtitle="Something went wrong while loading this page."
+      title="This page didn’t load"
+      subtitle="Something went wrong while loading it. Try again, or go back to the home page."
     />
   );
 }

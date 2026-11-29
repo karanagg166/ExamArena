@@ -151,35 +151,35 @@ export default function PrincipalDashboard() {
   }
 
   return (
-    <div className="page-shell text-white">
+    <div className="page-shell text-foreground">
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold">Principal Dashboard</h1>
-            <p className="text-zinc-400 mt-1">Welcome back, {formData.name}!</p>
+            <h1 className="page-title">Profile</h1>
+            <p className="page-subtitle">Your contact details and teaching experience.</p>
           </div>
           <button
             onClick={() => setIsEditing(!isEditing)}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"
+            className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--brand-hover)]"
           >
             {isEditing ? (
               <X className="w-4 h-4" />
             ) : (
               <Edit2 className="w-4 h-4" />
             )}
-            {isEditing ? "Cancel" : "Edit Profile"}
+            {isEditing ? "Cancel" : "Edit profile"}
           </button>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-6">
+          <div className="bg-card border border-border rounded-xl p-6">
             <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <User className="w-5 h-5 text-indigo-400" />
+              <User className="w-5 h-5 text-primary" />
               Personal Information
             </h2>
             <div className="space-y-4">
               <div>
-                <label className="text-sm text-zinc-400">Full Name</label>
+                <label className="text-sm text-muted-foreground">Full Name</label>
                 <input
                   type="text"
                   value={formData.name}
@@ -188,14 +188,14 @@ export default function PrincipalDashboard() {
                     setFormData({ ...formData, name: sanitizeAlpha(e.target.value) })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.name) && fieldErrors.name ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.name) && fieldErrors.name ? "border-red-500" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.name) && fieldErrors.name && (
-                  <p className="text-xs text-red-400 mt-1">{fieldErrors.name}</p>
+                  <p className="text-xs text-destructive mt-1">{fieldErrors.name}</p>
                 )}
               </div>
               <div>
-                <label className="text-sm text-zinc-400">Email</label>
+                <label className="text-sm text-muted-foreground">Email</label>
                 <input
                   type="email"
                   value={formData.email}
@@ -203,14 +203,14 @@ export default function PrincipalDashboard() {
                     setFormData({ ...formData, email: e.target.value })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.email) && fieldErrors.email ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.email) && fieldErrors.email ? "border-red-500" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.email) && fieldErrors.email && (
-                  <p className="text-xs text-red-400 mt-1">{fieldErrors.email}</p>
+                  <p className="text-xs text-destructive mt-1">{fieldErrors.email}</p>
                 )}
               </div>
               <div>
-                <label className="text-sm text-zinc-400">Phone Number</label>
+                <label className="text-sm text-muted-foreground">Phone Number</label>
                 <input
                   type="tel"
                   value={formData.phoneNo}
@@ -219,14 +219,14 @@ export default function PrincipalDashboard() {
                     setFormData({ ...formData, phoneNo: sanitizePhoneNo(e.target.value) })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo ? "border-red-500" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo && (
-                  <p className="text-xs text-red-400 mt-1">{fieldErrors.phoneNo}</p>
+                  <p className="text-xs text-destructive mt-1">{fieldErrors.phoneNo}</p>
                 )}
               </div>
               <div>
-                <label className="text-sm text-zinc-400">Date of Birth</label>
+                <label className="text-sm text-muted-foreground">Date of Birth</label>
                 <input
                   type="date"
                   value={formData.dateOfBirth}
@@ -234,7 +234,7 @@ export default function PrincipalDashboard() {
                     setFormData({ ...formData, dateOfBirth: e.target.value })
                   }
                   disabled={!isEditing}
-                  className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 disabled:opacity-50"
+                  className="w-full mt-1 bg-card border border-border rounded-lg px-3 py-2 disabled:opacity-50"
                 />
               </div>
               <IndiaStateCitySelect
@@ -243,20 +243,20 @@ export default function PrincipalDashboard() {
                 onStateChange={(state) => setFormData((prev) => ({ ...prev, state }))}
                 onCityChange={(city) => setFormData((prev) => ({ ...prev, city }))}
                 disabled={!isEditing}
-                stateClassName="bg-zinc-900 border-zinc-800 text-white"
-                cityClassName="bg-zinc-900 border-zinc-800 text-white"
+                stateClassName="bg-card border-border text-foreground"
+                cityClassName="bg-card border-border text-foreground"
               />
             </div>
           </div>
 
-          <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-6">
+          <div className="bg-card border border-border rounded-xl p-6">
             <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <Award className="w-5 h-5 text-indigo-400" />
+              <Award className="w-5 h-5 text-primary" />
               Professional Details
             </h2>
             <div className="space-y-4">
               <div>
-                <label className="text-sm text-zinc-400">Qualification</label>
+                <label className="text-sm text-muted-foreground">Qualification</label>
                 <input
                   type="text"
                   value={formData.qualification}
@@ -265,11 +265,11 @@ export default function PrincipalDashboard() {
                   }
                   disabled={!isEditing}
                   placeholder="e.g., M.Ed, Ph.D"
-                  className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 disabled:opacity-50"
+                  className="w-full mt-1 bg-card border border-border rounded-lg px-3 py-2 disabled:opacity-50"
                 />
               </div>
               <div>
-                <label className="text-sm text-zinc-400">
+                <label className="text-sm text-muted-foreground">
                   Experience (years)
                 </label>
                 <input
@@ -284,7 +284,7 @@ export default function PrincipalDashboard() {
                     })
                   }
                   disabled={!isEditing}
-                  className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 disabled:opacity-50"
+                  className="w-full mt-1 bg-card border border-border rounded-lg px-3 py-2 disabled:opacity-50"
                 />
               </div>
             </div>

@@ -49,15 +49,15 @@ export default function StudentSchoolPage() {
       <div className="page-shell py-12">
         <div className="max-w-xl mx-auto text-center space-y-6 animate-fade-in-up">
           <GlassCard className="p-8 sm:p-10 border-[var(--border-subtle)] space-y-6">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-primary">
               <GraduationCap className="h-8 w-8" />
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold text-slate-800 dark:text-white">
+              <h2 className="text-2xl font-bold text-foreground">
                 No School Joined Yet
               </h2>
-              <p className="text-sm text-slate-600 dark:text-zinc-400 max-w-md mx-auto">
+              <p className="text-sm text-muted-foreground max-w-md mx-auto">
                 You haven&apos;t joined a school yet. Contact your school principal or teacher to be assigned to your class and start taking exams.
               </p>
             </div>

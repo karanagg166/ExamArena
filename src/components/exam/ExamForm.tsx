@@ -92,7 +92,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
       <div className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-1.5 md:col-span-2">
-            <Label htmlFor="title">Exam Title <span className="text-red-400">*</span></Label>
+            <Label htmlFor="title">Exam Title <span className="text-destructive">*</span></Label>
             <Input
               id="title"
               placeholder="e.g., Midterm: Algebra & Geometry"
@@ -116,13 +116,13 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
                 Generate Code
               </Button>
             </div>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              🔍 A quick identifier for your exam. Students can search for this exam using this code or by title (case-insensitive, e.g. &quot;np008&quot; or &quot;mock-test1&quot;).
+            <p className="text-xs text-[var(--text-muted)]">
+              A short identifier for your exam. Students can search for this exam using this code or by title (case-insensitive, e.g. &quot;np008&quot; or &quot;mock-test1&quot;).
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="examType">Exam Type <span className="text-red-400">*</span></Label>
+            <Label htmlFor="examType">Exam Type <span className="text-destructive">*</span></Label>
             <Select
               id="examType"
               value={exam.type}
@@ -158,21 +158,21 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="scheduledAt">Scheduled Start Date & Time (IST) <span className="text-red-400">*</span></Label>
+            <Label htmlFor="scheduledAt">Scheduled Start Date & Time (IST) <span className="text-destructive">*</span></Label>
             <Input
               id="scheduledAt"
               type="datetime-local"
               value={scheduledDateString}
               onChange={handleDateChange}
             />
-            <p className="text-[11px] text-[var(--text-muted)]">
-              ℹ️ Time is in Indian Standard Time (IST, UTC+5:30). Students can take this exam at any time on or after this scheduled start time.
+            <p className="text-xs text-[var(--text-muted)]">
+              Times are in Indian Standard Time (IST, UTC+5:30). Students can take this exam at any time on or after this scheduled start time.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="duration">Duration (mins) <span className="text-red-400">*</span></Label>
+              <Label htmlFor="duration">Duration (mins) <span className="text-destructive">*</span></Label>
               <Input
                 id="duration"
                 type="number"
@@ -189,8 +189,8 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
               <Label className="text-[var(--text-muted)] text-xs">Total / Max Marks (Auto-Calculated)</Label>
               <div className="h-10 px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 flex items-center justify-between">
                 <span className="text-xs text-[var(--text-muted)]">Sum of all question marks</span>
-                <span className="font-semibold text-white bg-indigo-600/30 border border-indigo-500/40 px-2.5 py-0.5 rounded-md text-sm">
-                  {exam.maxMarks || 0} Marks
+                <span className="rounded-sm bg-accent px-2 py-0.5 text-sm font-semibold tabular-nums text-accent-foreground">
+                  {exam.maxMarks || 0} marks
                 </span>
               </div>
             </div>
@@ -212,11 +212,11 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
                 Choose whether this exam is open to any student in the school, or protected with a secret password.
               </p>
             </div>
-            <div className="inline-flex rounded-xl border border-[var(--border-default)] p-1 bg-[var(--surface-1)] shrink-0">
+            <div className="inline-flex shrink-0 gap-1 rounded-md bg-muted p-1">
               <Button
                 type="button"
                 size="sm"
-                variant={exam.isPublic !== false ? "secondary" : "ghost"}
+                variant={exam.isPublic !== false ? "outline" : "ghost"}
                 onClick={() => onChange({ isPublic: true })}
               >
                 Public Exam
@@ -224,7 +224,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
               <Button
                 type="button"
                 size="sm"
-                variant={exam.isPublic === false ? "secondary" : "ghost"}
+                variant={exam.isPublic === false ? "outline" : "ghost"}
                 onClick={() => onChange({ isPublic: false })}
               >
                 Password Protected
@@ -232,8 +232,8 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
             </div>
           </div>
 
-          <p className="text-[11px] text-[var(--text-muted)]">
-            💡 Teachers and Principals can switch an exam between Public and Password-Protected at any time in the future.
+          <p className="text-xs text-[var(--text-muted)]">
+            Teachers and principals can switch an exam between Public and Password-Protected at any time in the future.
           </p>
 
           {exam.isPublic === false && (
@@ -241,7 +241,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
               <div className="flex items-center justify-between">
                 <Label htmlFor="accessPassword">Exam Access Password / Secret Key</Label>
                 {exam.hasAccessPassword && (
-                  <span className="text-xs bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 px-2 py-0.5 rounded font-medium">
+                  <span className="text-xs bg-emerald-950/60 border border-emerald-500/30 text-success px-2 py-0.5 rounded font-medium">
                     Password configured
                   </span>
                 )}
@@ -268,7 +268,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="description">Short Description <span className="text-red-400">*</span></Label>
+          <Label htmlFor="description">Short Description <span className="text-destructive">*</span></Label>
           <Textarea
             id="description"
             className="min-h-20"
@@ -294,7 +294,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
             <Button
               type="button"
               size="sm"
-              variant={exam.isPublished ? "ghost" : "secondary"}
+              variant={exam.isPublished ? "ghost" : "outline"}
               onClick={() => onChange({ isPublished: false })}
             >
               Draft
@@ -302,7 +302,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
             <Button
               type="button"
               size="sm"
-              variant={exam.isPublished ? "secondary" : "ghost"}
+              variant={exam.isPublished ? "outline" : "ghost"}
               onClick={() => onChange({ isPublished: true })}
             >
               Published

@@ -1,6 +1,7 @@
 "use client";
 
 import { BarChart3, CheckCircle2, ClipboardList, Users } from "lucide-react";
+import { humanizeEnum } from "@/lib/format";
 import { StatCard } from "@/components/ui/stat-card";
 import { GlassCard } from "@/components/ui/glass-card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -32,7 +33,7 @@ export function ClassAnalyticsPanel({ classId }: { classId: string }) {
     );
   }
   if (error || !data) {
-    return <LoadError title="Could not load class analytics" message={error} onRetry={() => void reload()} />;
+    return <LoadError title="We couldn’t load class analytics" message={error} onRetry={() => void reload()} />;
   }
 
   const { summary, exams } = data.results;
@@ -51,7 +52,7 @@ export function ClassAnalyticsPanel({ classId }: { classId: string }) {
         <GlassCard padding="none" className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <caption className="sr-only">Exam performance for {summary.className}</caption>
-            <thead className="text-xs uppercase text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
+            <thead className="text-xs text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
               <tr>
                 <th scope="col" className="py-3 px-4">Exam</th>
                 <th scope="col" className="py-3 px-4 text-center">Attempted</th>
@@ -66,7 +67,7 @@ export function ClassAnalyticsPanel({ classId }: { classId: string }) {
                 <tr key={exam.examId}>
                   <td className="py-3 px-4">
                     <p className="font-medium text-[var(--text-primary)]">{exam.examTitle}</p>
-                    <p className="text-xs text-[var(--text-muted)]">{exam.subject}</p>
+                    <p className="text-xs text-[var(--text-muted)]">{humanizeEnum(exam.subject)}</p>
                   </td>
                   <td className="py-3 px-4 text-center">{exam.studentsAttempted}</td>
                   <td className="py-3 px-4 text-center">{pct(exam.averagePercentage)}</td>
@@ -81,7 +82,7 @@ export function ClassAnalyticsPanel({ classId }: { classId: string }) {
       )}
 
       <div className="space-y-3">
-        <h3 className="text-lg font-semibold text-[var(--text-primary)]">Class leaderboard</h3>
+        <h2 className="text-lg font-semibold text-[var(--text-primary)]">Class leaderboard</h2>
         {data.leaderboard.leaderboard.length === 0 ? (
           <p className="text-sm text-[var(--text-muted)]">No finalized results to rank yet.</p>
         ) : (

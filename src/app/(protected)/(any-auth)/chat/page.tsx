@@ -268,9 +268,9 @@ export default function ChatPage() {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center space-y-4 px-4 text-center">
         <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-6 max-w-md">
-          <MessageSquare className="h-10 w-10 text-red-400 mx-auto mb-3" />
-          <h3 className="text-lg font-semibold text-white mb-1">Chat Connection Offline</h3>
-          <p className="text-xs text-zinc-400 mb-4">
+          <MessageSquare className="h-10 w-10 text-destructive mx-auto mb-3" />
+          <h3 className="text-lg font-semibold text-foreground mb-1">Chat Connection Offline</h3>
+          <p className="text-xs text-muted-foreground mb-4">
             {chatError || "Unable to establish WebSocket connection to Stream Chat services. Check your internet connection or try again."}
           </p>
           <button
@@ -300,7 +300,7 @@ export default function ChatPage() {
       <div className="flex items-center justify-between mb-4 shrink-0">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
-            <MessageSquare className="h-6 w-6 text-indigo-500" />
+            <MessageSquare className="h-6 w-6 text-primary" />
             Arena Chat Room
           </h1>
           <p className="text-xs text-[var(--text-secondary)]">
@@ -318,13 +318,13 @@ export default function ChatPage() {
       </div>
 
       {/* Main Chat Framework Wrapper */}
-      <div className="flex-1 min-h-0 relative rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] shadow-md overflow-hidden flex flex-col">
+      <div className="flex-1 min-h-0 relative rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] overflow-hidden flex flex-col">
         <Chat client={chatClient} theme={isDarkMode ? "str-chat__theme-dark" : "str-chat__theme-light"}>
           <div className="flex flex-1 min-h-0">
             {/* Sidebar list of channels */}
             <aside className="w-80 border-r border-[var(--border-subtle)] bg-[var(--surface-2)] flex flex-col shrink-0">
               <div className="px-4 py-3 border-b border-[var(--border-subtle)] shrink-0 flex items-center justify-between bg-[var(--surface-1)]">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5" />
                   Your Channels
                 </span>
@@ -356,8 +356,8 @@ export default function ChatPage() {
 
       {/* New DM Modal */}
       {dmModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-1)] shadow-xl animate-scale-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-fade-in">
+          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-1)] animate-scale-in">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-subtle)]">
               <h3 className="text-base font-bold text-[var(--text-primary)]">
@@ -411,7 +411,7 @@ export default function ChatPage() {
                     </div>
                     <Badge
                       variant={u.role === "TEACHER" ? "success" : "default"}
-                      className="text-[10px]"
+                      className="text-xs"
                     >
                       {u.role}
                     </Badge>

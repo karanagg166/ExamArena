@@ -111,10 +111,10 @@ export default function SignupTeacherPage() {
   };
 
   return (
-    <div className="page-shell flex min-h-screen items-center justify-center py-12 text-white">
-      <Card className="w-full max-w-xl shadow-2xl shadow-indigo-950/20">
+    <div className="page-shell flex min-h-screen items-center justify-center py-12 text-foreground">
+      <Card className="w-full max-w-xl">
         <CardHeader>
-          <Badge className="w-fit uppercase tracking-widest">Step 2 of 2</Badge>
+          <Badge className="w-fit font-semibold">Step 2 of 2</Badge>
           <CardTitle className="text-2xl">
             Complete your Teacher profile
           </CardTitle>
@@ -154,7 +154,7 @@ export default function SignupTeacherPage() {
               </div>
             </div>
 
-            <hr className="border-zinc-800" />
+            <hr className="border-border" />
 
             {/* Qualifications Multi-Select */}
             <div>
@@ -177,7 +177,7 @@ export default function SignupTeacherPage() {
                     </Button>
                   ))
                 ) : (
-                  <p className="text-sm text-zinc-500 italic">
+                  <p className="text-sm text-muted-foreground italic">
                     Loading qualifications...
                   </p>
                 )}
@@ -203,7 +203,7 @@ export default function SignupTeacherPage() {
                     </Button>
                   ))
                 ) : (
-                  <p className="text-sm text-zinc-500 italic">
+                  <p className="text-sm text-muted-foreground italic">
                     Loading subjects...
                   </p>
                 )}
@@ -216,20 +216,20 @@ export default function SignupTeacherPage() {
               className="mt-4 w-full"
               size="lg"
             >
-              {saving ? "Setting up…" : "Complete Setup →"}
+              {saving ? "Setting up…" : "Finish setup"}
             </Button>
 
             <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
-              <Link href="/teacher/school/join">
-                <Button type="button" variant="secondary" className="w-full">
+              <Button type="button" variant="secondary" className="w-full" asChild>
+                <Link href="/teacher/school/join">
                   Join Existing School
-                </Button>
-              </Link>
-              <Link href="/signup/principal">
-                <Button type="button" variant="outline" className="w-full">
+                </Link>
+              </Button>
+              <Button type="button" variant="outline" className="w-full" asChild>
+                <Link href="/signup/principal">
                   Become Principal
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </form>
         </CardContent>

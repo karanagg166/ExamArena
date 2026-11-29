@@ -1,6 +1,6 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Phone } from "lucide-react";
+import { initialsOf } from "@/components/navbars/nav-config";
 
 export type StudentListItem = {
   id: string;
@@ -20,54 +20,37 @@ interface StudentCardProps {
 }
 
 export default function StudentCard({ student }: StudentCardProps) {
-  const router = useRouter();
-
   return (
-    <div
-      onClick={() => router.push(`/students/${student.id}`)}
-      className="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer"
+    <Link
+      href={`/students/${student.id}`}
+      className="group block rounded-lg border border-border bg-card p-5 transition-colors duration-150 hover:border-input"
     >
-      {/* top accent bar */}
-      <div className="absolute left-0 top-0 h-1 w-full bg-[var(--brand)] opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
-
-      <div className="mb-4 flex items-start justify-between gap-3">
-        {/* Avatar initial */}
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">
-            {student.name.charAt(0).toUpperCase()}
-          </div>
-          <div className="min-w-0">
-            <h3 className="truncate text-base font-semibold text-gray-900">
-              {student.name}
-            </h3>
-            <p className="mt-0.5 text-xs text-indigo-600 truncate">
-              {student.email}
-            </p>
-            {student.schoolName && (
-              <p className="mt-0.5 text-[11px] text-gray-500 truncate font-medium">
-                🏫 {student.schoolName}
-              </p>
-            )}
-          </div>
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground"
+        >
+          {initialsOf(student.name)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-base font-semibold text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
+            {student.name}
+          </h2>
+          <p className="truncate text-sm text-muted-foreground">{student.email}</p>
+          {student.schoolName && <p className="truncate text-xs text-muted-foreground">{student.schoolName}</p>}
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <span className="shrink-0 rounded-full border border-violet-100 bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700">
-            Roll #{student.rollNo}
-          </span>
-          {student.className && (
-            <span className="shrink-0 rounded-full border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[10px] font-medium text-indigo-600">
-              {student.className}
-            </span>
-          )}
+        <div className="shrink-0 text-right text-xs">
+          <p className="font-semibold tabular-nums text-foreground">Roll {student.rollNo}</p>
+          {student.className && <p className="mt-0.5 text-muted-foreground">{student.className}</p>}
         </div>
       </div>
 
       {student.phoneNo && (
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-          <span>📞</span>
-          <span className="truncate text-xs">{student.phoneNo}</span>
-        </div>
+        <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+          <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+          {student.phoneNo}
+        </p>
       )}
-    </div>
+    </Link>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo, useCallback } from "react";
+import { humanizeStatus } from "@/lib/format";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -13,6 +14,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+import { StatCard } from "@/components/ui/stat-card";
+import { controlClass } from "@/components/ui/input";
+import { humanizeEnum } from "@/lib/format";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
@@ -130,7 +134,7 @@ export default function ExamResultsLeaderboardPage() {
     return (
       <div className="page-shell flex items-center justify-center min-h-[60vh]">
         <div className="flex flex-col items-center gap-4">
-          <Spinner className="h-10 w-10 text-indigo-600 border-4" />
+          <Spinner className="h-10 w-10 text-primary border-4" />
           <p className="text-[var(--text-muted)] animate-pulse">Loading exam results...</p>
         </div>
       </div>
@@ -141,7 +145,7 @@ export default function ExamResultsLeaderboardPage() {
     return (
       <div className="page-shell">
         <GlassCard className="max-w-xl mx-auto p-8 text-center space-y-4">
-          <p className="text-red-500 font-bold">{error || "Exam not found"}</p>
+          <p className="text-destructive font-bold">{error || "Exam not found"}</p>
           <Button onClick={() => router.push("/teacher/exams")} variant="secondary">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to My Exams
           </Button>
@@ -154,64 +158,31 @@ export default function ExamResultsLeaderboardPage() {
     <div className="page-shell">
       <div className="max-w-6xl mx-auto space-y-8 animate-fade-in-up">
         <PageHeader
-          overline="Exam Analytics & Results"
-          title={`${exam.name} — Student Leaderboard`}
-          subtitle={`Scoreboard, student rankings, and performance metrics for ${exam.subject || "General"}.`}
+          title={exam.name}
+          subtitle={`Results${exam.subject ? ` · ${humanizeEnum(exam.subject)}` : ""}. Ranks, marks and what still needs marking.`}
           actions={
-            <div className="flex flex-wrap items-center gap-2">
-              <Link href={`/teacher/exams/${examId}`}>
-                <Button variant="ghost" size="sm">
-                  <ArrowLeft className="mr-2 h-4 w-4" /> Exam Details
-                </Button>
-              </Link>
+            <>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href={`/teacher/exams/${examId}`}>
+                  <ArrowLeft aria-hidden="true" /> Exam details
+                </Link>
+              </Button>
               <ResultsExportButtons examId={examId} examName={exam.name} rows={results} />
-            </div>
+            </>
           }
         />
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <GlassCard padding="md" className="space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-semibold uppercase">Total Attempts</span>
-              <Users size={18} className="text-indigo-500" />
-            </div>
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{stats.total}</p>
-          </GlassCard>
-
-          <GlassCard padding="md" className="space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-semibold uppercase">Average Score</span>
-              <TrendingUp size={18} className="text-emerald-500" />
-            </div>
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-              {stats.avg} <span className="text-xs font-normal text-slate-400">/ {exam.maxMarks}</span>
-            </p>
-          </GlassCard>
-
-          <GlassCard padding="md" className="space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-semibold uppercase">Highest Mark</span>
-              <Award size={18} className="text-amber-500" />
-            </div>
-            <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-              {stats.highest} <span className="text-xs font-normal text-slate-400">/ {exam.maxMarks}</span>
-            </p>
-          </GlassCard>
-
-          <GlassCard padding="md" className="space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-semibold uppercase">Pass Rate</span>
-              <CheckCircle2 size={18} className="text-blue-500" />
-            </div>
-            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.passRate}%</p>
-          </GlassCard>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard label="Attempts" value={stats.total} icon={Users} />
+          <StatCard label="Average" value={`${stats.avg} / ${exam.maxMarks}`} icon={TrendingUp} />
+          <StatCard label="Highest" value={`${stats.highest} / ${exam.maxMarks}`} icon={Award} />
+          <StatCard label="Pass rate" value={`${stats.passRate}%`} icon={CheckCircle2} />
         </div>
 
         {/* Subjective Grading Summary & Bulk Evaluation */}
         {proctoringSignals > 0 && (
-          <p role="note" className="rounded-xl border border-[var(--border-default)] p-4 text-sm">
-            {proctoringSignals} reported proctoring {proctoringSignals === 1 ? "signal" : "signals"}. Review browser focus and fullscreen reports in context.
+          <p role="note" className="rounded-md bg-warning-soft px-4 py-3 text-sm text-foreground">
+            {proctoringSignals} proctoring {proctoringSignals === 1 ? "warning was" : "warnings were"} recorded during this exam. Open a student’s answers to see when and why.
           </p>
         )}
 
@@ -221,62 +192,36 @@ export default function ExamResultsLeaderboardPage() {
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
             <div className="relative max-w-sm w-full">
-              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
-                type="text"
-                placeholder="Search student or roll number..."
+                type="search"
+                aria-label="Search students"
+                placeholder="Search by name or roll number"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={`${controlClass} h-10 pl-10`}
               />
             </div>
 
-            {/* Performance Bracket Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-              <button
-                type="button"
-                onClick={() => setStatusFilter("ALL")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  statusFilter === "ALL"
-                    ? "bg-indigo-600 text-white"
-                    : "bg-slate-800/60 text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                All ({results.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusFilter("DISTINCTION")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  statusFilter === "DISTINCTION"
-                    ? "bg-emerald-600 text-white"
-                    : "bg-slate-800/60 text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                ≥ 80%
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusFilter("PASSED")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  statusFilter === "PASSED"
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-800/60 text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                Passed (≥40%)
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusFilter("FAILED")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  statusFilter === "FAILED"
-                    ? "bg-red-600 text-white"
-                    : "bg-slate-800/60 text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                Failed (&lt;40%)
-              </button>
+            <div role="group" aria-label="Filter by result" className="flex items-center gap-1 overflow-x-auto rounded-md bg-muted p-1">
+              {([
+                ["ALL", `All (${results.length})`],
+                ["DISTINCTION", "80% and above"],
+                ["PASSED", "Passed"],
+                ["FAILED", "Below 40%"],
+              ] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={statusFilter === value}
+                  onClick={() => setStatusFilter(value)}
+                  className={`shrink-0 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    statusFilter === value ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -284,16 +229,17 @@ export default function ExamResultsLeaderboardPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-300"
+              aria-label="Sort students"
+              className={`${controlClass} h-10 w-auto text-sm`}
             >
-              <option value="RANK_ASC">Sort: Rank (High to Low)</option>
-              <option value="SCORE_DESC">Sort: Marks (Highest First)</option>
-              <option value="SCORE_ASC">Sort: Marks (Lowest First)</option>
-              <option value="NAME_ASC">Sort: Student Name (A-Z)</option>
-              <option value="ROLL_ASC">Sort: Roll Number (A-Z)</option>
+              <option value="RANK_ASC">Rank</option>
+              <option value="SCORE_DESC">Highest marks first</option>
+              <option value="SCORE_ASC">Lowest marks first</option>
+              <option value="NAME_ASC">Name, A to Z</option>
+              <option value="ROLL_ASC">Roll number</option>
             </select>
 
-            <span className="text-xs font-medium text-slate-400 shrink-0">
+            <span className="text-xs font-medium text-muted-foreground shrink-0">
               Showing {filteredResults.length} of {results.length} students
             </span>
           </div>
@@ -302,22 +248,22 @@ export default function ExamResultsLeaderboardPage() {
         {/* Results Leaderboard Table */}
         {filteredResults.length === 0 ? (
           <GlassCard padding="lg" className="text-center py-16 space-y-3">
-            <Users size={40} className="mx-auto text-slate-300 dark:text-slate-600" />
-            <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300">
+            <Users size={40} className="mx-auto text-muted-foreground" />
+            <h3 className="text-lg font-semibold text-foreground">
               {results.length === 0 ? "No Submissions Yet" : "No Matching Students Found"}
             </h3>
-            <p className="text-sm text-slate-500 max-w-md mx-auto">
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">
               {results.length === 0
                 ? "Students enrolled in your school will appear on this leaderboard once they submit their exam."
                 : "Try adjusting your search query."}
             </p>
           </GlassCard>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold uppercase text-slate-500">
+                  <tr className="border-b border-border bg-muted text-xs font-semibold text-muted-foreground">
                     <th className="py-3.5 px-4 text-center w-16">Rank</th>
                     <th className="py-3.5 px-4">Student Name</th>
                     <th className="py-3.5 px-4">Roll Number</th>
@@ -327,41 +273,41 @@ export default function ExamResultsLeaderboardPage() {
                     <th className="py-3.5 px-4 text-right">Submission</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                <tbody className="divide-y divide-border text-sm">
                   {filteredResults.map((row) => (
-                    <tr key={row.studentId || row.rank} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <tr key={row.studentId || row.rank} className="hover:bg-muted transition-colors">
                       <td className="py-3.5 px-4 text-center">
                         <span
                           className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${
                             row.rank === 1
-                              ? "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 shadow-sm"
+                              ? "bg-warning-soft text-warning shadow-sm"
                               : row.rank === 2
-                              ? "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200"
+                              ? "bg-[var(--surface-3)] text-foreground"
                               : row.rank === 3
-                              ? "bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-400"
-                              : "text-slate-500"
+                              ? "bg-warning-soft text-warning"
+                              : "text-muted-foreground"
                           }`}
                         >
                           {row.rank}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="py-3.5 px-4 font-semibold text-foreground">
                         {row.studentName}
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-300">
+                      <td className="py-3.5 px-4 font-mono text-muted-foreground">
                         {row.rollNo || "—"}
                       </td>
-                      <td className="py-3.5 px-4 text-center font-bold text-slate-900 dark:text-slate-100">
-                        {row.marksObtained} <span className="text-slate-400 font-normal">/ {row.maxMarks}</span>
+                      <td className="py-3.5 px-4 text-center font-bold text-foreground">
+                        {row.marksObtained} <span className="text-muted-foreground font-normal">/ {row.maxMarks}</span>
                       </td>
                       <td className="py-3.5 px-4 text-center">
                         <span
                           className={`font-semibold ${
                             row.percentage >= 80
-                              ? "text-emerald-600 dark:text-emerald-400"
+                              ? "text-success"
                               : row.percentage >= 50
-                              ? "text-amber-600 dark:text-amber-400"
-                              : "text-red-600 dark:text-red-400"
+                              ? "text-warning"
+                              : "text-destructive"
                           }`}
                         >
                           {row.percentage}%
@@ -377,7 +323,7 @@ export default function ExamResultsLeaderboardPage() {
                               : "warning"
                           }
                         >
-                          {row.status}
+                          {humanizeStatus(row.status)}
                         </Badge>
                         {row.hasPendingGrading && (
                           <Badge variant="warning" className="ml-1">Grading pending</Badge>
@@ -386,7 +332,7 @@ export default function ExamResultsLeaderboardPage() {
                       <td className="py-3.5 px-4 text-right">
                         {row.attemptId && ["SUBMITTED", "GRADED", "EXPIRED"].includes(row.status) ? (
                           <Link href={`/teacher/exams/${examId}/results/${row.attemptId}`}>
-                            <Button variant="ghost" size="sm" className="text-indigo-600 hover:text-indigo-800">
+                            <Button variant="ghost" size="sm" className="text-primary hover:text-primary">
                               Review answers <ChevronRight size={14} className="ml-1" />
                             </Button>
                           </Link>

@@ -115,7 +115,7 @@ export default function SchoolsPage() {
             <SlidersHorizontal className="h-4 w-4" />
             Filters
             {activeFilterCount > 0 && (
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
                 {activeFilterCount}
               </span>
             )}
@@ -188,7 +188,7 @@ export default function SchoolsPage() {
               <div className="mt-4 pt-4 border-t border-border flex justify-end">
                 <button
                   onClick={handleReset}
-                  className="inline-flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400 hover:opacity-80 font-medium transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm text-destructive hover:opacity-80 font-medium transition-colors"
                 >
                   <X className="h-3.5 w-3.5" />
                   Clear all filters
@@ -209,7 +209,7 @@ export default function SchoolsPage() {
 
         {/* Error */}
         {error && (
-          <div className="panel panel-padding border-red-200 dark:border-red-900/30 text-sm text-red-600 dark:text-red-400">
+          <div className="panel panel-padding border-red-500/30 text-sm text-destructive">
             {error}
           </div>
         )}
@@ -218,8 +218,8 @@ export default function SchoolsPage() {
         {!loading && !error && schools.length === 0 && (
           <EmptyState
             icon={SchoolIcon}
-            title="No schools found"
-            description="Try adjusting your filters to find what you're looking for."
+            title="No schools match"
+            description="Try fewer filters, or check the exam code with your teacher."
             action={
               activeFilterCount > 0 ? (
                 <Button variant="secondary" size="sm" onClick={handleReset}>

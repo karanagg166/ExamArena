@@ -32,7 +32,7 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
   if (loading || !initialized) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <div className="text-muted-foreground text-sm">Loading authorization...</div>
+        <div className="text-muted-foreground text-sm" role="status">Checking your access…</div>
       </div>
     );
   }

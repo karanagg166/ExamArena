@@ -70,7 +70,7 @@ export default function CreateExamPage() {
   if (schoolLoading) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center">
-        <Spinner className="h-10 w-10 text-indigo-500 border-4" />
+        <Spinner className="h-10 w-10 text-primary border-4" />
       </div>
     );
   }
@@ -78,17 +78,17 @@ export default function CreateExamPage() {
   if (!school) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-lg rounded-2xl border border-zinc-800 bg-zinc-950/60 p-8 shadow-xl space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
+        <div className="max-w-lg rounded-2xl border border-border bg-muted p-8 space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 border border-amber-500/30 text-warning">
             <Building2 className="h-7 w-7" />
           </div>
-          <h2 className="text-2xl font-bold text-white">School Affiliation Required</h2>
-          <p className="text-sm text-zinc-400 leading-relaxed">
+          <h2 className="text-2xl font-bold text-foreground">School Affiliation Required</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
             You must first join and be approved by a School before you can create and publish exams. Once your school affiliation is confirmed by the Principal, you can create exams for your assigned classes.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Button onClick={() => router.push("/teacher/school/join")}>
-              Join a School →
+              Join a school
             </Button>
             <Button variant="secondary" onClick={() => router.push("/teacher/requests?tab=status")}>
               View Request Status
@@ -104,17 +104,16 @@ export default function CreateExamPage() {
       <div className="max-w-4xl mx-auto space-y-8 animate-fade-in-up">
 
         <PageHeader
-          overline="Exam Builder"
-          title="Create New Exam"
-          subtitle="Configure exam details and add your questions in one place."
+          title="Create new exam"
+          subtitle="Set the details first, then add questions section by section."
           actions={
             <div className="flex gap-3">
-              <Link href="/teacher/exams">
-                <Button variant="ghost" className="hidden sm:flex">
+              <Button variant="ghost" className="hidden sm:flex" asChild>
+                <Link href="/teacher/exams">
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   Cancel
-                </Button>
-              </Link>
+                </Link>
+              </Button>
               <Button variant="primary" onClick={handleCreate} disabled={loading}>
                 <Save className="mr-2 h-4 w-4" />
                 {loading ? "Creating..." : "Save Exam"}
@@ -127,9 +126,9 @@ export default function CreateExamPage() {
 
         {/* ── Total Marks Badge ─────────────────────────────────────────── */}
         {maxMarks > 0 && (
-          <div className="flex items-center gap-2 text-sm text-zinc-400">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span>Total Marks:</span>
-            <span className="font-semibold text-white bg-indigo-600/20 border border-indigo-500/30 px-2 py-0.5 rounded-md">
+            <span className="font-semibold text-foreground bg-indigo-600/20 border border-indigo-500/30 px-2 py-0.5 rounded-md">
               {maxMarks}
             </span>
           </div>

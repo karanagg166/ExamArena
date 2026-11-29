@@ -13,8 +13,8 @@ export default function PrincipalError({
     <ErrorUI
       error={error}
       reset={reset}
-      title="Principal Portal Error"
-      subtitle="An error occurred in the principal management area."
+      title="This page didn’t load"
+      subtitle="Something went wrong while loading it. Try again, or go back to the home page."
     />
   );
 }
