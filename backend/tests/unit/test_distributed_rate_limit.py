@@ -161,3 +161,14 @@ async def test_access_password_guessing_is_limited(
         json={"examId": world.exam.id, "accessPassword": "Correct-Horse-1"},
     )
     assert ok.status_code == 201, ok.text
+
+
+def test_bad_config_never_blocks_boot_or_requests(monkeypatch):
+    from app.core.client_ip import parse_cidrs
+    from app.core.config import Settings
+
+    monkeypatch.setenv("EXAM_ACCESS_MAX_FAILURES", "lots")
+    monkeypatch.setenv("TRUSTED_PROXY_HOPS", "")
+    cfg = Settings()
+    assert cfg.EXAM_ACCESS_MAX_FAILURES == 5 and cfg.TRUSTED_PROXY_HOPS == 0
+    assert parse_cidrs("10.0.0.0/8, not-a-cidr") == parse_cidrs("10.0.0.0/8")

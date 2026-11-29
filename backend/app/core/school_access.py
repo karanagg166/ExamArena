@@ -40,15 +40,24 @@ async def resolve_staff_access(
         raise HTTPException(403, "An active school staff affiliation is required.")
     az = authz.authorizer(session)
     subject = authz.user(user.id)
-    administered = await az.lookup_resources("school", "administer", subject)
-    if administered:
-        return SchoolAccess(sorted(administered)[0], None)
-    if role == Role.PRINCIPAL:
-        raise HTTPException(403, "Principal school authority is required.")
+    # Every school#administer relation is role-gated to PRINCIPAL/ADMIN and
+    # faculty/class relations to TEACHER, so only the matching branch can
+    # grant anything; skipping the other saves its queries.
+    if role != Role.TEACHER:
+        administered = await az.lookup_resources("school", "administer", subject)
+        if administered:
+            return SchoolAccess(sorted(administered)[0], None)
+        if role == Role.PRINCIPAL:
+            raise HTTPException(403, "Principal school authority is required.")
+        raise HTTPException(403, "An active school staff affiliation is required.")
     schools = await az.lookup_resources("school", "faculty", subject)
     if not schools:
         raise HTTPException(403, "An active school staff affiliation is required.")
-    classes = await az.lookup_resources("class", "staff_access", subject)
+    # class#staff_access for a TEACHER reduces to its direct relations
+    # (school->administer is empty for this role, see above).
+    classes = await az.lookup_resources(
+        "class", "homeroom_teacher", subject
+    ) | await az.lookup_resources("class", "assigned_teacher", subject)
     return SchoolAccess(sorted(schools)[0], tuple(sorted(classes)))
 
 

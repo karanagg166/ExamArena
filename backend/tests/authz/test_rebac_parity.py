@@ -213,3 +213,32 @@ async def test_expand_explains_attempt_view(matrix, db_session):
     assert "#owner" in rendered and "->" not in rendered
     assert tree["node"] == f"attempt:{attempt.id}#view"
     assert "exam:" in rendered and "#manage" in rendered
+
+
+@pytest.mark.asyncio
+async def test_resolve_staff_access_matches_legacy(matrix, db_session):
+    from fastapi import HTTPException
+
+    from app.core.school_access import resolve_staff_access
+    from app.users.schemas import UserResponse
+
+    for u in matrix["users"]:
+        try:
+            old = await legacy.resolve_staff_access(u, db_session)
+            expected = (
+                old.school_id,
+                None if old.class_ids is None else set(old.class_ids),
+            )
+        except legacy.Denied:
+            expected = "denied"
+        db_session.info.pop("authz_engine", None)
+        try:
+            new = await resolve_staff_access(UserResponse.model_validate(u), db_session)
+            actual = (
+                new.school_id,
+                None if new.class_ids is None else set(new.class_ids),
+            )
+        except HTTPException as exc:
+            assert exc.status_code == 403
+            actual = "denied"
+        assert actual == expected, (u.role, u.email, expected, actual)

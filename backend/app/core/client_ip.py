@@ -18,6 +18,7 @@ Every candidate must parse as an IP address; garbage falls back to the peer.
 from __future__ import annotations
 
 import ipaddress
+import logging
 from collections.abc import Iterable
 from functools import lru_cache
 
@@ -29,8 +30,15 @@ def parse_cidrs(raw: str) -> tuple[IPNetwork, ...]:
     networks: list[IPNetwork] = []
     for part in raw.split(","):
         part = part.strip()
-        if part:
+        if not part:
+            continue
+        try:
             networks.append(ipaddress.ip_network(part, strict=False))
+        except ValueError:
+            # A typo must not 500 every request; it just trusts nothing extra.
+            logging.getLogger("exam_arena.client_ip").warning(
+                "ignoring invalid TRUSTED_PROXY_CIDRS entry %r", part
+            )
     return tuple(networks)
 
 
