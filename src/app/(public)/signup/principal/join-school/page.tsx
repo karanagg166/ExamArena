@@ -100,12 +100,12 @@ export default function PrincipalJoinSchoolPage() {
   return (
     <div className="page-shell">
       <div className="mx-auto max-w-6xl space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl border border-border bg-card p-8 shadow-sm">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
               Join an Existing School as Principal
             </h1>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm text-muted-foreground">
               Select your institution from the directory below to claim leadership and complete your principal setup.
             </p>
           </div>
@@ -132,7 +132,7 @@ export default function PrincipalJoinSchoolPage() {
         </div>
 
         {error ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+          <div className="rounded-xl border border-red-500/30 bg-danger-soft px-4 py-3 text-sm text-destructive">
             {error}
           </div>
         ) : null}
@@ -141,19 +141,19 @@ export default function PrincipalJoinSchoolPage() {
         {!loading && schools.length > 0 && (
           <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by school name, school code, city, or state..."
-                className="w-full pl-11 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-11 pr-10 py-3 rounded-2xl bg-card border border-border text-sm text-foreground placeholder:text-[var(--text-dimmed)] focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                   aria-label="Clear search"
                 >
                   <X className="h-4 w-4" />
@@ -166,7 +166,7 @@ export default function PrincipalJoinSchoolPage() {
                 <select
                   value={selectedState}
                   onChange={(e) => setSelectedState(e.target.value)}
-                  className="px-3 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="px-3 py-3 rounded-2xl bg-card border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option value="ALL">All States ({schools.length})</option>
                   {uniqueStates.map((st) => (
@@ -182,7 +182,7 @@ export default function PrincipalJoinSchoolPage() {
 
         {/* Counter */}
         {!loading && schools.length > 0 && (
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+          <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
             <span>
               Showing {filteredSchools.length} of {schools.length} institutions
             </span>
@@ -193,7 +193,7 @@ export default function PrincipalJoinSchoolPage() {
                   setSearchQuery("");
                   setSelectedState("ALL");
                 }}
-                className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
+                className="text-primary hover:underline font-medium"
               >
                 Reset filters
               </button>
@@ -202,22 +202,22 @@ export default function PrincipalJoinSchoolPage() {
         )}
 
         {loading ? (
-          <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-            <Spinner className="h-8 w-8 border-4 text-indigo-500" />
-            <p className="text-xs text-zinc-400">Loading registered schools...</p>
+          <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-3xl border border-border bg-card">
+            <Spinner className="h-8 w-8 border-4 text-primary" />
+            <p className="text-xs text-muted-foreground">Loading registered schools...</p>
           </div>
         ) : null}
 
         {!loading && schools.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center space-y-4 dark:border-slate-800 dark:bg-slate-900/40">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+          <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center space-y-4">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-primary">
               <Building2 className="h-8 w-8" />
             </div>
             <div className="space-y-1 max-w-md mx-auto">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="text-xl font-bold text-foreground">
                 No Schools Registered Yet
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-muted-foreground">
                 There are no existing schools in the system right now. You can create your own school right now to start managing your institute.
               </p>
             </div>
@@ -234,11 +234,11 @@ export default function PrincipalJoinSchoolPage() {
         ) : null}
 
         {!loading && schools.length > 0 && filteredSchools.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center space-y-3 dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+          <div className="rounded-3xl border border-dashed border-border bg-card p-10 text-center space-y-3">
+            <p className="text-sm font-medium text-foreground">
               No schools matched your search &quot;{searchQuery}&quot;.
             </p>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted-foreground">
               Try adjusting your query or register a new school if yours isn&apos;t listed yet.
             </p>
             <div className="pt-2 flex items-center justify-center gap-3">
@@ -268,21 +268,21 @@ export default function PrincipalJoinSchoolPage() {
             {filteredSchools.map((school) => (
               <div
                 key={school.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-col justify-between"
+                className="rounded-2xl border border-border bg-card p-5 shadow-sm flex flex-col justify-between"
               >
                 <div className="space-y-1">
                   <div className="flex items-start justify-between gap-2">
-                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                    <h2 className="text-lg font-semibold text-foreground">
                       {school.name}
                     </h2>
-                    <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-800">
+                    <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-semibold text-primary border border-indigo-500/30">
                       {school.type || "INSTITUTE"}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                  <p className="text-sm text-muted-foreground">
                     {school.city ? `${school.city}, ` : ""}{school.state ? `${school.state}, ` : ""}{school.country || "India"}
                   </p>
-                  <p className="text-xs uppercase tracking-wider text-slate-400 dark:text-slate-500 font-mono">
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground font-mono">
                     Code: {school.schoolCode}
                   </p>
                 </div>

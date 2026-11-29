@@ -29,7 +29,7 @@ export default function TeacherDashboard() {
         "Review and accept incoming student enrollment applications for your classes.",
       href: "/teacher/requests?tab=students",
       icon: UserCheck,
-      color: "text-emerald-400",
+      color: "text-success",
       bg: "bg-emerald-500/15",
       hoverBg: "group-hover:bg-emerald-500",
       badge: "Student Queue",
@@ -41,7 +41,7 @@ export default function TeacherDashboard() {
         "Browse registered schools to join or track your faculty membership approval status.",
       href: "/teacher/requests?tab=school",
       icon: School,
-      color: "text-amber-400",
+      color: "text-warning",
       bg: "bg-amber-500/15",
       hoverBg: "group-hover:bg-amber-500",
       badge: "School Join",
@@ -53,7 +53,7 @@ export default function TeacherDashboard() {
         "View assigned classes, copy 8-character student enrollment codes, and manage rosters.",
       href: "/teacher/classes",
       icon: GraduationCap,
-      color: "text-indigo-400",
+      color: "text-primary",
       bg: "bg-indigo-500/15",
       hoverBg: "group-hover:bg-indigo-500",
       badge: "Classes & Roster",
@@ -65,7 +65,7 @@ export default function TeacherDashboard() {
         "Draft assessments with custom sections, question types, timers, marks, and negative marking rules.",
       href: "/teacher/exams/create",
       icon: Plus,
-      color: "text-sky-400",
+      color: "text-primary",
       bg: "bg-sky-500/15",
       hoverBg: "group-hover:bg-sky-500",
     },
@@ -75,7 +75,7 @@ export default function TeacherDashboard() {
         "Inspect student leaderboards, grade responses, analyze pass rates, and release scorecards.",
       href: "/teacher/exams",
       icon: ClipboardList,
-      color: "text-blue-400",
+      color: "text-primary",
       bg: "bg-blue-500/15",
       hoverBg: "group-hover:bg-blue-500",
     },
@@ -85,7 +85,7 @@ export default function TeacherDashboard() {
         "Search students across your school, inspect roll numbers, and view complete student score records.",
       href: "/students",
       icon: Users,
-      color: "text-violet-400",
+      color: "text-primary",
       bg: "bg-violet-500/15",
       hoverBg: "group-hover:bg-violet-500",
     },
@@ -95,7 +95,7 @@ export default function TeacherDashboard() {
         "Access administrative information and contact details for your current institution.",
       href: "/teacher/school",
       icon: Building2,
-      color: "text-pink-400",
+      color: "text-destructive",
       bg: "bg-pink-500/15",
       hoverBg: "group-hover:bg-pink-500",
     },
@@ -105,7 +105,7 @@ export default function TeacherDashboard() {
         "Connect with fellow department teachers, view subjects taught, and coordinate curricula.",
       href: "/teachers",
       icon: BookOpen,
-      color: "text-teal-400",
+      color: "text-success",
       bg: "bg-teal-500/15",
       hoverBg: "group-hover:bg-teal-500",
     },
@@ -162,12 +162,12 @@ export default function TeacherDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-950/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400">
+              <div className="p-2.5 rounded-xl bg-emerald-500/15 text-success">
                 <UserCheck className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-white">Student Enrollment Requests</h4>
-                <p className="text-xs text-zinc-400">Review students who entered your class join code.</p>
+                <h4 className="text-sm font-bold text-foreground">Student Enrollment Requests</h4>
+                <p className="text-xs text-muted-foreground">Review students who entered your class join code.</p>
               </div>
             </div>
             <Link href="/teacher/requests?tab=students" className="shrink-0">
@@ -179,12 +179,12 @@ export default function TeacherDashboard() {
 
           <div className="p-4 rounded-2xl border border-amber-500/30 bg-amber-950/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-400">
+              <div className="p-2.5 rounded-xl bg-amber-500/15 text-warning">
                 <School className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-white">School Join Requests & Status</h4>
-                <p className="text-xs text-zinc-400">Browse schools or track your faculty membership status.</p>
+                <h4 className="text-sm font-bold text-foreground">School Join Requests & Status</h4>
+                <p className="text-xs text-muted-foreground">Browse schools or track your faculty membership status.</p>
               </div>
             </div>
             <Link href="/teacher/requests?tab=school" className="shrink-0">
@@ -209,7 +209,7 @@ export default function TeacherDashboard() {
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <div
-                        className={`p-3 rounded-2xl ${link.bg} ${link.color} ${link.hoverBg} group-hover:text-white transition-all group-hover:scale-110`}
+                        className={`p-3 rounded-2xl ${link.bg} ${link.color} ${link.hoverBg} group-hover:text-foreground transition-all group-hover:scale-110`}
                       >
                         <Icon size={22} />
                       </div>

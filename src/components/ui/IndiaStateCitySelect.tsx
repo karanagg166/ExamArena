@@ -65,7 +65,7 @@ export function IndiaStateCitySelect({
       {/* State Field */}
       <div className="space-y-1.5">
         <Label htmlFor={stateId} className="text-sm font-medium">
-          {stateLabel} {required && <span className="text-red-400">*</span>}
+          {stateLabel} {required && <span className="text-destructive">*</span>}
         </Label>
         <Select
           id={stateId}
@@ -84,14 +84,14 @@ export function IndiaStateCitySelect({
           ))}
         </Select>
         {stateError && (
-          <p className="text-xs text-red-500 mt-1">{stateError}</p>
+          <p className="text-xs text-destructive mt-1">{stateError}</p>
         )}
       </div>
 
       {/* City Field */}
       <div className="space-y-1.5">
         <Label htmlFor={cityId} className="text-sm font-medium">
-          {cityLabel} {required && <span className="text-red-400">*</span>}
+          {cityLabel} {required && <span className="text-destructive">*</span>}
         </Label>
 
         {cities.length > 0 && !isCustomCity ? (
@@ -136,7 +136,7 @@ export function IndiaStateCitySelect({
               <button
                 type="button"
                 onClick={() => onCityChange(cities[0] || "")}
-                className="text-xs text-indigo-400 hover:text-indigo-300 underline"
+                className="text-xs text-primary hover:underline"
               >
                 Choose from state list
               </button>
@@ -144,7 +144,7 @@ export function IndiaStateCitySelect({
           </div>
         )}
 
-        {cityError && <p className="text-xs text-red-500 mt-1">{cityError}</p>}
+        {cityError && <p className="text-xs text-destructive mt-1">{cityError}</p>}
       </div>
     </div>
   );

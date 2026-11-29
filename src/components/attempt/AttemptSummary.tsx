@@ -3,10 +3,33 @@ import { useAttemptEngine } from '@/hooks/useAttemptEngine';
 import { cn } from '@/lib/utils';
 import type { Question } from '@/types';
 
-export const AttemptSummary = ({ questions }: { questions: Question[] }) => {
+type PaletteStatus = 'ANSWERED' | 'VISITED_NOT_ANSWERED' | 'MARKED_FOR_REVIEW' | 'NOT_VISITED';
+
+/** One visual language for question state, shared by cells and legend. */
+const cellStyle: Record<PaletteStatus, string> = {
+  ANSWERED: 'border-primary bg-primary text-primary-foreground',
+  MARKED_FOR_REVIEW: 'border-warning bg-warning-soft text-warning',
+  VISITED_NOT_ANSWERED: 'border-dashed border-destructive/70 bg-card text-destructive',
+  NOT_VISITED: 'border-border bg-card text-muted-foreground',
+};
+
+const statusLabel: Record<PaletteStatus, string> = {
+  ANSWERED: 'Answered',
+  VISITED_NOT_ANSWERED: 'Not Answered',
+  MARKED_FOR_REVIEW: 'Marked Review',
+  NOT_VISITED: 'Not Visited',
+};
+
+const spokenStatus: Record<PaletteStatus, string> = {
+  ANSWERED: 'answered',
+  VISITED_NOT_ANSWERED: 'seen, not answered',
+  MARKED_FOR_REVIEW: 'flagged for review',
+  NOT_VISITED: 'not opened yet',
+};
+
+export const AttemptSummary = ({ questions, onNavigate }: { questions: Question[]; onNavigate?: () => void }) => {
   const { answers, activeQuestionId, setActiveQuestion } = useAttemptEngine();
 
-  // Group questions by section
   const sections = useMemo(() => {
     const map = new Map<string, Question[]>();
     questions.forEach((q) => {
@@ -21,7 +44,7 @@ export const AttemptSummary = ({ questions }: { questions: Question[] }) => {
     sections.length > 0 ? sections[0].name : "General"
   );
 
-  // When active question changes, ensure its section is the active tab
+  // When the active question changes, show its section.
   useEffect(() => {
     if (activeQuestionId) {
       const activeQ = questions.find(q => q.id === activeQuestionId);
@@ -32,82 +55,50 @@ export const AttemptSummary = ({ questions }: { questions: Question[] }) => {
     }
   }, [activeQuestionId, questions]);
 
-  const getStatusClasses = (questionId: string) => {
-    const status = answers[questionId]?.status || 'NOT_VISITED';
-    switch (status) {
-      case 'ANSWERED':
-        return 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-500'; // Solid Green
-      case 'VISITED_NOT_ANSWERED':
-        return 'bg-red-600 text-white border-red-700 hover:bg-red-500'; // Solid Red
-      case 'MARKED_FOR_REVIEW':
-        return 'bg-purple-600 text-white border-purple-700 hover:bg-purple-500'; // Solid Purple
-      case 'NOT_VISITED':
-      default:
-        return 'bg-zinc-200 text-zinc-700 border-zinc-300 dark:bg-white/10 dark:text-[var(--text-muted)] dark:border-white/10 hover:bg-white/20'; // Solid Grayish
-    }
-  };
-
-  const getStatusColorCircle = (status: string) => {
-    switch(status) {
-      case 'ANSWERED': return 'bg-emerald-600 border-emerald-700';
-      case 'VISITED_NOT_ANSWERED': return 'bg-red-600 border-red-700';
-      case 'MARKED_FOR_REVIEW': return 'bg-purple-600 border-purple-700';
-      default: return 'bg-zinc-200 border-zinc-300 dark:bg-white/10 dark:border-white/10';
-    }
-  };
-
-  const getQuestionStatus = (qId: string) => answers[qId]?.status || 'NOT_VISITED';
-  const answered = questions.filter(q => getQuestionStatus(q.id) === 'ANSWERED').length;
-  const marked = questions.filter(q => getQuestionStatus(q.id) === 'MARKED_FOR_REVIEW').length;
-  const notAnswered = questions.filter(q => getQuestionStatus(q.id) === 'VISITED_NOT_ANSWERED').length;
-  const notVisited = questions.filter(q => getQuestionStatus(q.id) === 'NOT_VISITED').length;
+  const statusOf = (qId: string) => (answers[qId]?.status || 'NOT_VISITED') as PaletteStatus;
+  const count = (s: PaletteStatus) => questions.filter(q => statusOf(q.id) === s).length;
+  const answered = count('ANSWERED');
+  const marked = count('MARKED_FOR_REVIEW');
+  const notAnswered = count('VISITED_NOT_ANSWERED');
+  const notVisited = count('NOT_VISITED');
+  const pct = questions.length ? Math.round((answered / questions.length) * 100) : 0;
 
   const currentSectionQuestions = sections.find(s => s.name === activeTab)?.questions || questions;
 
   return (
-    <div className="flex flex-col h-full space-y-3">
-      {/* Header with summary count */}
-      <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
-        <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-dimmed)]">Palette</span>
-        <span className="text-xs font-semibold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full border border-indigo-500/20">
-          {answered}/{questions.length} Answered
-        </span>
+    <nav aria-label="Questions" className="flex h-full flex-col gap-4">
+      <div>
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-sm font-semibold text-foreground">Questions</h2>
+          <p className="text-sm tabular-nums text-muted-foreground">
+            <span className="font-semibold text-foreground">{answered}</span> of {questions.length} answered
+          </p>
+        </div>
+        <div
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-3)]"
+          role="progressbar"
+          aria-label="Questions answered"
+          aria-valuemin={0}
+          aria-valuemax={questions.length}
+          aria-valuenow={answered}
+        >
+          <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${pct}%` }} />
+        </div>
       </div>
 
-      {/* Legend */}
-      <div className="grid grid-cols-2 gap-2 text-[11px] font-medium text-[var(--text-secondary)]">
-         <div className="flex items-center gap-2">
-            <div className={cn("w-3.5 h-3.5 rounded shrink-0 border", getStatusColorCircle("ANSWERED"))}></div>
-            <span>Answered</span>
-         </div>
-         <div className="flex items-center gap-2">
-            <div className={cn("w-3.5 h-3.5 rounded shrink-0 border", getStatusColorCircle("VISITED_NOT_ANSWERED"))}></div>
-            <span>Not Answered</span>
-         </div>
-         <div className="flex items-center gap-2">
-            <div className={cn("w-3.5 h-3.5 rounded shrink-0 border", getStatusColorCircle("NOT_VISITED"))}></div>
-            <span>Not Visited</span>
-         </div>
-         <div className="flex items-center gap-2">
-            <div className={cn("w-3.5 h-3.5 rounded shrink-0 border", getStatusColorCircle("MARKED_FOR_REVIEW"))}></div>
-            <span>Marked Review</span>
-         </div>
-      </div>
-
-      <div className="h-px bg-[var(--border-subtle)]"></div>
-
-      {/* Section Tabs */}
       {sections.length > 1 && (
-        <div className="flex gap-1 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+        <div className="flex gap-1 overflow-x-auto rounded-md bg-[var(--surface-3)] p-1" style={{ scrollbarWidth: 'none' }}>
           {sections.map(section => (
             <button
               key={section.name}
+              type="button"
               onClick={() => setActiveTab(section.name)}
+              aria-pressed={activeTab === section.name}
               className={cn(
-                "px-3 py-1.5 text-xs font-semibold whitespace-nowrap rounded-md transition-colors",
-                activeTab === section.name 
-                  ? "bg-indigo-600 text-white shadow-sm" 
-                  : "bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-3)]"
+                "flex-1 whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors",
+                activeTab === section.name
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {section.name}
@@ -116,36 +107,46 @@ export const AttemptSummary = ({ questions }: { questions: Question[] }) => {
         </div>
       )}
 
-      {/* Grid of solid squares */}
-      <div className="grid grid-cols-5 gap-2.5 overflow-y-auto flex-1 content-start pr-1 min-h-[140px]" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.1) transparent' }}>
+      <ol className="grid grid-cols-5 content-start gap-2">
         {currentSectionQuestions.map((q) => {
           const absoluteIdx = questions.findIndex(globalQ => globalQ.id === q.id);
           const isActive = activeQuestionId === q.id;
-          
+          const status = statusOf(q.id);
+
           return (
-            <button
-              key={q.id}
-              onClick={() => setActiveQuestion(q.id)}
-              className={cn(
-                "h-10 rounded-lg shadow-sm flex items-center justify-center text-sm font-bold border transition-all duration-150 active:scale-95",
-                getStatusClasses(q.id),
-                isActive && "ring-2 ring-indigo-400 ring-offset-2 ring-offset-[var(--background)] scale-105 z-10"
-              )}
-              title={`Question ${absoluteIdx + 1}: ${q.text.slice(0, 40)}...`}
-            >
-              {absoluteIdx + 1}
-            </button>
+            <li key={q.id}>
+              <button
+                type="button"
+                onClick={() => { setActiveQuestion(q.id); onNavigate?.(); }}
+                aria-current={isActive ? 'step' : undefined}
+                aria-label={`Question ${absoluteIdx + 1}, ${spokenStatus[status]}`}
+                className={cn(
+                  "flex aspect-square w-full items-center justify-center rounded-sm border text-sm font-semibold tabular-nums transition-[background-color,border-color,box-shadow] duration-150 active:scale-95",
+                  cellStyle[status],
+                  isActive && "ring-2 ring-foreground ring-offset-2 ring-offset-[var(--background)]"
+                )}
+              >
+                {absoluteIdx + 1}
+              </button>
+            </li>
           );
         })}
-      </div>
-      
-      {/* Global Stats footer */}
-      <div className="pt-3 border-t border-[var(--border-subtle)] grid grid-cols-2 gap-y-2 text-[11px] font-medium">
-          <div className="text-[var(--text-secondary)]">Answered: <span className="text-emerald-500 font-bold ml-1">{answered}</span></div>
-          <div className="text-[var(--text-secondary)]">Review: <span className="text-purple-500 font-bold ml-1">{marked}</span></div>
-          <div className="text-[var(--text-secondary)]">Not Ans: <span className="text-red-500 font-bold ml-1">{notAnswered}</span></div>
-          <div className="text-[var(--text-secondary)]">Not Visited: <span className="text-[var(--text-muted)] font-bold ml-1">{notVisited}</span></div>
-      </div>
-    </div>
+      </ol>
+
+      <dl className="mt-auto grid grid-cols-2 gap-x-3 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
+        {([
+          ['ANSWERED', answered],
+          ['MARKED_FOR_REVIEW', marked],
+          ['VISITED_NOT_ANSWERED', notAnswered],
+          ['NOT_VISITED', notVisited],
+        ] as [PaletteStatus, number][]).map(([s, n]) => (
+          <div key={s} className="flex items-center gap-2">
+            <span className={cn("h-3.5 w-3.5 shrink-0 rounded-[3px] border", cellStyle[s])} aria-hidden="true" />
+            <dt>{statusLabel[s]}</dt>
+            <dd className="ml-auto font-semibold tabular-nums text-foreground">{n}</dd>
+          </div>
+        ))}
+      </dl>
+    </nav>
   );
 };

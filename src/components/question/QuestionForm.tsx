@@ -186,14 +186,14 @@ export function QuestionForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+        <div className="rounded-xl border border-red-500/30 bg-danger-soft p-4 text-sm text-destructive">
           {error}
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label className="text-xs font-semibold text-zinc-400">Section</Label>
+          <Label className="text-xs font-semibold text-muted-foreground">Section</Label>
           <Input
             value={section}
             onChange={(e) => setSection(e.target.value)}
@@ -203,7 +203,7 @@ export function QuestionForm({
         </div>
 
         <div>
-          <Label className="text-xs font-semibold text-zinc-400">Question Type</Label>
+          <Label className="text-xs font-semibold text-muted-foreground">Question Type</Label>
           <Select
             value={questionType}
             onChange={(e) => handleTypeChange(e.target.value as QuestionType)}
@@ -219,7 +219,7 @@ export function QuestionForm({
       </div>
 
       <div>
-        <Label className="text-xs font-semibold text-zinc-400">Question Prompt</Label>
+        <Label className="text-xs font-semibold text-muted-foreground">Question Prompt</Label>
         <Textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -231,7 +231,7 @@ export function QuestionForm({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <Label className="text-xs font-semibold text-zinc-400">Marks (Positive)</Label>
+          <Label className="text-xs font-semibold text-muted-foreground">Marks (Positive)</Label>
           <Input
             type="number"
             min={1}
@@ -243,16 +243,16 @@ export function QuestionForm({
         </div>
 
         <div>
-          <Label className="text-xs font-semibold text-zinc-400">Negative Marking</Label>
+          <Label className="text-xs font-semibold text-muted-foreground">Negative Marking</Label>
           <div className="flex items-center gap-3 mt-2">
             <input
               type="checkbox"
               id="neg-marks-toggle"
               checked={hasNegativeMarks}
               onChange={(e) => setHasNegativeMarks(e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-border bg-card text-primary focus:ring-indigo-500"
             />
-            <label htmlFor="neg-marks-toggle" className="text-xs text-zinc-300 cursor-pointer">
+            <label htmlFor="neg-marks-toggle" className="text-xs text-muted-foreground cursor-pointer">
               Apply penalty for wrong answer
             </label>
           </div>
@@ -260,7 +260,7 @@ export function QuestionForm({
 
         {hasNegativeMarks && (
           <div>
-            <Label className="text-xs font-semibold text-zinc-400">Penalty (Deduction)</Label>
+            <Label className="text-xs font-semibold text-muted-foreground">Penalty (Deduction)</Label>
             <Input
               type="number"
               min={0}
@@ -278,7 +278,7 @@ export function QuestionForm({
         questionType === "TRUE_FALSE") && (
         <div className="space-y-3 pt-2">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-semibold text-zinc-400">
+            <Label className="text-xs font-semibold text-muted-foreground">
               Answer Options (Select correct answer{questionType === "MULTIPLE_SELECT" ? "s" : ""})
             </Label>
             {questionType !== "TRUE_FALSE" && (
@@ -302,7 +302,7 @@ export function QuestionForm({
                 className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
                   opt.isCorrect
                     ? "border-emerald-500/40 bg-emerald-950/20"
-                    : "border-zinc-800 bg-zinc-900/40"
+                    : "border-border bg-muted"
                 }`}
               >
                 <button
@@ -311,7 +311,7 @@ export function QuestionForm({
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-bold transition-colors ${
                     opt.isCorrect
                       ? "border-emerald-500 bg-emerald-500 text-white"
-                      : "border-zinc-700 bg-zinc-800 text-zinc-400 hover:border-zinc-500"
+                      : "border-border bg-muted text-muted-foreground hover:border-input"
                   }`}
                   title="Toggle as correct answer"
                 >
@@ -332,7 +332,7 @@ export function QuestionForm({
                     variant="ghost"
                     size="sm"
                     onClick={() => removeOption(i)}
-                    className="h-8 w-8 p-0 text-zinc-500 hover:text-red-400"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -346,7 +346,7 @@ export function QuestionForm({
       {(questionType === "SHORT_ANSWER" || questionType === "ESSAY") && (
         <div className="space-y-4 pt-2">
           <div>
-            <Label className="text-xs font-semibold text-zinc-400">
+            <Label className="text-xs font-semibold text-muted-foreground">
               Reference / Model Answer (for automated & AI grading)
             </Label>
             <Textarea
@@ -359,7 +359,7 @@ export function QuestionForm({
           </div>
 
           <div>
-            <Label className="text-xs font-semibold text-zinc-400">Word Limit (Optional)</Label>
+            <Label className="text-xs font-semibold text-muted-foreground">Word Limit (Optional)</Label>
             <Input
               type="number"
               min={10}
@@ -376,7 +376,7 @@ export function QuestionForm({
       )}
 
       <div>
-        <Label className="text-xs font-semibold text-zinc-400 flex items-center gap-1.5">
+        <Label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
           <HelpCircle className="h-3.5 w-3.5" />
           Explanation / Solution Walkthrough (Displayed after results are released)
         </Label>
@@ -389,7 +389,7 @@ export function QuestionForm({
         />
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
             Cancel

@@ -317,7 +317,7 @@ export function TeacherGradingPanel({ answer, onChange, onBusyChange }: Props) {
           )}
           {operation && <p role="status">{operation}</p>}
           {error && (
-            <p role="alert" className="text-red-500">
+            <p role="alert" className="text-destructive">
               {error}
             </p>
           )}

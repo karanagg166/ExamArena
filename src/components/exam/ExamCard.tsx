@@ -25,21 +25,21 @@ export function ExamCard({ exam }: ExamCardProps) {
           <div className="flex flex-wrap gap-2 items-center">
             <Badge variant="default">{exam.type}</Badge>
             {exam.examCode && (
-              <span className="font-mono text-xs font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+              <span className="font-mono text-xs font-bold text-warning bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
                 🔍 {exam.examCode}
               </span>
             )}
             {exam.isPublic === false ? (
-              <span className="text-[10px] font-semibold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+              <span className="text-[10px] font-semibold text-destructive bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                 🔒 Private
               </span>
             ) : (
-              <span className="text-[10px] font-semibold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20">
+              <span className="text-[10px] font-semibold text-primary bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20">
                 🌐 Public
               </span>
             )}
             {exam.isResultsReleased && (
-              <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+              <span className="text-[10px] font-semibold text-success bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                 🎯 Results Live
               </span>
             )}
@@ -48,17 +48,17 @@ export function ExamCard({ exam }: ExamCardProps) {
             )}
           </div>
           {exam.isPublished ? (
-            <Badge variant="success" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 shrink-0">
+            <Badge variant="success" className="bg-emerald-500/10 text-success border-emerald-500/20 shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Published
             </Badge>
           ) : (
-            <Badge variant="warning" className="bg-amber-500/10 text-amber-400 border-amber-500/20 shrink-0">
+            <Badge variant="warning" className="bg-amber-500/10 text-warning border-amber-500/20 shrink-0">
               <Circle className="w-3.5 h-3.5 mr-1" /> Draft
             </Badge>
           )}
         </div>
 
-        <h3 className="text-xl font-semibold text-[var(--text-primary)] mb-2 line-clamp-1 group-hover:text-white transition-colors">
+        <h3 className="text-xl font-semibold text-[var(--text-primary)] mb-2 line-clamp-1 group-hover:text-foreground transition-colors">
           {exam.name}
         </h3>
 
@@ -72,11 +72,11 @@ export function ExamCard({ exam }: ExamCardProps) {
             <span className="truncate">{formattedDate}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-violet-400" />
+            <Clock className="w-4 h-4 text-primary" />
             <span>{exam.duration} mins</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <FileText className="w-4 h-4 text-emerald-400" />
+            <FileText className="w-4 h-4 text-success" />
             <span>{exam.questions?.length ?? 0} Questions</span>
           </div>
           <div className="flex items-center gap-1.5 font-medium">

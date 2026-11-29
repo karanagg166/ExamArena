@@ -112,8 +112,8 @@ export default function PrincipalCreateSchoolPage() {
   };
 
   return (
-    <div className="page-shell flex min-h-screen items-center justify-center py-12 text-white">
-      <Card className="w-full max-w-3xl shadow-2xl shadow-indigo-950/20">
+    <div className="page-shell flex min-h-screen items-center justify-center py-12 text-foreground">
+      <Card className="w-full max-w-3xl shadow-2xl">
         <CardHeader>
           <CardTitle className="text-2xl">Create a New School</CardTitle>
           <CardDescription>
@@ -124,7 +124,7 @@ export default function PrincipalCreateSchoolPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5">
             {error ? (
-              <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+              <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-destructive">
                 {error}
               </p>
             ) : null}

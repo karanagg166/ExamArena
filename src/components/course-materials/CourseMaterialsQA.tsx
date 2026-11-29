@@ -94,7 +94,7 @@ export function CourseMaterialsQA({
     <Card className="border border-border/80 shadow-md">
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
-          <BookOpen className="h-5 w-5 text-indigo-500" />
+          <BookOpen className="h-5 w-5 text-primary" />
           <CardTitle className="text-lg font-semibold">
             Ask about these materials
           </CardTitle>
@@ -159,7 +159,7 @@ export function CourseMaterialsQA({
         {loading && (
           <div
             data-testid="loading-state"
-            className="rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-4 flex items-center justify-center gap-2.5 text-sm text-indigo-400 font-medium"
+            className="rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-4 flex items-center justify-center gap-2.5 text-sm text-primary font-medium"
           >
             <Spinner className="h-4 w-4" />
             <span>Searching course materials...</span>
@@ -170,12 +170,12 @@ export function CourseMaterialsQA({
         {errorType === "unauthorized" && (
           <div
             data-testid="unauthorized-state"
-            className="rounded-lg border border-red-500/30 bg-red-500/10 p-3.5 flex items-start gap-3 text-red-300 text-xs sm:text-sm"
+            className="rounded-lg border border-red-500/30 bg-red-500/10 p-3.5 flex items-start gap-3 text-destructive text-xs sm:text-sm"
           >
-            <AlertCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-red-200">Access Restricted</p>
-              <p className="mt-0.5 text-red-300/90">{errorDetails}</p>
+              <p className="font-semibold text-destructive">Access Restricted</p>
+              <p className="mt-0.5 text-destructive">{errorDetails}</p>
             </div>
           </div>
         )}
@@ -184,12 +184,12 @@ export function CourseMaterialsQA({
         {errorType === "unavailable" && (
           <div
             data-testid="unavailable-state"
-            className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 flex items-start gap-3 text-amber-300 text-xs sm:text-sm"
+            className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 flex items-start gap-3 text-warning text-xs sm:text-sm"
           >
-            <AlertCircle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-amber-200">Service Unavailable</p>
-              <p className="mt-0.5 text-amber-300/90">{errorDetails}</p>
+              <p className="font-semibold text-warning">Service Unavailable</p>
+              <p className="mt-0.5 text-warning">{errorDetails}</p>
             </div>
           </div>
         )}
@@ -198,12 +198,12 @@ export function CourseMaterialsQA({
         {errorType === "generic" && (
           <div
             data-testid="generic-error-state"
-            className="rounded-lg border border-red-500/30 bg-red-500/10 p-3.5 flex items-start gap-3 text-red-300 text-xs sm:text-sm"
+            className="rounded-lg border border-red-500/30 bg-red-500/10 p-3.5 flex items-start gap-3 text-destructive text-xs sm:text-sm"
           >
-            <AlertCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-red-200">Request Error</p>
-              <p className="mt-0.5 text-red-300/90">{errorDetails}</p>
+              <p className="font-semibold text-destructive">Request Error</p>
+              <p className="mt-0.5 text-destructive">{errorDetails}</p>
             </div>
           </div>
         )}
@@ -212,13 +212,13 @@ export function CourseMaterialsQA({
         {!loading && isNoEvidence && answerData && (
           <div
             data-testid="no-evidence-state"
-            className="rounded-lg border border-zinc-700/60 bg-zinc-800/30 p-4 space-y-2"
+            className="rounded-lg border border-border bg-muted p-4 space-y-2"
           >
-            <div className="flex items-center gap-2 text-zinc-300 font-medium text-sm">
-              <AlertCircle className="h-4 w-4 text-amber-400 shrink-0" />
+            <div className="flex items-center gap-2 text-muted-foreground font-medium text-sm">
+              <AlertCircle className="h-4 w-4 text-warning shrink-0" />
               <span>Insufficient Evidence</span>
             </div>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               {answerData.answer}
             </p>
           </div>
@@ -228,7 +228,7 @@ export function CourseMaterialsQA({
         {!loading && answerData && !isNoEvidence && (
           <div data-testid="answer-state" className="space-y-4 pt-1">
             <div className="rounded-lg border border-border bg-card/60 p-4 space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-400">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Answer:</span>
               </div>
@@ -252,7 +252,7 @@ export function CourseMaterialsQA({
                       className="rounded-md border border-border/80 bg-muted/40 p-3 text-xs space-y-1"
                     >
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="font-semibold text-indigo-400">
+                        <p className="font-semibold text-primary">
                           [{c.citationNumber}]{" "}
                           <span className="text-foreground">
                             {c.title || c.fileName || "Course Document"}

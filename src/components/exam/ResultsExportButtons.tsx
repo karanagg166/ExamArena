@@ -49,7 +49,7 @@ export function ResultsExportButtons({ examId, examName, rows }: ResultsExportBu
         size="sm"
         onClick={() => exportServer("excel")}
         disabled={empty || busy !== null}
-        className="flex items-center gap-1.5 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+        className="flex items-center gap-1.5 border-emerald-500/40 text-success hover:bg-success-soft"
       >
         {busy === "excel" ? <Loader2 size={15} className="animate-spin" /> : <FileSpreadsheet size={15} />}
         Export Excel
@@ -59,7 +59,7 @@ export function ResultsExportButtons({ examId, examName, rows }: ResultsExportBu
         size="sm"
         onClick={() => exportServer("pdf")}
         disabled={empty || busy !== null}
-        className="flex items-center gap-1.5 border-blue-500/40 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30"
+        className="flex items-center gap-1.5 border-blue-500/40 text-primary hover:bg-info-soft"
       >
         {busy === "pdf" ? <Loader2 size={15} className="animate-spin" /> : <FileText size={15} />}
         Export PDF

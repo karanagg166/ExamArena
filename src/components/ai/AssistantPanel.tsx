@@ -93,7 +93,7 @@ export function AssistantPanel({ context }: { context?: ChatScope }) {
       className="fixed right-2 bottom-20 z-50 flex max-h-[75vh] w-[calc(100vw-1rem)] max-w-md flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--background)] shadow-2xl md:right-6 md:bottom-6"
     >
       <header className="flex items-center gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
-        <Sparkles className="size-4 text-indigo-400" aria-hidden />
+        <Sparkles className="size-4 text-primary" aria-hidden />
         <h2 className="flex-1 text-sm font-semibold text-[var(--text-primary)]">AI assistant</h2>
         <label className="sr-only" htmlFor="ai-agent-select">Assistant</label>
         <select

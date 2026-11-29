@@ -130,7 +130,7 @@ export default function ExamResultsLeaderboardPage() {
     return (
       <div className="page-shell flex items-center justify-center min-h-[60vh]">
         <div className="flex flex-col items-center gap-4">
-          <Spinner className="h-10 w-10 text-indigo-600 border-4" />
+          <Spinner className="h-10 w-10 text-primary border-4" />
           <p className="text-[var(--text-muted)] animate-pulse">Loading exam results...</p>
         </div>
       </div>
@@ -141,7 +141,7 @@ export default function ExamResultsLeaderboardPage() {
     return (
       <div className="page-shell">
         <GlassCard className="max-w-xl mx-auto p-8 text-center space-y-4">
-          <p className="text-red-500 font-bold">{error || "Exam not found"}</p>
+          <p className="text-destructive font-bold">{error || "Exam not found"}</p>
           <Button onClick={() => router.push("/teacher/exams")} variant="secondary">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to My Exams
           </Button>
@@ -172,39 +172,39 @@ export default function ExamResultsLeaderboardPage() {
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <GlassCard padding="md" className="space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
+            <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-xs font-semibold uppercase">Total Attempts</span>
-              <Users size={18} className="text-indigo-500" />
+              <Users size={18} className="text-primary" />
             </div>
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{stats.total}</p>
+            <p className="text-2xl font-bold text-foreground">{stats.total}</p>
           </GlassCard>
 
           <GlassCard padding="md" className="space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
+            <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-xs font-semibold uppercase">Average Score</span>
-              <TrendingUp size={18} className="text-emerald-500" />
+              <TrendingUp size={18} className="text-success" />
             </div>
-            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-              {stats.avg} <span className="text-xs font-normal text-slate-400">/ {exam.maxMarks}</span>
+            <p className="text-2xl font-bold text-foreground">
+              {stats.avg} <span className="text-xs font-normal text-muted-foreground">/ {exam.maxMarks}</span>
             </p>
           </GlassCard>
 
           <GlassCard padding="md" className="space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
+            <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-xs font-semibold uppercase">Highest Mark</span>
-              <Award size={18} className="text-amber-500" />
+              <Award size={18} className="text-warning" />
             </div>
-            <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-              {stats.highest} <span className="text-xs font-normal text-slate-400">/ {exam.maxMarks}</span>
+            <p className="text-2xl font-bold text-warning">
+              {stats.highest} <span className="text-xs font-normal text-muted-foreground">/ {exam.maxMarks}</span>
             </p>
           </GlassCard>
 
           <GlassCard padding="md" className="space-y-1">
-            <div className="flex items-center justify-between text-slate-400">
+            <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-xs font-semibold uppercase">Pass Rate</span>
-              <CheckCircle2 size={18} className="text-blue-500" />
+              <CheckCircle2 size={18} className="text-primary" />
             </div>
-            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.passRate}%</p>
+            <p className="text-2xl font-bold text-primary">{stats.passRate}%</p>
           </GlassCard>
         </div>
 
@@ -221,13 +221,13 @@ export default function ExamResultsLeaderboardPage() {
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
             <div className="relative max-w-sm w-full">
-              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 placeholder="Search student or roll number..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-10 pr-4 py-2 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
@@ -239,7 +239,7 @@ export default function ExamResultsLeaderboardPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   statusFilter === "ALL"
                     ? "bg-indigo-600 text-white"
-                    : "bg-slate-800/60 text-slate-400 hover:text-slate-200"
+                    : "bg-muted text-muted-foreground hover:text-slate-200"
                 }`}
               >
                 All ({results.length})
@@ -250,7 +250,7 @@ export default function ExamResultsLeaderboardPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   statusFilter === "DISTINCTION"
                     ? "bg-emerald-600 text-white"
-                    : "bg-slate-800/60 text-slate-400 hover:text-slate-200"
+                    : "bg-muted text-muted-foreground hover:text-slate-200"
                 }`}
               >
                 ≥ 80%
@@ -261,7 +261,7 @@ export default function ExamResultsLeaderboardPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   statusFilter === "PASSED"
                     ? "bg-blue-600 text-white"
-                    : "bg-slate-800/60 text-slate-400 hover:text-slate-200"
+                    : "bg-muted text-muted-foreground hover:text-slate-200"
                 }`}
               >
                 Passed (≥40%)
@@ -272,7 +272,7 @@ export default function ExamResultsLeaderboardPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   statusFilter === "FAILED"
                     ? "bg-red-600 text-white"
-                    : "bg-slate-800/60 text-slate-400 hover:text-slate-200"
+                    : "bg-muted text-muted-foreground hover:text-slate-200"
                 }`}
               >
                 Failed (&lt;40%)
@@ -284,7 +284,7 @@ export default function ExamResultsLeaderboardPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-300"
+              className="px-3 py-2 rounded-xl border border-border bg-card text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 text-muted-foreground"
             >
               <option value="RANK_ASC">Sort: Rank (High to Low)</option>
               <option value="SCORE_DESC">Sort: Marks (Highest First)</option>
@@ -293,7 +293,7 @@ export default function ExamResultsLeaderboardPage() {
               <option value="ROLL_ASC">Sort: Roll Number (A-Z)</option>
             </select>
 
-            <span className="text-xs font-medium text-slate-400 shrink-0">
+            <span className="text-xs font-medium text-muted-foreground shrink-0">
               Showing {filteredResults.length} of {results.length} students
             </span>
           </div>
@@ -302,22 +302,22 @@ export default function ExamResultsLeaderboardPage() {
         {/* Results Leaderboard Table */}
         {filteredResults.length === 0 ? (
           <GlassCard padding="lg" className="text-center py-16 space-y-3">
-            <Users size={40} className="mx-auto text-slate-300 dark:text-slate-600" />
-            <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300">
+            <Users size={40} className="mx-auto text-muted-foreground" />
+            <h3 className="text-lg font-semibold text-foreground">
               {results.length === 0 ? "No Submissions Yet" : "No Matching Students Found"}
             </h3>
-            <p className="text-sm text-slate-500 max-w-md mx-auto">
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">
               {results.length === 0
                 ? "Students enrolled in your school will appear on this leaderboard once they submit their exam."
                 : "Try adjusting your search query."}
             </p>
           </GlassCard>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold uppercase text-slate-500">
+                  <tr className="border-b border-border bg-muted text-xs font-semibold uppercase text-muted-foreground">
                     <th className="py-3.5 px-4 text-center w-16">Rank</th>
                     <th className="py-3.5 px-4">Student Name</th>
                     <th className="py-3.5 px-4">Roll Number</th>
@@ -327,41 +327,41 @@ export default function ExamResultsLeaderboardPage() {
                     <th className="py-3.5 px-4 text-right">Submission</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                <tbody className="divide-y divide-border text-sm">
                   {filteredResults.map((row) => (
-                    <tr key={row.studentId || row.rank} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <tr key={row.studentId || row.rank} className="hover:bg-muted transition-colors">
                       <td className="py-3.5 px-4 text-center">
                         <span
                           className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${
                             row.rank === 1
-                              ? "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 shadow-sm"
+                              ? "bg-warning-soft text-warning shadow-sm"
                               : row.rank === 2
-                              ? "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200"
+                              ? "bg-[var(--surface-3)] text-foreground"
                               : row.rank === 3
-                              ? "bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-400"
-                              : "text-slate-500"
+                              ? "bg-warning-soft text-warning"
+                              : "text-muted-foreground"
                           }`}
                         >
                           {row.rank}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="py-3.5 px-4 font-semibold text-foreground">
                         {row.studentName}
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-300">
+                      <td className="py-3.5 px-4 font-mono text-muted-foreground">
                         {row.rollNo || "—"}
                       </td>
-                      <td className="py-3.5 px-4 text-center font-bold text-slate-900 dark:text-slate-100">
-                        {row.marksObtained} <span className="text-slate-400 font-normal">/ {row.maxMarks}</span>
+                      <td className="py-3.5 px-4 text-center font-bold text-foreground">
+                        {row.marksObtained} <span className="text-muted-foreground font-normal">/ {row.maxMarks}</span>
                       </td>
                       <td className="py-3.5 px-4 text-center">
                         <span
                           className={`font-semibold ${
                             row.percentage >= 80
-                              ? "text-emerald-600 dark:text-emerald-400"
+                              ? "text-success"
                               : row.percentage >= 50
-                              ? "text-amber-600 dark:text-amber-400"
-                              : "text-red-600 dark:text-red-400"
+                              ? "text-warning"
+                              : "text-destructive"
                           }`}
                         >
                           {row.percentage}%
@@ -386,7 +386,7 @@ export default function ExamResultsLeaderboardPage() {
                       <td className="py-3.5 px-4 text-right">
                         {row.attemptId && ["SUBMITTED", "GRADED", "EXPIRED"].includes(row.status) ? (
                           <Link href={`/teacher/exams/${examId}/results/${row.attemptId}`}>
-                            <Button variant="ghost" size="sm" className="text-indigo-600 hover:text-indigo-800">
+                            <Button variant="ghost" size="sm" className="text-primary hover:text-primary">
                               Review answers <ChevronRight size={14} className="ml-1" />
                             </Button>
                           </Link>

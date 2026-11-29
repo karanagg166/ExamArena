@@ -169,8 +169,8 @@ export function QuestionImportReview({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-indigo-400" />
-              <h3 className="text-lg font-bold text-white">
+              <FileText className="w-5 h-5 text-primary" />
+              <h3 className="text-lg font-bold text-foreground">
                 {paperTitle || importData.originalFileName}
               </h3>
             </div>
@@ -192,11 +192,11 @@ export function QuestionImportReview({
         {/* ── Blocking Warnings Banner ── */}
         {reviewStats.hasBlockingIssues && (
           <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-2">
-            <div className="flex items-center gap-2 text-amber-400 font-semibold text-sm">
+            <div className="flex items-center gap-2 text-warning font-semibold text-sm">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               Action required before confirming import:
             </div>
-            <ul className="text-xs text-amber-300/90 list-disc list-inside space-y-1">
+            <ul className="text-xs text-warning list-disc list-inside space-y-1">
               {reviewStats.unknownTypeCount > 0 && (
                 <li>
                   {reviewStats.unknownTypeCount} question(s) have UNKNOWN type. Please assign a valid question type.
@@ -212,7 +212,7 @@ export function QuestionImportReview({
         )}
 
         {error && (
-          <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-2">
+          <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-destructive text-sm flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -244,7 +244,7 @@ export function QuestionImportReview({
               {/* Question Header */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-bold text-white text-sm bg-[var(--surface-3)] px-2.5 py-1 rounded-lg">
+                  <span className="font-bold text-foreground text-sm bg-[var(--surface-3)] px-2.5 py-1 rounded-lg">
                     Q{q.question_number || idx + 1}
                   </span>
 
@@ -263,7 +263,7 @@ export function QuestionImportReview({
                       Missing Marks ⚠
                     </Badge>
                   ) : (
-                    <span className="text-xs font-semibold text-zinc-300">
+                    <span className="text-xs font-semibold text-muted-foreground">
                       {q.marks} Marks
                     </span>
                   )}
@@ -306,7 +306,7 @@ export function QuestionImportReview({
                     variant="ghost"
                     size="sm"
                     onClick={() => removeQuestion(idx)}
-                    className="h-8 w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                    className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-red-500/10"
                     aria-label="Delete question"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -316,7 +316,7 @@ export function QuestionImportReview({
 
               {/* Question Warnings if any */}
               {q.warnings && q.warnings.length > 0 && (
-                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300">
+                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-warning">
                   {q.warnings.join("; ")}
                 </div>
               )}
@@ -425,7 +425,7 @@ export function QuestionImportReview({
                           variant="ghost"
                           size="sm"
                           onClick={() => addOption(idx)}
-                          className="h-7 text-xs text-indigo-400 hover:text-indigo-300"
+                          className="h-7 text-xs text-primary hover:text-primary"
                         >
                           <Plus className="w-3.5 h-3.5 mr-1" /> Add Option
                         </Button>
@@ -434,7 +434,7 @@ export function QuestionImportReview({
                       <div className="space-y-2">
                         {q.options.map((opt, optIdx) => (
                           <div key={optIdx} className="flex items-center gap-2">
-                            <span className="w-7 text-center font-bold text-xs text-zinc-400 bg-[var(--surface-2)] py-1.5 rounded-lg border border-[var(--border-subtle)] shrink-0">
+                            <span className="w-7 text-center font-bold text-xs text-muted-foreground bg-[var(--surface-2)] py-1.5 rounded-lg border border-[var(--border-subtle)] shrink-0">
                               {opt.label || String.fromCharCode(65 + optIdx)}
                             </span>
                             <Input
@@ -451,7 +451,7 @@ export function QuestionImportReview({
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => removeOption(idx, optIdx)}
-                                className="h-8 w-8 p-0 text-zinc-500 hover:text-red-400"
+                                className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </Button>
@@ -471,7 +471,7 @@ export function QuestionImportReview({
           type="button"
           variant="outline"
           onClick={addQuestion}
-          className="w-full border-dashed border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-white"
+          className="w-full border-dashed border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-foreground"
         >
           <Plus className="w-4 h-4 mr-2" /> Add Question to Paper
         </Button>

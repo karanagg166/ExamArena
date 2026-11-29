@@ -263,7 +263,7 @@ export function QuestionImportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 animate-fade-in">
       <div
         className={`w-full bg-[#10121a] border border-[var(--border-subtle)] rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all ${
           step === "REVIEW" ? "max-w-4xl max-h-[90vh]" : "max-w-xl max-h-[85vh]"
@@ -272,11 +272,11 @@ export function QuestionImportModal({
         {/* ── Modal Header ─────────────────────────────────────────────────── */}
         <div className="flex items-center justify-between p-5 border-b border-[var(--border-subtle)] bg-[var(--surface-1)]">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400">
+            <div className="p-2 rounded-lg bg-indigo-500/10 text-primary">
               <FileUp className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-bold text-foreground">
                 {step === "REVIEW"
                   ? "Review Extracted Questions"
                   : step === "PROCESSING"
@@ -296,7 +296,7 @@ export function QuestionImportModal({
           <button
             onClick={onClose}
             disabled={isConfirming}
-            className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-[var(--surface-2)] transition-colors"
+            className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--surface-2)] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -308,14 +308,14 @@ export function QuestionImportModal({
           {step === "UPLOAD" && (
             <div className="space-y-6">
               {uploadError && (
-                <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex flex-col gap-2.5">
+                <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-destructive text-sm flex flex-col gap-2.5">
                   <div className="flex items-start gap-2.5">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{uploadError}</span>
                   </div>
                   {activeImportId && (
                     <div className="flex items-center justify-between pt-2 border-t border-red-500/20">
-                      <span className="text-xs text-red-300">
+                      <span className="text-xs text-destructive">
                         File is saved on the server. You can retry processing directly.
                       </span>
                       <Button
@@ -323,7 +323,7 @@ export function QuestionImportModal({
                         size="sm"
                         variant="outline"
                         onClick={handleRetry}
-                        className="text-xs h-8 border-red-500/30 text-red-300 hover:bg-red-500/20"
+                        className="text-xs h-8 border-red-500/30 text-destructive hover:bg-red-500/20"
                       >
                         <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
                         Retry Processing
@@ -356,13 +356,13 @@ export function QuestionImportModal({
                   onChange={(e) => handleFileChange(e.target.files?.[0])}
                 />
 
-                <div className="w-14 h-14 rounded-full bg-indigo-600/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-3 shadow-glow">
+                <div className="w-14 h-14 rounded-full bg-indigo-600/10 border border-indigo-500/20 flex items-center justify-center text-primary mb-3 shadow-glow">
                   <Upload className="w-6 h-6" />
                 </div>
 
                 {selectedFile ? (
                   <div className="text-center space-y-1">
-                    <p className="font-semibold text-white text-sm">
+                    <p className="font-semibold text-foreground text-sm">
                       {selectedFile.name}
                     </p>
                     <p className="text-xs text-[var(--text-muted)]">
@@ -371,7 +371,7 @@ export function QuestionImportModal({
                   </div>
                 ) : (
                   <div className="text-center space-y-1">
-                    <p className="font-semibold text-white text-sm">
+                    <p className="font-semibold text-foreground text-sm">
                       Click to upload or drag & drop paper
                     </p>
                     <p className="text-xs text-[var(--text-dimmed)]">
@@ -383,7 +383,7 @@ export function QuestionImportModal({
 
               {/* Upload Tips */}
               <div className="p-4 rounded-xl bg-[var(--surface-2)]/50 border border-[var(--border-subtle)] space-y-1 text-xs text-[var(--text-muted)]">
-                <p className="font-semibold text-zinc-300">Phase 1 AI Import Guidelines:</p>
+                <p className="font-semibold text-muted-foreground">Phase 1 AI Import Guidelines:</p>
                 <ul className="list-disc list-inside space-y-0.5 text-[11px]">
                   <li>Digital PDFs with selectable text yield the best extraction accuracy.</li>
                   <li>Questions will be parsed into editable drafts for your explicit review.</li>
@@ -411,11 +411,11 @@ export function QuestionImportModal({
           {/* STEP 2: PROCESSING */}
           {step === "PROCESSING" && (
             <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-indigo-600/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 animate-pulse">
+              <div className="w-16 h-16 rounded-full bg-indigo-600/10 border border-indigo-500/30 flex items-center justify-center text-primary animate-pulse">
                 <Loader2 className="w-8 h-8 animate-spin" />
               </div>
               <div className="space-y-1.5 max-w-sm">
-                <h3 className="font-bold text-white text-base">
+                <h3 className="font-bold text-foreground text-base">
                   Analyzing Question Paper...
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">
@@ -441,11 +441,11 @@ export function QuestionImportModal({
           {/* STEP 4: SUCCESS */}
           {step === "SUCCESS" && (
             <div className="py-12 flex flex-col items-center justify-center text-center space-y-4 animate-fade-in">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-success">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-bold text-white text-lg">
+                <h3 className="font-bold text-foreground text-lg">
                   Questions Imported Successfully!
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">

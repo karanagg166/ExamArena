@@ -122,7 +122,7 @@ export function TeacherAttemptReview({
       <div className="max-w-6xl mx-auto space-y-5">
         <Link
           href={`/teacher/exams/${examId}/results`}
-          className="text-indigo-500"
+          className="text-primary"
         >
           Back to exam results
         </Link>

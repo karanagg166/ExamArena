@@ -68,13 +68,13 @@ export default function StudentsPage() {
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted">
       {/* Header */}
-      <div className="border-b border-gray-200 bg-white px-6 py-5">
+      <div className="border-b border-border bg-card px-6 py-5">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Students</h1>
-            <p className="mt-0.5 text-sm text-gray-500">
+            <h1 className="text-2xl font-bold text-foreground">Students</h1>
+            <p className="mt-0.5 text-sm text-muted-foreground">
               {loading
                 ? "Searching…"
                 : `${students.length} student${students.length !== 1 ? "s" : ""} found`}
@@ -83,7 +83,7 @@ export default function StudentsPage() {
           <button
             id="students-filter-toggle"
             onClick={() => setFiltersOpen((o) => !o)}
-            className="flex items-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200"
+            className="flex items-center gap-2 rounded-lg bg-muted px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-[var(--surface-3)]"
           >
             <FilterIcon />
             Filters
@@ -99,7 +99,7 @@ export default function StudentsPage() {
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6">
         {/* Filter panel */}
         {filtersOpen && (
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               <FilterInput
                 id="filter-name"
@@ -139,11 +139,11 @@ export default function StudentsPage() {
             </div>
 
             {activeFilterCount > 0 && (
-              <div className="mt-4 flex justify-end border-t border-gray-100 pt-4">
+              <div className="mt-4 flex justify-end border-t border-border pt-4">
                 <button
                   id="students-filter-reset"
                   onClick={handleReset}
-                  className="text-sm font-medium text-red-500 transition-colors hover:text-red-700"
+                  className="text-sm font-medium text-destructive transition-colors hover:text-destructive"
                 >
                   Clear all filters
                 </button>
@@ -163,16 +163,16 @@ export default function StudentsPage() {
 
         {/* Error */}
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+          <div className="rounded-xl border border-red-500/30 bg-danger-soft px-5 py-4 text-sm text-destructive">
             {error}
           </div>
         )}
 
         {/* Empty state */}
         {!loading && !error && students.length === 0 && (
-          <div className="py-20 text-center text-gray-400">
+          <div className="py-20 text-center text-muted-foreground">
             <p className="mb-3 text-4xl">🎓</p>
-            <p className="text-lg font-medium text-gray-600">
+            <p className="text-lg font-medium text-muted-foreground">
               No students found
             </p>
             <p className="mt-1 text-sm">Try adjusting your filters</p>
@@ -215,7 +215,7 @@ function FilterInput({
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={id}
-        className="text-xs font-medium uppercase tracking-wide text-gray-500"
+        className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
       >
         {label}
       </label>
@@ -226,7 +226,7 @@ function FilterInput({
         value={value}
         onKeyDown={isNumeric ? blockNonDigits : undefined}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-800 placeholder:text-gray-400 transition focus:border-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        className="h-10 rounded-lg border border-border bg-muted px-3 text-sm text-foreground placeholder:text-muted-foreground transition focus:border-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500"
       />
     </div>
   );
@@ -234,16 +234,16 @@ function FilterInput({
 
 function SkeletonCard() {
   return (
-    <div className="animate-pulse space-y-3 rounded-2xl border border-gray-100 bg-white p-5">
+    <div className="animate-pulse space-y-3 rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-full bg-gray-200" />
+        <div className="h-10 w-10 rounded-full bg-[var(--surface-3)]" />
         <div className="flex-1 space-y-1.5">
-          <div className="h-4 w-2/3 rounded bg-gray-200" />
-          <div className="h-3 w-1/2 rounded bg-gray-100" />
+          <div className="h-4 w-2/3 rounded bg-[var(--surface-3)]" />
+          <div className="h-3 w-1/2 rounded bg-muted" />
         </div>
-        <div className="h-6 w-16 rounded-full bg-gray-200" />
+        <div className="h-6 w-16 rounded-full bg-[var(--surface-3)]" />
       </div>
-      <div className="h-3 w-1/3 rounded bg-gray-100" />
+      <div className="h-3 w-1/3 rounded bg-muted" />
     </div>
   );
 }

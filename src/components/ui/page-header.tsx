@@ -8,7 +8,10 @@ interface PageHeaderProps {
   subtitle?: string;
   /** Optional alias for subtitle (for flexibility) */
   description?: string;
-  /** Optional overline text (small label above title) */
+  /**
+   * @deprecated Kicker labels above titles are no longer rendered: the title
+   * carries the page on its own. Kept so existing call sites compile.
+   */
   overline?: string;
   /** Right-side actions (buttons, badges, etc.) */
   actions?: React.ReactNode;
@@ -20,7 +23,6 @@ export function PageHeader({
   title,
   subtitle,
   description,
-  overline,
   actions,
   className,
 }: PageHeaderProps) {
@@ -29,33 +31,16 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
-        className
+        "flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between",
+        className,
       )}
     >
-      <div className="space-y-1">
-        {overline && (
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {overline}
-          </p>
-        )}
-
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">
-          {title}
-        </h1>
-
-        {text && (
-          <p className="text-muted-foreground text-sm sm:text-base">
-            {text}
-          </p>
-        )}
+      <div className="min-w-0 space-y-1.5">
+        <h1 className="page-title">{title}</h1>
+        {text && <p className="page-subtitle mt-0">{text}</p>}
       </div>
 
-      {actions && (
-        <div className="flex shrink-0 items-center gap-2">
-          {actions}
-        </div>
-      )}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }

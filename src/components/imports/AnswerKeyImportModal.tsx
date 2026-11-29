@@ -277,23 +277,23 @@ export function AnswerKeyImportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
       <div
         className={`relative w-full bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 flex flex-col ${
           step === "REVIEW" ? "max-w-4xl max-h-[90vh]" : "max-w-xl"
         }`}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-primary flex items-center justify-center font-bold">
               <FileCheck className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 text-base">
+              <h3 className="font-semibold text-foreground text-base">
                 Import Answer Key & Rubric
               </h3>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-muted-foreground">
                 AI extraction & deterministic question mapping
               </p>
             </div>
@@ -301,7 +301,7 @@ export function AnswerKeyImportModal({
           <button
             onClick={onClose}
             disabled={step === "PROCESSING" || isConfirming}
-            className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-1 rounded-lg transition-colors disabled:opacity-50"
+            className="text-muted-foreground hover:text-muted-foreground p-1 rounded-lg transition-colors disabled:opacity-50"
           >
             <X className="w-5 h-5" />
           </button>
@@ -323,7 +323,7 @@ export function AnswerKeyImportModal({
                     ? "border-indigo-500 bg-indigo-500/5"
                     : selectedFile
                     ? "border-emerald-500/50 bg-emerald-500/5"
-                    : "border-zinc-300 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-900/50"
+                    : "border-border hover:border-input bg-muted"
                 }`}
               >
                 <input
@@ -335,42 +335,42 @@ export function AnswerKeyImportModal({
                 />
 
                 <div className="flex flex-col items-center justify-center space-y-2">
-                  <div className="p-3 bg-white dark:bg-zinc-800 rounded-full shadow-sm text-zinc-500">
+                  <div className="p-3 bg-card rounded-full shadow-sm text-muted-foreground">
                     {selectedFile ? (
-                      <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+                      <CheckCircle2 className="w-6 h-6 text-success" />
                     ) : (
-                      <Upload className="w-6 h-6 text-indigo-500" />
+                      <Upload className="w-6 h-6 text-primary" />
                     )}
                   </div>
                   <div className="text-sm">
                     {selectedFile ? (
-                      <span className="font-semibold text-zinc-800 dark:text-zinc-200">
+                      <span className="font-semibold text-foreground">
                         {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
                       </span>
                     ) : (
                       <>
-                        <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                        <span className="font-semibold text-primary">
                           Click to upload
                         </span>{" "}
-                        <span className="text-zinc-500">or drag and drop</span>
+                        <span className="text-muted-foreground">or drag and drop</span>
                       </>
                     )}
                   </div>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-muted-foreground">
                     PDF, PNG, JPG or JPEG (Max 15MB)
                   </p>
                 </div>
               </div>
 
               {uploadError && (
-                <div className="p-3 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/40 rounded-lg flex flex-col gap-2 text-xs text-rose-700 dark:text-rose-300">
+                <div className="p-3 bg-danger-soft border border-rose-500/30 rounded-lg flex flex-col gap-2 text-xs text-destructive">
                   <div className="flex items-start gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{uploadError}</span>
                   </div>
                   {activeImportId && (
-                    <div className="flex items-center justify-between pt-2 border-t border-rose-200 dark:border-rose-800/40">
-                      <span className="text-[11px] text-rose-600 dark:text-rose-400">
+                    <div className="flex items-center justify-between pt-2 border-t border-rose-500/30">
+                      <span className="text-[11px] text-destructive">
                         Uploaded answer key is preserved on server.
                       </span>
                       <Button
@@ -378,7 +378,7 @@ export function AnswerKeyImportModal({
                         size="sm"
                         variant="outline"
                         onClick={handleRetry}
-                        className="text-xs h-7 border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/30"
+                        className="text-xs h-7 border-rose-500/30 text-destructive hover:bg-danger-soft"
                       >
                         <RefreshCw className="w-3 h-3 mr-1" />
                         Retry Processing
@@ -388,8 +388,8 @@ export function AnswerKeyImportModal({
                 </div>
               )}
 
-              <div className="bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-800/30 rounded-lg p-3 text-xs text-zinc-600 dark:text-zinc-400">
-                <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+              <div className="bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-800/30 rounded-lg p-3 text-xs text-muted-foreground">
+                <span className="font-semibold text-primary">
                   How Answer Key Import works:
                 </span>
                 <ol className="list-decimal list-inside mt-1 space-y-1">
@@ -419,20 +419,20 @@ export function AnswerKeyImportModal({
           {step === "PROCESSING" && (
             <div className="py-12 flex flex-col items-center justify-center space-y-4 text-center">
               <div className="relative">
-                <div className="w-16 h-16 rounded-full border-4 border-indigo-100 dark:border-indigo-950 border-t-indigo-600 animate-spin flex items-center justify-center" />
-                <FileCheck className="w-6 h-6 text-indigo-600 absolute inset-0 m-auto" />
+                <div className="w-16 h-16 rounded-full border-4 border-indigo-500/30 border-t-indigo-600 animate-spin flex items-center justify-center" />
+                <FileCheck className="w-6 h-6 text-primary absolute inset-0 m-auto" />
               </div>
 
               <div className="space-y-1">
-                <h4 className="font-semibold text-zinc-900 dark:text-zinc-100 text-base">
+                <h4 className="font-semibold text-foreground text-base">
                   Analyzing Answer Key...
                 </h4>
-                <p className="text-xs text-zinc-500 max-w-sm">
+                <p className="text-xs text-muted-foreground max-w-sm">
                   Extracting solutions, option keys, and marking rubrics with Cohere AI, then mapping to exam questions.
                 </p>
               </div>
 
-              <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-mono">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
                 <Loader2 className="w-3 h-3 animate-spin" />
                 Status: {importData?.status || "PROCESSING"}
               </div>
@@ -456,16 +456,16 @@ export function AnswerKeyImportModal({
           {/* ── STEP 4: SUCCESS ───────────────────────────────────────── */}
           {step === "SUCCESS" && (
             <div className="py-8 flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-success flex items-center justify-center">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <div className="space-y-1">
-                <h4 className="font-semibold text-zinc-900 dark:text-zinc-100 text-lg">
+                <h4 className="font-semibold text-foreground text-lg">
                   Answer Key Successfully Applied!
                 </h4>
-                <p className="text-xs text-zinc-500 max-w-sm">
+                <p className="text-xs text-muted-foreground max-w-sm">
                   Successfully updated answer keys, model answers, and rubrics on{" "}
-                  <span className="font-semibold text-zinc-800 dark:text-zinc-200">
+                  <span className="font-semibold text-foreground">
                     {updatedCount} question{updatedCount === 1 ? "" : "s"}
                   </span>.
                 </p>

@@ -44,8 +44,8 @@ export default function SignupPrincipalPage() {
   // ❌ No teacher profile — block them
   if (status === "not_found") {
     return (
-      <div className="page-shell flex min-h-screen items-center justify-center text-white">
-        <Card className="w-full max-w-xl shadow-2xl shadow-indigo-950/20">
+      <div className="page-shell flex min-h-screen items-center justify-center text-foreground">
+        <Card className="w-full max-w-xl shadow-2xl">
           <CardHeader className="text-center">
             <Badge
               variant="danger"
@@ -56,8 +56,8 @@ export default function SignupPrincipalPage() {
             <CardTitle className="mt-2 text-2xl">Principal Account</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="mb-6 space-y-2 rounded-xl border border-red-500/20 bg-red-500/10 p-5 text-left text-sm text-red-200">
-              <p className="font-semibold text-red-300">
+            <div className="mb-6 space-y-2 rounded-xl border border-red-500/20 bg-red-500/10 p-5 text-left text-sm text-destructive">
+              <p className="font-semibold text-destructive">
                 Teacher Profile Required
               </p>
               <p>
@@ -83,8 +83,8 @@ export default function SignupPrincipalPage() {
 
   // ✅ Has teacher profile — show school options
   return (
-    <div className="page-shell flex min-h-screen items-center justify-center text-white">
-      <Card className="w-full max-w-xl shadow-2xl shadow-indigo-950/20">
+    <div className="page-shell flex min-h-screen items-center justify-center text-foreground">
+      <Card className="w-full max-w-xl shadow-2xl">
         <CardHeader className="text-center">
           <Badge className="mx-auto uppercase tracking-widest">
             Step 2 of 2
@@ -109,7 +109,7 @@ export default function SignupPrincipalPage() {
                 <span className="block text-base font-bold">
                   Create a New School
                 </span>
-                <span className="text-sm font-normal text-indigo-100/80">
+                <span className="text-sm font-normal text-primary">
                   Register a new school and become its principal.
                 </span>
               </span>
@@ -128,7 +128,7 @@ export default function SignupPrincipalPage() {
                 <span className="block text-base font-bold">
                   Join an Existing School
                 </span>
-                <span className="text-sm font-normal text-zinc-400">
+                <span className="text-sm font-normal text-muted-foreground">
                   Use a school code to join as principal.
                 </span>
               </span>

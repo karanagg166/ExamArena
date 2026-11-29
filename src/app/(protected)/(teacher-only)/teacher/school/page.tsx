@@ -48,13 +48,13 @@ export default function TeacherSchoolPage() {
       <div className="page-shell py-12">
         <div className="max-w-3xl mx-auto space-y-8 animate-fade-in-up">
           <div className="text-center space-y-3">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-primary">
               <Building2 className="h-8 w-8" />
             </div>
-            <h2 className="text-3xl font-bold text-slate-800 dark:text-white">
+            <h2 className="text-3xl font-bold text-foreground">
               No School Associated Yet
             </h2>
-            <p className="text-sm text-slate-600 dark:text-zinc-400 max-w-lg mx-auto">
+            <p className="text-sm text-muted-foreground max-w-lg mx-auto">
               You are currently not connected to any school. You can join an existing school as a teacher or become a Principal to start your own school.
             </p>
           </div>
@@ -63,13 +63,13 @@ export default function TeacherSchoolPage() {
             {/* Card 1: Join School */}
             <GlassCard className="p-6 flex flex-col justify-between space-y-6 border-[var(--border-subtle)] hover:border-indigo-500/40 transition-all">
               <div className="space-y-3">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-muted text-muted-foreground border border-border">
                   Teacher Option
                 </span>
-                <h3 className="text-xl font-bold text-slate-800 dark:text-white">
+                <h3 className="text-xl font-bold text-foreground">
                   Join Existing School
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-zinc-400">
+                <p className="text-sm text-muted-foreground">
                   Submit a teacher join request to an existing school principal to be assigned to classes and subjects.
                 </p>
               </div>
@@ -96,13 +96,13 @@ export default function TeacherSchoolPage() {
             {/* Card 2: Become Principal & Start School */}
             <GlassCard className="p-6 flex flex-col justify-between space-y-6 border-indigo-500/30 bg-gradient-to-b from-indigo-950/20 to-zinc-950/40 hover:border-indigo-500/60 transition-all">
               <div className="space-y-3">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-primary border border-indigo-500/30">
                   Principal Role
                 </span>
-                <h3 className="text-xl font-bold text-slate-800 dark:text-white">
+                <h3 className="text-xl font-bold text-foreground">
                   Become a Principal & Start School
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-zinc-400">
+                <p className="text-sm text-muted-foreground">
                   Establish your own institution, create classes, invite teachers, and manage school-wide assessments as a Principal.
                 </p>
               </div>
