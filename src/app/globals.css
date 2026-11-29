@@ -11,7 +11,7 @@
    Dark theme is "blackboard": green-black ground, chalk text.
    One accent (ink blue) for actions and selection. Red is reserved for
    errors and the teacher's marking voice; green for success; ochre for
-   warnings. See docs/ui/DESIGN.md for the reasoning.
+   warnings. See docs/UI_REFERENCE.md for the reasoning.
    ═══════════════════════════════════════════════════════ */
 
 :root {
