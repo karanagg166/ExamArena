@@ -38,8 +38,8 @@ export default function TeacherPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[80vh] items-center justify-center bg-gray-50/50 dark:bg-slate-900/50 rounded-xl m-4">
-        <Spinner className="h-10 w-10 text-indigo-600 border-4" />
+      <div className="flex min-h-[80vh] items-center justify-center bg-muted rounded-xl m-4">
+        <Spinner className="h-10 w-10 text-primary border-4" />
       </div>
     );
   }
@@ -47,14 +47,14 @@ export default function TeacherPage() {
   if (error) {
     return (
       <div className="p-8 min-h-[80vh] flex items-center justify-center">
-        <Card className="max-w-md w-full border-red-500/30 shadow-red-500/10 shadow-xl">
+        <Card className="max-w-md w-full border-red-500/30 shadow-xl">
           <CardHeader>
-            <CardTitle className="text-red-500 flex items-center gap-2">
+            <CardTitle className="text-destructive flex items-center gap-2">
               <span>⚠️</span> Unable to load profile
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm text-muted-foreground">
               {error}
             </p>
             <Button
@@ -78,7 +78,7 @@ export default function TeacherPage() {
         <Button
           variant="ghost"
           onClick={() => router.back()}
-          className="text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 flex items-center gap-2 -ml-4"
+          className="text-muted-foreground hover:text-foreground flex items-center gap-2 -ml-4"
         >
           <ArrowLeft size={16} />
           Back

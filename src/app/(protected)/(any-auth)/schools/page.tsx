@@ -188,7 +188,7 @@ export default function SchoolsPage() {
               <div className="mt-4 pt-4 border-t border-border flex justify-end">
                 <button
                   onClick={handleReset}
-                  className="inline-flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400 hover:opacity-80 font-medium transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm text-destructive hover:opacity-80 font-medium transition-colors"
                 >
                   <X className="h-3.5 w-3.5" />
                   Clear all filters
@@ -209,7 +209,7 @@ export default function SchoolsPage() {
 
         {/* Error */}
         {error && (
-          <div className="panel panel-padding border-red-200 dark:border-red-900/30 text-sm text-red-600 dark:text-red-400">
+          <div className="panel panel-padding border-red-500/30 text-sm text-destructive">
             {error}
           </div>
         )}

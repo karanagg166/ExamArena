@@ -62,7 +62,7 @@ export default function ExamDetailViewPage() {
       <Button
         variant="outline"
         onClick={() => router.back()}
-        className="mb-6 hover:bg-white/10"
+        className="mb-6 hover:bg-muted"
       >
         <ArrowLeft className="w-4 h-4 mr-2" /> Back to Discovery
       </Button>
@@ -79,7 +79,7 @@ export default function ExamDetailViewPage() {
             {exam.subject && (
               <Badge
                 variant="neutral"
-                className="px-3 py-1 text-sm border-white/10 uppercase"
+                className="px-3 py-1 text-sm border-border uppercase"
               >
                 {exam.subject.replace("_", " ")}
               </Badge>
@@ -96,7 +96,7 @@ export default function ExamDetailViewPage() {
               <FileText className="w-5 h-5 text-[var(--accent)]" />
               General Instructions
             </h2>
-            <div className="text-[var(--text-secondary)] bg-white/5 p-6 rounded-2xl border border-white/5 whitespace-pre-wrap leading-relaxed">
+            <div className="text-[var(--text-secondary)] bg-muted p-6 rounded-2xl border border-border whitespace-pre-wrap leading-relaxed">
               {exam.instructions ||
                 "No specific instructions provided for this assessment."}
             </div>
@@ -104,8 +104,8 @@ export default function ExamDetailViewPage() {
 
           {/* Question Preview Structure */}
           <section className="space-y-4">
-            <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-2">
-              <HelpCircle className="w-6 h-6 text-violet-400" />
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2 mb-2">
+              <HelpCircle className="w-6 h-6 text-primary" />
               Assessment Structure
             </h2>
             <p className="text-[var(--text-dimmed)] text-sm mb-6">
@@ -120,7 +120,7 @@ export default function ExamDetailViewPage() {
                   <GlassCard
                     key={idx}
                     padding="md"
-                    className="border-white/5 hover:border-[var(--accent)]/30 transition-colors"
+                    className="border-border hover:border-[var(--accent)]/30 transition-colors"
                   >
                     <div className="flex justify-between items-start gap-4">
                       <div className="flex items-start gap-3 w-full">
@@ -167,7 +167,7 @@ export default function ExamDetailViewPage() {
                                     >
                                       <span>{opt.text}</span>
                                       {opt.isCorrect && (
-                                        <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-green-400 opacity-80 shrink-0">
+                                        <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-success opacity-80 shrink-0">
                                           Correct
                                         </span>
                                       )}
@@ -177,8 +177,8 @@ export default function ExamDetailViewPage() {
                             )}
 
                           {ability.can("update", "Exam") && q.explanation && (
-                            <div className="text-xs text-[var(--text-dimmed)] bg-white/5 p-3 rounded-lg border border-white/5 mt-3 leading-relaxed">
-                              <span className="font-semibold text-white/70 block mb-1">
+                            <div className="text-xs text-[var(--text-dimmed)] bg-muted p-3 rounded-lg border border-border mt-3 leading-relaxed">
+                              <span className="font-semibold text-foreground block mb-1">
                                 Explanation / Rubric
                               </span>
                               {q.explanation}
@@ -186,7 +186,7 @@ export default function ExamDetailViewPage() {
                           )}
                         </div>
                       </div>
-                      <div className="px-3 py-1 bg-white/5 rounded-full border border-white/10 text-xs font-semibold text-[var(--text-secondary)] shrink-0 mt-1">
+                      <div className="px-3 py-1 bg-muted rounded-full border border-border text-xs font-semibold text-[var(--text-secondary)] shrink-0 mt-1">
                         {q.marks} Marks
                       </div>
                     </div>
@@ -194,7 +194,7 @@ export default function ExamDetailViewPage() {
                 ))}
 
               {(!exam.questions || exam.questions.length === 0) && (
-                <div className="text-center p-12 bg-white/5 rounded-3xl border border-dashed border-white/10 text-[var(--text-dimmed)]">
+                <div className="text-center p-12 bg-muted rounded-3xl border border-dashed border-border text-[var(--text-dimmed)]">
                   Structural details are not yet available for this assessment.
                 </div>
               )}
@@ -208,7 +208,7 @@ export default function ExamDetailViewPage() {
             padding="lg"
             className="border-[var(--accent)]/20 bg-[var(--accent)]/5"
           >
-            <h3 className="font-bold text-white mb-6 uppercase text-xs tracking-widest opacity-80">
+            <h3 className="font-bold text-foreground mb-6 uppercase text-xs tracking-widest opacity-80">
               Examination Profile
             </h3>
 
@@ -221,35 +221,35 @@ export default function ExamDetailViewPage() {
                   <p className="text-xs text-[var(--text-dimmed)] font-medium">
                     Scheduled At
                   </p>
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-foreground">
                     {formatDateTimeIST(exam.scheduledAt)}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-400 border border-violet-500/20">
+                <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center text-primary border border-violet-500/20">
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
                   <p className="text-xs text-[var(--text-dimmed)] font-medium">
                     Duration
                   </p>
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-foreground">
                     {exam.duration} Minutes
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 border border-emerald-500/20">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-success border border-emerald-500/20">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
                   <p className="text-xs text-[var(--text-dimmed)] font-medium">
                     Total Volume
                   </p>
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-foreground">
                     {exam.maxMarks} Marks / {exam.questions?.length ?? 0} Items
                   </p>
                 </div>
@@ -259,17 +259,17 @@ export default function ExamDetailViewPage() {
 
           {/* Teacher Profile Card */}
           <GlassCard padding="lg">
-            <h3 className="font-bold text-white mb-6 uppercase text-xs tracking-widest opacity-80">
+            <h3 className="font-bold text-foreground mb-6 uppercase text-xs tracking-widest opacity-80">
               Conducted By
             </h3>
 
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-[var(--surface-3)] border border-white/10 flex items-center justify-center text-violet-400">
+                <div className="w-12 h-12 rounded-full bg-[var(--surface-3)] border border-border flex items-center justify-center text-primary">
                   <User className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white">
+                  <p className="text-sm font-bold text-foreground">
                     {exam.teacher?.user.name}
                   </p>
                   <p className="text-xs text-[var(--text-dimmed)]">
@@ -279,8 +279,8 @@ export default function ExamDetailViewPage() {
               </div>
 
               {exam.teacher?.school && (
-                <div className="flex items-center gap-3 pt-4 border-t border-white/5">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/5 border border-emerald-500/10 flex items-center justify-center text-emerald-400">
+                <div className="flex items-center gap-3 pt-4 border-t border-border">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/5 border border-emerald-500/10 flex items-center justify-center text-success">
                     <School className="w-5 h-5" />
                   </div>
                   <div>
@@ -299,7 +299,7 @@ export default function ExamDetailViewPage() {
           {ability.can("start", "Attempt") ? (
             <Button
               onClick={() => router.push(`/student/exams/${exam.id}/start`)}
-              className="w-full py-6 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:scale-[1.02] transition-transform shadow-xl shadow-sky-500/20 text-white font-semibold"
+              className="w-full py-6 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:scale-[1.02] transition-transform shadow-xl text-white font-semibold"
             >
               Give the Assessment
             </Button>

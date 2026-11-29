@@ -28,7 +28,7 @@ export default function StudentDashboard() {
         "Check completed test scorecards, marks obtained, percentage, class rank, and released answer keys.",
       href: "/student/exams",
       icon: Award,
-      color: "text-sky-400",
+      color: "text-primary",
       bg: "bg-sky-500/15",
       hoverBg: "group-hover:bg-sky-500",
       badge: "Scores & Rank",
@@ -40,7 +40,7 @@ export default function StudentDashboard() {
         "Find scheduled assessments, enter private exam codes, and complete timed tests with auto-grading.",
       href: "/exams",
       icon: Search,
-      color: "text-indigo-400",
+      color: "text-primary",
       bg: "bg-indigo-500/15",
       hoverBg: "group-hover:bg-indigo-500",
       badge: "Live Tests",
@@ -52,7 +52,7 @@ export default function StudentDashboard() {
         "View your assigned class section, teachers, class join codes, and classmates list.",
       href: "/student/class",
       icon: GraduationCap,
-      color: "text-emerald-400",
+      color: "text-success",
       bg: "bg-emerald-500/15",
       hoverBg: "group-hover:bg-emerald-500",
     },
@@ -62,7 +62,7 @@ export default function StudentDashboard() {
         "Explore and connect with peers and classmates enrolled across your school.",
       href: "/students",
       icon: Users,
-      color: "text-violet-400",
+      color: "text-primary",
       bg: "bg-violet-500/15",
       hoverBg: "group-hover:bg-violet-500",
     },
@@ -72,7 +72,7 @@ export default function StudentDashboard() {
         "Learn more about your school's administration, principal, and official contact details.",
       href: "/student/school",
       icon: School,
-      color: "text-amber-400",
+      color: "text-warning",
       bg: "bg-amber-500/15",
       hoverBg: "group-hover:bg-amber-500",
     },
@@ -82,7 +82,7 @@ export default function StudentDashboard() {
         "Enter 8-character class join codes, check admission request status, and manage parent records.",
       href: "/student/profile",
       icon: UserCircle,
-      color: "text-pink-400",
+      color: "text-destructive",
       bg: "bg-pink-500/15",
       hoverBg: "group-hover:bg-pink-500",
     },
@@ -92,9 +92,9 @@ export default function StudentDashboard() {
         "Update your personal profile, phone number, address, and password security.",
       href: "/profile",
       icon: Settings,
-      color: "text-zinc-400",
-      bg: "bg-zinc-800",
-      hoverBg: "group-hover:bg-zinc-700",
+      color: "text-muted-foreground",
+      bg: "bg-muted",
+      hoverBg: "group-hover:bg-muted",
     },
   ];
 
@@ -138,14 +138,14 @@ export default function StudentDashboard() {
         {/* Action Callout Banner */}
         <div className="rounded-2xl border border-sky-500/30 bg-sky-950/20 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="p-3 rounded-2xl bg-sky-500/15 text-sky-400">
+            <div className="p-3 rounded-2xl bg-sky-500/15 text-primary">
               <Award className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-foreground">
                 Exam Scorecards & Class Leaderboards
               </h3>
-              <p className="text-xs sm:text-sm text-zinc-400 mt-0.5">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                 Check released test results, detailed question solutions, percentage scores, and your rank in class.
               </p>
             </div>
@@ -171,7 +171,7 @@ export default function StudentDashboard() {
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <div
-                        className={`p-3 rounded-2xl ${link.bg} ${link.color} ${link.hoverBg} group-hover:text-white transition-all group-hover:scale-110`}
+                        className={`p-3 rounded-2xl ${link.bg} ${link.color} ${link.hoverBg} group-hover:text-foreground transition-all group-hover:scale-110`}
                       >
                         <Icon size={22} />
                       </div>
@@ -186,7 +186,7 @@ export default function StudentDashboard() {
                         <ArrowRight className="w-4 h-4 text-[var(--text-dimmed)] group-hover:text-[var(--text-secondary)] transition-colors" />
                       )}
                     </div>
-                    <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5 group-hover:text-sky-400 transition-colors">
+                    <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5 group-hover:text-primary transition-colors">
                       {link.title}
                     </h3>
                     <p className="text-sm text-[var(--text-muted)] leading-relaxed">
@@ -194,7 +194,7 @@ export default function StudentDashboard() {
                     </p>
                   </div>
 
-                  <div className="flex items-center text-xs font-semibold text-sky-400 group-hover:text-sky-300 pt-1">
+                  <div className="flex items-center text-xs font-semibold text-primary group-hover:text-primary pt-1">
                     Open <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
                   </div>
                 </GlassCard>

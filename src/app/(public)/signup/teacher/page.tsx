@@ -111,8 +111,8 @@ export default function SignupTeacherPage() {
   };
 
   return (
-    <div className="page-shell flex min-h-screen items-center justify-center py-12 text-white">
-      <Card className="w-full max-w-xl shadow-2xl shadow-indigo-950/20">
+    <div className="page-shell flex min-h-screen items-center justify-center py-12 text-foreground">
+      <Card className="w-full max-w-xl shadow-2xl">
         <CardHeader>
           <Badge className="w-fit uppercase tracking-widest">Step 2 of 2</Badge>
           <CardTitle className="text-2xl">
@@ -154,7 +154,7 @@ export default function SignupTeacherPage() {
               </div>
             </div>
 
-            <hr className="border-zinc-800" />
+            <hr className="border-border" />
 
             {/* Qualifications Multi-Select */}
             <div>
@@ -177,7 +177,7 @@ export default function SignupTeacherPage() {
                     </Button>
                   ))
                 ) : (
-                  <p className="text-sm text-zinc-500 italic">
+                  <p className="text-sm text-muted-foreground italic">
                     Loading qualifications...
                   </p>
                 )}
@@ -203,7 +203,7 @@ export default function SignupTeacherPage() {
                     </Button>
                   ))
                 ) : (
-                  <p className="text-sm text-zinc-500 italic">
+                  <p className="text-sm text-muted-foreground italic">
                     Loading subjects...
                   </p>
                 )}

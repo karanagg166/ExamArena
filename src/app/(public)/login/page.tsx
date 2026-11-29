@@ -2,16 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Mail,
-  Lock,
-  ArrowRight,
-  ShieldCheck,
-  GraduationCap,
-  Sparkles,
-  Eye,
-  EyeOff,
-} from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import axios from "axios";
 import { api } from "@/lib/axios";
@@ -20,15 +11,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormMessage } from "@/components/ui/form-message";
 import { Spinner } from "@/components/ui/loading";
+import { AuthShell, GuideList } from "@/components/auth/AuthShell";
 
 import { validateEmailField } from "@/lib/utils";
 import { roleHomePath } from "@/lib/auth-routing";
 import { useAuthStore } from "@/stores/useAuthStore";
 
-const features = [
-  { icon: ShieldCheck, text: "Secure role-based access" },
-  { icon: GraduationCap, text: "Personalized dashboards" },
-  { icon: Sparkles, text: "Real-time exam management" },
+const who = [
+  { term: "Students", detail: "Use the email you signed up with. Exams set for your class appear on your home page." },
+  { term: "Teachers", detail: "Your exams, classes and marking queue are waiting where you left them." },
+  { term: "Principals", detail: "Teacher approvals, classes and results for your whole school." },
 ];
 
 const LoginPage = () => {
@@ -47,7 +39,7 @@ const LoginPage = () => {
     setTouched(true);
 
     if (emailError) {
-      setError("Please enter a valid email address.");
+      setError("That email address doesn’t look right. Check it and try again.");
       return;
     }
 
@@ -64,15 +56,15 @@ const LoginPage = () => {
         useAuthStore.getState().setUser(response.data);
         router.push(roleHomePath(response.data.role));
       } else {
-        setError("Invalid credentials. Please try again.");
+        setError("That email and password don’t match. Check both and try again.");
       }
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.detail || "Invalid credentials. Please try again.");
+        setError(err.response?.data?.detail || "That email and password don’t match. Check both and try again.");
       } else if (err instanceof Error) {
         setError(err.message);
       } else {
-        setError("An error occurred. Please try again.");
+        setError("We couldn’t sign you in just now. Try again in a moment.");
       }
     } finally {
       setLoading(false);
@@ -80,155 +72,84 @@ const LoginPage = () => {
   };
 
   return (
-    <main className="flex min-h-screen bg-background">
-      {/* ─── Left brand panel ─── */}
-      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between bg-indigo-600 px-14 py-12 text-white">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-sm font-bold backdrop-blur-sm">
-            EA
-          </div>
-          <span className="font-semibold text-lg tracking-tight">Exam Arena</span>
-        </Link>
-
-        {/* Headline */}
-        <div className="max-w-sm">
-          <h2 className="text-4xl font-bold tracking-tight leading-tight mb-4">
-            Welcome back to your academic hub.
-          </h2>
-          <p className="text-indigo-100 text-base leading-relaxed mb-10">
-            Sign in to manage exams, track progress, and stay connected with your school.
-          </p>
-
-          <div className="space-y-4">
-            {features.map((item) => (
-              <div key={item.text} className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
-                  <item.icon className="h-4 w-4" aria-hidden="true" />
-                </div>
-                <span className="text-sm text-indigo-100">{item.text}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Footer text */}
-        <p className="text-xs text-indigo-200">
-          © {new Date().getFullYear()} Exam Arena · Secure · Reliable
-        </p>
-      </div>
-
-      {/* ─── Right form panel ─── */}
-      <div className="flex w-full lg:w-1/2 items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md">
-          {/* Mobile logo */}
-          <Link href="/" className="flex items-center gap-2.5 mb-8 lg:hidden">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white text-xs font-bold">
-              EA
-            </div>
-            <span className="font-semibold text-foreground">Exam Arena</span>
+    <AuthShell
+      title="Sign in"
+      description="Welcome back. Sign in to get to your exams."
+      aside={
+        <>
+          <h2 className="mb-4 text-sm font-semibold text-foreground">Who signs in here</h2>
+          <GuideList items={who} />
+        </>
+      }
+      footer={
+        <p>
+          New to ExamArena?{" "}
+          <Link href="/signup" className="font-semibold text-primary underline-offset-4 hover:underline">
+            Create an account
           </Link>
+        </p>
+      }
+    >
+      <FormMessage message={error} type="error" className="mb-6" />
 
-          {/* Form header */}
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-foreground tracking-tight">Sign in</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Enter your credentials to access your account
-            </p>
-          </div>
-
-          <FormMessage message={error} type="error" className="mb-5" />
-
-          <form onSubmit={handleLogin} className="space-y-5">
-            {/* Email */}
-            <div className="space-y-1.5">
-              <Label htmlFor="email">Email Address</Label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground pointer-events-none z-10" aria-hidden="true" />
-                <Input
-                  type="email"
-                  id="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  error={touched || email ? emailError : undefined}
-                  className="h-11 pl-11"
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Password */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-                <Link
-                  href="/forgot-password"
-                  className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline transition-colors"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground pointer-events-none z-10" aria-hidden="true" />
-                <Input
-                  type={showPassword ? "text" : "password"}
-                  id="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-11 pl-11 pr-11"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors z-10"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
-                </button>
-              </div>
-            </div>
-
-            {/* Submit */}
-            <Button
-              type="submit"
-              disabled={loading}
-              className="mt-2 h-11 w-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
-            >
-              {loading ? (
-                <Spinner className="h-4 w-4 border-white/40 border-t-white" />
-              ) : (
-                <>
-                  Sign In <ArrowRight className="h-4 w-4 ml-1" aria-hidden="true" />
-                </>
-              )}
-            </Button>
-          </form>
-
-          {/* Divider */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">or</span>
-            </div>
-          </div>
-
-          <p className="text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
-            <Link
-              href="/signup"
-              className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
-            >
-              Sign up free
-            </Link>
-          </p>
+      <form onSubmit={handleLogin} className="space-y-5">
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email Address</Label>
+          <Input
+            type="email"
+            id="email"
+            autoComplete="email"
+            inputMode="email"
+            placeholder="name@school.edu"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={touched || email ? emailError : undefined}
+            className="h-11"
+            required
+          />
         </div>
-      </div>
-    </main>
+
+        <div className="space-y-1.5">
+          <div className="flex items-baseline justify-between">
+            <Label htmlFor="password">Password</Label>
+            <Link href="/forgot-password" className="text-[0.8125rem] text-primary underline-offset-4 hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+          <div className="relative">
+            <Input
+              type={showPassword ? "text" : "password"}
+              id="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="h-11 pr-11"
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+
+        <Button type="submit" size="lg" disabled={loading} className="w-full">
+          {loading ? (
+            <>
+              <Spinner className="h-4 w-4 border-primary-foreground/40 border-t-primary-foreground" label="Signing in" />
+              Signing in
+            </>
+          ) : (
+            "Sign in"
+          )}
+        </Button>
+      </form>
+    </AuthShell>
   );
 };
 

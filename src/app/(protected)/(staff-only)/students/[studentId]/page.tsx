@@ -130,8 +130,8 @@ export default function StudentDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[80vh] items-center justify-center rounded-xl m-4 bg-gray-50/50 dark:bg-slate-900/50">
-        <Spinner className="h-10 w-10 text-indigo-600 border-4" />
+      <div className="flex min-h-[80vh] items-center justify-center rounded-xl m-4 bg-muted">
+        <Spinner className="h-10 w-10 text-primary border-4" />
       </div>
     );
   }
@@ -139,12 +139,12 @@ export default function StudentDetailPage() {
   if (error) {
     return (
       <div className="p-8 min-h-[80vh] flex items-center justify-center">
-        <Card className="max-w-md w-full border-red-500/30 shadow-red-500/10 shadow-xl">
+        <Card className="max-w-md w-full border-red-500/30 shadow-xl">
           <CardContent className="space-y-4 pt-6">
-            <h2 className="text-red-500 font-bold flex items-center gap-2">
+            <h2 className="text-destructive font-bold flex items-center gap-2">
               <span>⚠️</span> Unable to load profile
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300">{error}</p>
+            <p className="text-sm text-muted-foreground">{error}</p>
             <Button
               variant="outline"
               onClick={() => router.back()}
@@ -178,7 +178,7 @@ export default function StudentDetailPage() {
         <Button
           variant="ghost"
           onClick={() => router.back()}
-          className="text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 flex items-center gap-2 -ml-4"
+          className="text-muted-foreground hover:text-foreground flex items-center gap-2 -ml-4"
         >
           <ArrowLeft size={16} />
           Back to Students
@@ -200,18 +200,18 @@ export default function StudentDetailPage() {
             <div className="-mt-14 mb-4 relative z-10 flex flex-col md:flex-row items-center md:items-end justify-between gap-6">
               <div className="flex flex-col md:flex-row items-center md:items-end gap-5 text-center md:text-left">
                 {/* Avatar */}
-                <div className="w-28 h-28 rounded-2xl bg-white dark:bg-slate-800 p-2 shadow-lg flex-shrink-0 border border-indigo-100 dark:border-indigo-900/50">
-                  <div className="w-full h-full bg-indigo-50 dark:bg-indigo-900/20 rounded-xl flex items-center justify-center text-indigo-400">
+                <div className="w-28 h-28 rounded-2xl bg-card p-2 shadow-lg flex-shrink-0 border border-indigo-500/30">
+                  <div className="w-full h-full bg-info-soft rounded-xl flex items-center justify-center text-primary">
                     <User size={44} className="opacity-60" />
                   </div>
                 </div>
 
                 {/* Name / Info */}
                 <div className="mb-1">
-                  <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  <h1 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">
                     {user.name}
                   </h1>
-                  <p className="text-indigo-600 dark:text-indigo-400 font-medium text-sm flex items-center justify-center md:justify-start gap-2 mt-1">
+                  <p className="text-primary font-medium text-sm flex items-center justify-center md:justify-start gap-2 mt-1">
                     <Hash size={14} />
                     Roll No: {student.rollNo} &nbsp;•&nbsp; {student.className || "Class Not Assigned"}
                   </p>
@@ -220,25 +220,25 @@ export default function StudentDetailPage() {
 
               {/* Quick Stat Highlights */}
               <div className="flex items-center gap-3">
-                <div className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm text-center">
-                  <span className="text-xs text-slate-400 font-medium block">Attempts</span>
-                  <span className="text-base font-bold text-slate-800 dark:text-slate-100">{totalExamsAttempted}</span>
+                <div className="px-4 py-2 rounded-xl bg-card border border-border shadow-sm text-center">
+                  <span className="text-xs text-muted-foreground font-medium block">Attempts</span>
+                  <span className="text-base font-bold text-foreground">{totalExamsAttempted}</span>
                 </div>
-                <div className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm text-center">
-                  <span className="text-xs text-slate-400 font-medium block">Avg Score</span>
-                  <span className="text-base font-bold text-indigo-600 dark:text-indigo-400">{avgPercentage}%</span>
+                <div className="px-4 py-2 rounded-xl bg-card border border-border shadow-sm text-center">
+                  <span className="text-xs text-muted-foreground font-medium block">Avg Score</span>
+                  <span className="text-base font-bold text-primary">{avgPercentage}%</span>
                 </div>
               </div>
             </div>
 
             {/* Segmented Navigation Tabs */}
-            <div className="flex border-b border-slate-200 dark:border-slate-800 mt-6 gap-2">
+            <div className="flex border-b border-border mt-6 gap-2">
               <button
                 onClick={() => setActiveTab("profile")}
                 className={`pb-3 px-4 font-semibold text-sm transition-colors border-b-2 flex items-center gap-2 ${
                   activeTab === "profile"
-                    ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
-                    : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                    ? "border-indigo-600 text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <User size={16} />
@@ -248,14 +248,14 @@ export default function StudentDetailPage() {
                 onClick={() => setActiveTab("exams")}
                 className={`pb-3 px-4 font-semibold text-sm transition-colors border-b-2 flex items-center gap-2 ${
                   activeTab === "exams"
-                    ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
-                    : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                    ? "border-indigo-600 text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <ClipboardList size={16} />
                 Exam Marks & Results
                 {totalExamsAttempted > 0 && (
-                  <span className="px-2 py-0.5 text-xs rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">
+                  <span className="px-2 py-0.5 text-xs rounded-full bg-info-soft text-primary">
                     {totalExamsAttempted}
                   </span>
                 )}
@@ -264,8 +264,8 @@ export default function StudentDetailPage() {
                 onClick={() => setActiveTab("chat")}
                 className={`pb-3 px-4 font-semibold text-sm transition-colors border-b-2 flex items-center gap-2 ${
                   activeTab === "chat"
-                    ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
-                    : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                    ? "border-indigo-600 text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <MessageSquare size={16} />
@@ -279,8 +279,8 @@ export default function StudentDetailPage() {
         {activeTab === "profile" && (
           <div className="grid md:grid-cols-2 gap-6 animate-in fade-in duration-300">
             {/* Personal Details */}
-            <Card className="p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-              <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">
+            <Card className="p-6 border border-border shadow-sm space-y-4">
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
                 Personal Information
               </h3>
               <div className="space-y-3">
@@ -300,10 +300,10 @@ export default function StudentDetailPage() {
                 />
               </div>
 
-              <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider pt-3">
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider pt-3">
                 School & Class Enrolment
               </h3>
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-2">
+              <div className="p-3 rounded-xl bg-muted border border-border space-y-2">
                 <DetailRow label="School" value={student.schoolName || "Assigned School"} />
                 <DetailRow label="Class" value={student.className || "Assigned Class"} />
                 <DetailRow label="Roll Number" value={student.rollNo} />
@@ -311,20 +311,20 @@ export default function StudentDetailPage() {
             </Card>
 
             {/* Parent & Guardian Info */}
-            <Card className="p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-              <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+            <Card className="p-6 border border-border shadow-sm space-y-4">
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                 <Users size={16} />
                 Parent & Guardian Contacts
               </h3>
               <div className="space-y-4">
                 {student.fatherName && (
-                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-1">
-                    <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">👨 Father</p>
+                  <div className="p-3 rounded-xl bg-muted border border-border space-y-1">
+                    <p className="text-xs font-bold text-primary">👨 Father</p>
                     <DetailRow label="Name" value={student.fatherName} />
                     {student.fatherEmail && (
                       <DetailRow
                         label="Email"
-                        value={<a href={`mailto:${student.fatherEmail}`} className="text-indigo-600 hover:underline">{student.fatherEmail}</a>}
+                        value={<a href={`mailto:${student.fatherEmail}`} className="text-primary hover:underline">{student.fatherEmail}</a>}
                       />
                     )}
                     {student.fatherPhoneNo && <DetailRow label="Phone" value={student.fatherPhoneNo} />}
@@ -332,13 +332,13 @@ export default function StudentDetailPage() {
                 )}
 
                 {student.motherName && (
-                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-1">
-                    <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">👩 Mother</p>
+                  <div className="p-3 rounded-xl bg-muted border border-border space-y-1">
+                    <p className="text-xs font-bold text-primary">👩 Mother</p>
                     <DetailRow label="Name" value={student.motherName} />
                     {student.motherEmail && (
                       <DetailRow
                         label="Email"
-                        value={<a href={`mailto:${student.motherEmail}`} className="text-indigo-600 hover:underline">{student.motherEmail}</a>}
+                        value={<a href={`mailto:${student.motherEmail}`} className="text-primary hover:underline">{student.motherEmail}</a>}
                       />
                     )}
                     {student.motherPhoneNo && <DetailRow label="Phone" value={student.motherPhoneNo} />}
@@ -346,15 +346,15 @@ export default function StudentDetailPage() {
                 )}
 
                 {student.guardianName && (
-                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-1">
-                    <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                  <div className="p-3 rounded-xl bg-muted border border-border space-y-1">
+                    <p className="text-xs font-bold text-primary">
                       🛡️ Guardian ({student.guardianRelation || "Guardian"})
                     </p>
                     <DetailRow label="Name" value={student.guardianName} />
                     {student.guardianEmail && (
                       <DetailRow
                         label="Email"
-                        value={<a href={`mailto:${student.guardianEmail}`} className="text-indigo-600 hover:underline">{student.guardianEmail}</a>}
+                        value={<a href={`mailto:${student.guardianEmail}`} className="text-primary hover:underline">{student.guardianEmail}</a>}
                       />
                     )}
                     {student.guardianPhoneNo && <DetailRow label="Phone" value={student.guardianPhoneNo} />}
@@ -362,7 +362,7 @@ export default function StudentDetailPage() {
                 )}
 
                 {!student.fatherName && !student.motherName && !student.guardianName && (
-                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 text-center text-slate-400">
+                  <div className="p-4 rounded-xl bg-muted border border-border text-center text-muted-foreground">
                     <p className="text-sm">No parent or guardian details on file.</p>
                   </div>
                 )}
@@ -376,23 +376,23 @@ export default function StudentDetailPage() {
           <div className="space-y-6 animate-in fade-in duration-300">
             {loadingExams ? (
               <div className="p-12 text-center">
-                <Spinner className="h-8 w-8 text-indigo-600 mx-auto" />
-                <p className="mt-2 text-sm text-slate-500">Loading student exam records...</p>
+                <Spinner className="h-8 w-8 text-primary mx-auto" />
+                <p className="mt-2 text-sm text-muted-foreground">Loading student exam records...</p>
               </div>
             ) : examHistory.length === 0 ? (
-              <Card className="p-12 text-center border-dashed border-2 border-slate-200 dark:border-slate-800">
-                <FileText className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-600 mb-3" />
-                <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300">No Exam Records Found</h3>
-                <p className="text-sm text-slate-500 max-w-sm mx-auto mt-1">
+              <Card className="p-12 text-center border-dashed border-2 border-border">
+                <FileText className="mx-auto h-12 w-12 text-muted-foreground mb-3" />
+                <h3 className="text-lg font-semibold text-foreground">No Exam Records Found</h3>
+                <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-1">
                   This student has not attempted any exams or quizzes yet.
                 </p>
               </Card>
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+              <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold uppercase text-slate-500">
+                      <tr className="border-b border-border bg-muted text-xs font-semibold uppercase text-muted-foreground">
                         <th className="py-3.5 px-4">Exam Name</th>
                         <th className="py-3.5 px-4">Subject</th>
                         <th className="py-3.5 px-4">Type</th>
@@ -403,16 +403,16 @@ export default function StudentDetailPage() {
                         <th className="py-3.5 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                    <tbody className="divide-y divide-border text-sm">
                       {examHistory.map((exam) => (
-                        <tr key={exam.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                          <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">
+                        <tr key={exam.id} className="hover:bg-muted transition-colors">
+                          <td className="py-3.5 px-4 font-semibold text-foreground">
                             {exam.examTitle}
-                            <span className="block text-xs font-mono font-normal text-slate-400">
+                            <span className="block text-xs font-mono font-normal text-muted-foreground">
                               {exam.examCode}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">
+                          <td className="py-3.5 px-4 text-muted-foreground">
                             {exam.subject || "General"}
                           </td>
                           <td className="py-3.5 px-4">
@@ -420,15 +420,15 @@ export default function StudentDetailPage() {
                               {exam.examType}
                             </Badge>
                           </td>
-                          <td className="py-3.5 px-4 text-slate-500 text-xs">
+                          <td className="py-3.5 px-4 text-muted-foreground text-xs">
                             {fmt(exam.submittedAt || exam.scheduledAt)}
                           </td>
-                          <td className="py-3.5 px-4 text-center font-bold text-slate-800 dark:text-slate-100">
-                            {exam.marksObtained} <span className="text-slate-400 font-normal">/ {exam.maxMarks}</span>
+                          <td className="py-3.5 px-4 text-center font-bold text-foreground">
+                            {exam.marksObtained} <span className="text-muted-foreground font-normal">/ {exam.maxMarks}</span>
                           </td>
                           <td className="py-3.5 px-4 text-center">
                             <div className="inline-flex items-center gap-2">
-                              <div className="w-16 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                              <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
                                 <div
                                   className={`h-full rounded-full ${
                                     exam.percentage >= 80
@@ -440,7 +440,7 @@ export default function StudentDetailPage() {
                                   style={{ width: `${Math.min(100, Math.max(0, exam.percentage))}%` }}
                                 />
                               </div>
-                              <span className="font-semibold text-xs text-slate-700 dark:text-slate-300">
+                              <span className="font-semibold text-xs text-foreground">
                                 {exam.percentage}%
                               </span>
                             </div>
@@ -449,10 +449,10 @@ export default function StudentDetailPage() {
                             <span
                               className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${
                                 exam.status === "GRADED"
-                                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                  ? "bg-success-soft text-success"
                                   : exam.status === "SUBMITTED"
-                                  ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300"
-                                  : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                                  ? "bg-info-soft text-primary"
+                                  : "bg-warning-soft text-warning"
                               }`}
                             >
                               {exam.status}
@@ -460,7 +460,7 @@ export default function StudentDetailPage() {
                           </td>
                           <td className="py-3.5 px-4 text-right">
                             <Link href={`/teacher/exams/${exam.examId}/results`}>
-                              <Button variant="ghost" size="sm" className="text-indigo-600 hover:text-indigo-800">
+                              <Button variant="ghost" size="sm" className="text-primary hover:text-primary">
                                 Exam Results
                               </Button>
                             </Link>
@@ -477,15 +477,15 @@ export default function StudentDetailPage() {
 
         {/* Tab 3: Direct Communication */}
         {activeTab === "chat" && (
-          <Card className="p-8 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-4 animate-in fade-in duration-300">
-            <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto shadow-inner">
+          <Card className="p-8 border border-border shadow-sm text-center space-y-4 animate-in fade-in duration-300">
+            <div className="w-16 h-16 rounded-2xl bg-info-soft text-primary flex items-center justify-center mx-auto shadow-inner">
               <MessageSquare size={32} />
             </div>
             <div className="max-w-md mx-auto space-y-2">
-              <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100">
+              <h3 className="text-xl font-bold text-foreground">
                 Chat with {user.name}
               </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-muted-foreground">
                 Initiate a 1-on-1 instant chat session with this student for performance feedback, guidance, or academic support.
               </p>
             </div>
@@ -514,8 +514,8 @@ function InfoRow({
   value: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3 text-slate-700 dark:text-slate-300">
-      <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 flex-shrink-0 mt-0.5">
+    <div className="flex items-start gap-3 text-foreground">
+      <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground flex-shrink-0 mt-0.5">
         {icon}
       </div>
       <span className="mt-1 leading-relaxed text-sm">{value}</span>
@@ -532,8 +532,8 @@ function DetailRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <span className="text-xs text-slate-500 shrink-0">{label}</span>
-      <span className="text-sm font-medium text-slate-800 dark:text-slate-200 text-right">
+      <span className="text-xs text-muted-foreground shrink-0">{label}</span>
+      <span className="text-sm font-medium text-foreground text-right">
         {value}
       </span>
     </div>

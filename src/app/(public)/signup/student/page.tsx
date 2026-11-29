@@ -28,10 +28,10 @@ export default function SignupStudentPage() {
   };
 
   return (
-    <div className="page-shell flex min-h-screen items-center justify-center py-12 text-white">
-      <Card className="w-full max-w-xl shadow-2xl shadow-indigo-950/20">
+    <div className="page-shell flex min-h-screen items-center justify-center py-12 text-foreground">
+      <Card className="w-full max-w-xl shadow-2xl">
         <CardHeader className="space-y-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/10 text-indigo-300">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/10 text-primary">
             <KeyRound className="h-5 w-5" />
           </div>
           <div>
@@ -55,10 +55,10 @@ export default function SignupStudentPage() {
                 className="font-mono uppercase tracking-[0.18em]"
                 required
               />
-              {error && <p className="text-sm text-red-300">{error}</p>}
+              {error && <p className="text-sm text-destructive">{error}</p>}
             </div>
-            <div className="flex gap-3 rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-sm text-zinc-400">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+            <div className="flex gap-3 rounded-xl border border-border bg-muted p-3 text-sm text-muted-foreground">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" />
               Your class, school, and roll number are assigned securely by the school after approval.
             </div>
             <Button type="submit" className="w-full" disabled={loading || !joinCode.trim()}>

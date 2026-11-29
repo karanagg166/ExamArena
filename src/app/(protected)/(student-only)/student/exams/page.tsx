@@ -205,8 +205,8 @@ function StudentExamsContent() {
                     <div className="absolute top-4 right-4 z-10">
                       <span className={`px-2 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full border ${
                         exam.studentStatus === "IN_PROGRESS" 
-                          ? "bg-amber-500/10 text-amber-500 border-amber-500/20" 
-                          : "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
+                          ? "bg-amber-500/10 text-warning border-amber-500/20" 
+                          : "bg-emerald-500/10 text-success border-emerald-500/20"
                       }`}>
                         {exam.studentStatus.replace("_", " ")}
                       </span>

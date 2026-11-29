@@ -179,7 +179,7 @@ const SignUpPage = () => {
 
       <main className="relative z-10 flex min-h-screen items-center justify-center px-4 py-12">
         <div className="w-full max-w-2xl">
-          <GlassCard padding="lg" className="shadow-2xl shadow-indigo-900/10">
+          <GlassCard padding="lg" className="shadow-2xl">
             {/* Header */}
             <div className="text-center mb-8">
               <div className="mb-4 flex justify-center">

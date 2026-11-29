@@ -105,7 +105,7 @@ export function QuestionCard({
               e.stopPropagation();
               onDelete();
             }}
-            className="p-1.5 text-red-400 hover:bg-red-400/10 rounded-lg transition-colors"
+            className="p-1.5 text-destructive hover:bg-red-400/10 rounded-lg transition-colors"
             title="Delete Question"
           >
             <Trash2 className="w-4 h-4" />
@@ -148,7 +148,7 @@ export function QuestionCard({
             {/* The Question Prompt */}
             <div className="space-y-1.5">
               <Label>
-                Question Prompt <span className="text-red-400">*</span>
+                Question Prompt <span className="text-destructive">*</span>
               </Label>
               <Textarea
                 placeholder="Type your question here..."

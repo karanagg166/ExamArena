@@ -294,15 +294,15 @@ function PrincipalTeacherRequestsContent() {
             className={`p-4 rounded-2xl border text-left transition-all ${
               category === "TEACHER_SCHOOL"
                 ? "border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 shadow-sm"
-                : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300"
+                : "border-border bg-card hover:border-border"
             }`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400">
+                <div className="p-2 rounded-xl bg-info-soft text-primary">
                   <Building2 size={18} />
                 </div>
-                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                <span className="font-bold text-sm text-foreground">
                   Faculty Join Requests
                 </span>
               </div>
@@ -312,7 +312,7 @@ function PrincipalTeacherRequestsContent() {
                 </span>
               )}
             </div>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-xs text-muted-foreground">
               Teachers requesting to join your school
             </p>
           </button>
@@ -325,15 +325,15 @@ function PrincipalTeacherRequestsContent() {
             className={`p-4 rounded-2xl border text-left transition-all ${
               category === "TEACHER_CLASS"
                 ? "border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 shadow-sm"
-                : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300"
+                : "border-border bg-card hover:border-border"
             }`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400">
+                <div className="p-2 rounded-xl bg-success-soft text-success">
                   <BookOpen size={18} />
                 </div>
-                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                <span className="font-bold text-sm text-foreground">
                   Class Teaching Requests
                 </span>
               </div>
@@ -343,7 +343,7 @@ function PrincipalTeacherRequestsContent() {
                 </span>
               )}
             </div>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-xs text-muted-foreground">
               Faculty requesting to teach classes
             </p>
           </button>
@@ -356,15 +356,15 @@ function PrincipalTeacherRequestsContent() {
             className={`p-4 rounded-2xl border text-left transition-all ${
               category === "STUDENT_ENROLLMENT"
                 ? "border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 shadow-sm"
-                : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300"
+                : "border-border bg-card hover:border-border"
             }`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400">
+                <div className="p-2 rounded-xl bg-info-soft text-primary">
                   <GraduationCap size={18} />
                 </div>
-                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                <span className="font-bold text-sm text-foreground">
                   Student Admissions
                 </span>
               </div>
@@ -374,7 +374,7 @@ function PrincipalTeacherRequestsContent() {
                 </span>
               )}
             </div>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-xs text-muted-foreground">
               Class enrollment & roll number assignment
             </p>
           </button>
@@ -382,13 +382,13 @@ function PrincipalTeacherRequestsContent() {
 
         {/* Tab & Search Bar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-          <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1">
+          <div className="flex bg-muted p-1 rounded-xl gap-1">
             <button
               onClick={() => setStatusTab("PENDING")}
               className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 ${
                 statusTab === "PENDING"
-                  ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm"
-                  : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                  ? "bg-card text-primary shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Clock size={15} />
@@ -398,8 +398,8 @@ function PrincipalTeacherRequestsContent() {
               onClick={() => setStatusTab("APPROVED")}
               className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 ${
                 statusTab === "APPROVED"
-                  ? "bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm"
-                  : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                  ? "bg-card text-success shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <CheckCircle2 size={15} />
@@ -409,8 +409,8 @@ function PrincipalTeacherRequestsContent() {
               onClick={() => setStatusTab("REJECTED")}
               className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 ${
                 statusTab === "REJECTED"
-                  ? "bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 shadow-sm"
-                  : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                  ? "bg-card text-destructive shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <XCircle size={15} />
@@ -420,8 +420,8 @@ function PrincipalTeacherRequestsContent() {
               onClick={() => setStatusTab("ALL")}
               className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
                 statusTab === "ALL"
-                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                  : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               All
@@ -429,13 +429,13 @@ function PrincipalTeacherRequestsContent() {
           </div>
 
           <div className="relative max-w-xs w-full">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search by name, email, class..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-9 pr-4 py-2 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
         </div>
@@ -443,19 +443,19 @@ function PrincipalTeacherRequestsContent() {
         {/* List Content */}
         {loading ? (
           <div className="py-20 text-center">
-            <Spinner className="h-8 w-8 text-indigo-600 mx-auto" />
-            <p className="mt-2 text-sm text-slate-500">Loading requests...</p>
+            <Spinner className="h-8 w-8 text-primary mx-auto" />
+            <p className="mt-2 text-sm text-muted-foreground">Loading requests...</p>
           </div>
         ) : !schoolId ? (
           <GlassCard padding="lg" className="text-center py-16 space-y-4 max-w-lg mx-auto">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-primary">
               <Building2 className="h-8 w-8" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+              <h3 className="text-xl font-bold text-foreground">
                 No School Associated Yet
               </h3>
-              <p className="text-sm text-slate-500 dark:text-zinc-400">
+              <p className="text-sm text-muted-foreground">
                 You must establish or join a school before receiving faculty and student enrollment requests.
               </p>
             </div>
@@ -470,7 +470,7 @@ function PrincipalTeacherRequestsContent() {
           </GlassCard>
         ) : error ? (
           <GlassCard padding="lg" className="text-center py-12 space-y-3">
-            <p className="text-red-500 font-bold">{error}</p>
+            <p className="text-destructive font-bold">{error}</p>
             <Button onClick={() => loadData(false)} variant="outline" size="sm">
               Retry
             </Button>
@@ -478,11 +478,11 @@ function PrincipalTeacherRequestsContent() {
         ) : category === "TEACHER_SCHOOL" ? (
           filteredTeacherSchool.length === 0 ? (
             <GlassCard padding="lg" className="text-center py-16 space-y-3">
-              <Building2 size={40} className="mx-auto text-slate-300 dark:text-slate-600" />
-              <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300">
+              <Building2 size={40} className="mx-auto text-muted-foreground" />
+              <h3 className="text-lg font-semibold text-foreground">
                 No Faculty Join Requests
               </h3>
-              <p className="text-sm text-slate-500 max-w-sm mx-auto">
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                 No teachers currently have join requests under the selected status.
               </p>
             </GlassCard>
@@ -492,11 +492,11 @@ function PrincipalTeacherRequestsContent() {
                 <GlassCard
                   key={req.id}
                   padding="md"
-                  className="flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-indigo-200 dark:hover:border-indigo-900/50 transition-colors"
+                  className="flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-indigo-500/30 transition-colors"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-3">
-                      <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base">
+                      <h4 className="font-bold text-foreground text-base">
                         {req.teacherName}
                       </h4>
                       <Badge
@@ -511,16 +511,16 @@ function PrincipalTeacherRequestsContent() {
                         {req.status}
                       </Badge>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-muted-foreground">
                       {req.teacherEmail}
                     </p>
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300 pt-1">
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-1">
                       {req.teacherDepartment && (
-                        <span className="flex items-center gap-1 text-slate-500">
+                        <span className="flex items-center gap-1 text-muted-foreground">
                           Dept: {req.teacherDepartment}
                         </span>
                       )}
-                      <span className="flex items-center gap-1 text-slate-400">
+                      <span className="flex items-center gap-1 text-muted-foreground">
                         <Calendar size={13} />
                         Requested on {formatDateIST(req.requestedAt)}
                       </span>
@@ -534,7 +534,7 @@ function PrincipalTeacherRequestsContent() {
                         variant="outline"
                         disabled={processingId === req.id}
                         onClick={() => handleDecideTeacherSchool(req.id, "REJECTED")}
-                        className="border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                        className="border-red-500/30 text-destructive hover:bg-danger-soft"
                       >
                         <UserX size={15} className="mr-1.5" />
                         Decline
@@ -558,11 +558,11 @@ function PrincipalTeacherRequestsContent() {
         ) : category === "TEACHER_CLASS" ? (
           filteredTeacherClass.length === 0 ? (
             <GlassCard padding="lg" className="text-center py-16 space-y-3">
-              <BookOpen size={40} className="mx-auto text-slate-300 dark:text-slate-600" />
-              <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300">
+              <BookOpen size={40} className="mx-auto text-muted-foreground" />
+              <h3 className="text-lg font-semibold text-foreground">
                 No Class Teaching Requests
               </h3>
-              <p className="text-sm text-slate-500 max-w-sm mx-auto">
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                 No teachers currently have class teaching requests under this status.
               </p>
             </GlassCard>
@@ -572,11 +572,11 @@ function PrincipalTeacherRequestsContent() {
                 <GlassCard
                   key={req.id}
                   padding="md"
-                  className="flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-indigo-200 dark:hover:border-indigo-900/50 transition-colors"
+                  className="flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-indigo-500/30 transition-colors"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-3">
-                      <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base">
+                      <h4 className="font-bold text-foreground text-base">
                         {req.teacherName}
                       </h4>
                       <Badge
@@ -591,19 +591,19 @@ function PrincipalTeacherRequestsContent() {
                         {req.status}
                       </Badge>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-muted-foreground">
                       {req.teacherEmail}
                     </p>
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300 pt-1">
-                      <span className="flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400">
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-1">
+                      <span className="flex items-center gap-1 font-semibold text-primary">
                         <BookOpen size={14} /> Class: {req.className}
                       </span>
                       {req.subject && (
-                        <span className="flex items-center gap-1 text-slate-500">
+                        <span className="flex items-center gap-1 text-muted-foreground">
                           Subject: {req.subject}
                         </span>
                       )}
-                      <span className="flex items-center gap-1 text-slate-400">
+                      <span className="flex items-center gap-1 text-muted-foreground">
                         <Calendar size={13} />
                         Requested on {formatDateIST(req.requestedAt)}
                       </span>
@@ -617,7 +617,7 @@ function PrincipalTeacherRequestsContent() {
                         variant="outline"
                         disabled={processingId === req.id}
                         onClick={() => handleDecideTeacherClass(req.id, "REJECTED")}
-                        className="border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                        className="border-red-500/30 text-destructive hover:bg-danger-soft"
                       >
                         <UserX size={15} className="mr-1.5" />
                         Reject
@@ -641,11 +641,11 @@ function PrincipalTeacherRequestsContent() {
         ) : (
           filteredStudents.length === 0 ? (
             <GlassCard padding="lg" className="text-center py-16 space-y-3">
-              <GraduationCap size={40} className="mx-auto text-slate-300 dark:text-slate-600" />
-              <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300">
+              <GraduationCap size={40} className="mx-auto text-muted-foreground" />
+              <h3 className="text-lg font-semibold text-foreground">
                 No Student Admission Requests
               </h3>
-              <p className="text-sm text-slate-500 max-w-sm mx-auto">
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                 No student class enrollment requests under the selected status.
               </p>
             </GlassCard>
@@ -655,11 +655,11 @@ function PrincipalTeacherRequestsContent() {
                 <GlassCard
                   key={req.id}
                   padding="md"
-                  className="flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-indigo-200 dark:hover:border-indigo-900/50 transition-colors"
+                  className="flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-indigo-500/30 transition-colors"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-3">
-                      <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base">
+                      <h4 className="font-bold text-foreground text-base">
                         {req.studentName}
                       </h4>
                       <Badge
@@ -674,14 +674,14 @@ function PrincipalTeacherRequestsContent() {
                         {req.status}
                       </Badge>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-muted-foreground">
                       {req.studentEmail}
                     </p>
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300 pt-1">
-                      <span className="flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400">
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-1">
+                      <span className="flex items-center gap-1 font-semibold text-primary">
                         <BookOpen size={14} /> Class: {req.className}
                       </span>
-                      <span className="flex items-center gap-1 text-slate-400">
+                      <span className="flex items-center gap-1 text-muted-foreground">
                         <Calendar size={13} />
                         Requested on {formatDateIST(req.requestedAt)}
                       </span>
@@ -695,7 +695,7 @@ function PrincipalTeacherRequestsContent() {
                         variant="outline"
                         disabled={processingId === req.id}
                         onClick={() => handleRejectStudent(req.id)}
-                        className="border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                        className="border-red-500/30 text-destructive hover:bg-danger-soft"
                       >
                         <UserX size={15} className="mr-1.5" />
                         Reject
@@ -720,45 +720,45 @@ function PrincipalTeacherRequestsContent() {
 
         {/* Student Enrollment & Roll Number Modal */}
         {approvingStudentReq && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5 animate-in zoom-in-95 duration-200">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-muted p-4 animate-in fade-in duration-200">
+            <div className="w-full max-w-md bg-card rounded-3xl p-6 shadow-2xl border border-border space-y-5 animate-in zoom-in-95 duration-200">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-xl font-bold text-foreground">
                     Approve Student Enrollment
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Assign student to <strong>{approvingStudentReq.className}</strong>
                   </p>
                 </div>
                 <button
                   onClick={() => setApprovingStudentReq(null)}
-                  className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="text-muted-foreground hover:text-muted-foreground"
                 >
                   ✕
                 </button>
               </div>
 
-              <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3.5 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
+              <div className="rounded-xl bg-muted p-3.5 border border-border text-xs space-y-1">
                 <p>
                   <strong>Student:</strong> {approvingStudentReq.studentName}
                 </p>
                 <p>
                   <strong>Email:</strong> {approvingStudentReq.studentEmail}
                 </p>
-                <p className="text-amber-600 dark:text-amber-400 font-semibold pt-1">
+                <p className="text-warning font-semibold pt-1">
                   Note: Roll numbers cannot be changed once assigned.
                 </p>
               </div>
 
               {studentActionError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+                <div className="rounded-xl border border-red-500/30 bg-danger-soft p-3 text-xs text-destructive">
                   {studentActionError}
                 </div>
               )}
 
               <div className="space-y-3">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Roll Number Assignment
                 </label>
 
@@ -768,12 +768,12 @@ function PrincipalTeacherRequestsContent() {
                     onClick={() => setRollNoMode("AUTO")}
                     className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all ${
                       rollNoMode === "AUTO"
-                        ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 ring-2 ring-indigo-500/20"
-                        : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
+                        ? "border-indigo-500 bg-info-soft text-primary ring-2 ring-indigo-500/20"
+                        : "border-border text-muted-foreground"
                     }`}
                   >
                     Automatic Next
-                    <p className="text-[10px] font-normal text-slate-500 mt-0.5">
+                    <p className="text-[10px] font-normal text-muted-foreground mt-0.5">
                       Sequential roll number
                     </p>
                   </button>
@@ -783,12 +783,12 @@ function PrincipalTeacherRequestsContent() {
                     onClick={() => setRollNoMode("CUSTOM")}
                     className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all ${
                       rollNoMode === "CUSTOM"
-                        ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 ring-2 ring-indigo-500/20"
-                        : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
+                        ? "border-indigo-500 bg-info-soft text-primary ring-2 ring-indigo-500/20"
+                        : "border-border text-muted-foreground"
                     }`}
                   >
                     Custom Roll No
-                    <p className="text-[10px] font-normal text-slate-500 mt-0.5">
+                    <p className="text-[10px] font-normal text-muted-foreground mt-0.5">
                       Enter manual number
                     </p>
                   </button>
@@ -796,11 +796,11 @@ function PrincipalTeacherRequestsContent() {
 
                 {rollNoMode === "CUSTOM" && (
                   <div className="space-y-1.5 pt-1">
-                    <label className="text-xs text-slate-600 dark:text-slate-400">
+                    <label className="text-xs text-muted-foreground">
                       Enter Roll Number
                     </label>
                     <div className="relative">
-                      <Hash size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <Hash size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <input
                         type="text"
                         inputMode="numeric"
@@ -808,14 +808,14 @@ function PrincipalTeacherRequestsContent() {
                         value={customRollNo}
                         onChange={(e) => setCustomRollNo(e.target.value.replace(/\D/g, ""))}
                         placeholder="e.g. 101, 102 (numbers only)"
-                        className="w-full pl-8 pr-4 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        className="w-full pl-8 pr-4 py-2 text-sm rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                       />
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <Button
                   variant="ghost"
                   size="sm"

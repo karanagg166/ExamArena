@@ -29,17 +29,17 @@ export function ExamPublicCard({ exam, isStudent }: ExamPublicCardProps) {
           <div className="flex flex-wrap gap-2 items-center">
             <Badge variant="default">{exam.type}</Badge>
             {isSubmitted && (
-              <span className="font-semibold text-[10px] uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+              <span className="font-semibold text-[10px] uppercase tracking-wider text-success bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                 ✓ Attempted
               </span>
             )}
             {exam.examCode && (
-              <span className="font-mono text-xs font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+              <span className="font-mono text-xs font-bold text-warning bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
                 🔍 {exam.examCode}
               </span>
             )}
             {exam.isPublic === false && (
-              <span className="text-[10px] font-semibold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+              <span className="text-[10px] font-semibold text-destructive bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                 🔒 Password
               </span>
             )}
@@ -52,7 +52,7 @@ export function ExamPublicCard({ exam, isStudent }: ExamPublicCardProps) {
           </div>
         </div>
 
-        <h3 className="text-xl font-bold text-[var(--text-primary)] mb-4 line-clamp-1 group-hover:text-white transition-colors">
+        <h3 className="text-xl font-bold text-[var(--text-primary)] mb-4 line-clamp-1 group-hover:text-foreground transition-colors">
           {exam.name}
         </h3>
 
@@ -60,7 +60,7 @@ export function ExamPublicCard({ exam, isStudent }: ExamPublicCardProps) {
         <div className="space-y-3 mb-6">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-violet-500/20 flex items-center justify-center border border-violet-500/30">
-              <UserIcon className="w-4 h-4 text-violet-400" />
+              <UserIcon className="w-4 h-4 text-primary" />
             </div>
             <div>
               <p className="text-xs text-[var(--text-dimmed)] uppercase tracking-wider font-semibold">Teacher</p>
@@ -71,7 +71,7 @@ export function ExamPublicCard({ exam, isStudent }: ExamPublicCardProps) {
           {exam.teacher?.school && (
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center border border-emerald-500/30">
-                <School className="w-4 h-4 text-emerald-400" />
+                <School className="w-4 h-4 text-success" />
               </div>
               <div>
                 <p className="text-xs text-[var(--text-dimmed)] uppercase tracking-wider font-semibold">School</p>
@@ -81,13 +81,13 @@ export function ExamPublicCard({ exam, isStudent }: ExamPublicCardProps) {
           )}
         </div>
 
-        <div className="mt-auto pt-4 border-t border-white/5 grid grid-cols-2 gap-3 text-sm text-[var(--text-dimmed)]">
+        <div className="mt-auto pt-4 border-t border-border grid grid-cols-2 gap-3 text-sm text-[var(--text-dimmed)]">
           <div className="flex items-center gap-1.5 min-w-0">
             <Calendar className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span className="truncate">{formattedDate}</span>
           </div>
           <div className="flex items-center gap-1.5 justify-end">
-            <Clock className="w-4 h-4 text-violet-400 shrink-0" />
+            <Clock className="w-4 h-4 text-primary shrink-0" />
             <span>{exam.duration}m</span>
           </div>
         </div>

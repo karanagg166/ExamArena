@@ -71,13 +71,13 @@ export default function ExamResultPage() {
                 {/* Status Hero Card */}
                 <GlassCard className="p-8 sm:p-12 text-center space-y-6">
                     <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto ring-4 ${
-                        isReleased ? "bg-indigo-500/10 ring-indigo-500/20 text-indigo-400" : "bg-green-500/10 ring-green-500/20 text-green-400"
+                        isReleased ? "bg-indigo-500/10 ring-indigo-500/20 text-primary" : "bg-green-500/10 ring-green-500/20 text-success"
                     }`}>
                         {isReleased ? <Award className="w-10 h-10" /> : <CheckCircle2 className="w-10 h-10" />}
                     </div>
 
                     <div className="space-y-2">
-                        <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                        <h2 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
                             {isReleased ? "Exam Results Released" : isExpired ? "Exam Time Expired" : "Exam Submitted Successfully"}
                         </h2>
                         <p className="text-[var(--text-muted)] text-sm sm:text-base leading-relaxed max-w-lg mx-auto">
@@ -90,21 +90,21 @@ export default function ExamResultPage() {
                     </div>
 
                     {isReleased && attempt && exam && (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 text-left">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-muted border border-border text-left">
                             <div>
-                                <p className="text-xs text-zinc-400">Score Obtained</p>
-                                <p className="text-xl font-bold text-emerald-400 mt-0.5">
-                                    {marks ?? "—"} <span className="text-xs text-zinc-500 font-normal">/ {exam.maxMarks}</span>
+                                <p className="text-xs text-muted-foreground">Score Obtained</p>
+                                <p className="text-xl font-bold text-success mt-0.5">
+                                    {marks ?? "—"} <span className="text-xs text-muted-foreground font-normal">/ {exam.maxMarks}</span>
                                 </p>
                             </div>
                             <div>
-                                <p className="text-xs text-zinc-400">Percentage</p>
-                                <p className="text-xl font-bold text-white mt-0.5">
+                                <p className="text-xs text-muted-foreground">Percentage</p>
+                                <p className="text-xl font-bold text-foreground mt-0.5">
                                     {exam.maxMarks > 0 && marks !== null ? `${((marks / exam.maxMarks) * 100).toFixed(1)}%` : "N/A"}
                                 </p>
                             </div>
                             <div className="col-span-2 sm:col-span-1">
-                                <p className="text-xs text-zinc-400">Status</p>
+                                <p className="text-xs text-muted-foreground">Status</p>
                                 <Badge variant={attempt.status === "GRADED" ? "success" : "info"} className="mt-1 text-xs">
                                     {statusLabel}
                                 </Badge>
@@ -113,7 +113,7 @@ export default function ExamResultPage() {
                     )}
 
                     {!isReleased && (
-                        <div className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-300 text-xs flex items-center justify-center gap-2">
+                        <div className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/10 text-warning text-xs flex items-center justify-center gap-2">
                             <Clock className="w-4 h-4 shrink-0" />
                             <span>Results and full answer keys are currently pending teacher release.</span>
                         </div>
@@ -134,8 +134,8 @@ export default function ExamResultPage() {
                 {/* Answer Key Breakdown if Released */}
                 {isReleased && exam?.questions && exam.questions.length > 0 && (
                     <div className="space-y-4">
-                        <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                            <HelpCircle className="w-5 h-5 text-indigo-400" /> Answer Key & Explanations
+                        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                            <HelpCircle className="w-5 h-5 text-primary" /> Answer Key & Explanations
                         </h3>
 
                         {exam.questions.map((q, idx) => {
@@ -150,35 +150,35 @@ export default function ExamResultPage() {
 
                             return (
                                 <GlassCard key={q.id} padding="md" className="space-y-3">
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800/80 pb-2.5">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-2.5">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <p className="text-sm font-semibold text-white">
+                                            <p className="text-sm font-semibold text-foreground">
                                                 Q{idx + 1}. {q.text}
                                             </p>
                                             {q.questionType === "MULTIPLE_SELECT" && (
-                                              <span className="text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded font-medium">
+                                              <span className="text-[10px] text-warning bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded font-medium">
                                                 Multi-Select (Partial Marking)
                                               </span>
                                             )}
                                         </div>
                                         <div className="flex items-center gap-2 shrink-0">
                                             {correctness === "FULLY_CORRECT" && (
-                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-emerald-500/10 text-success border border-emerald-500/20 flex items-center gap-1">
                                                 <Check className="w-3 h-3" /> Fully Correct (+{marksAwarded} Marks)
                                               </span>
                                             )}
                                             {correctness === "PARTIALLY_CORRECT" && (
-                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
+                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-amber-500/10 text-warning border border-amber-500/20 flex items-center gap-1">
                                                 <Award className="w-3 h-3" /> Partially Correct (+{marksAwarded} / {q.marks} Marks)
                                               </span>
                                             )}
                                             {correctness === "INCORRECT" && isAttempted && (
-                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-red-500/10 text-red-400 border border-red-500/20">
+                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-red-500/10 text-destructive border border-red-500/20">
                                                 Incorrect ({marksAwarded < 0 ? `${marksAwarded}` : "0"} / {q.marks} Marks)
                                               </span>
                                             )}
                                             {!isAttempted && (
-                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-zinc-800 text-zinc-400">
+                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-muted text-muted-foreground">
                                                 Unattempted (0 / {q.marks} Marks)
                                               </span>
                                             )}
@@ -192,13 +192,13 @@ export default function ExamResultPage() {
                                                 const isSelected = selectedOptIds.has(opt.id);
                                                 const isCorrect = opt.isCorrect;
 
-                                                let itemStyle = "border-zinc-800 bg-zinc-900/40 text-zinc-300";
+                                                let itemStyle = "border-border bg-muted text-muted-foreground";
                                                 if (isSelected && isCorrect) {
-                                                    itemStyle = "border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-medium ring-1 ring-emerald-500/20";
+                                                    itemStyle = "border-emerald-500/50 bg-emerald-500/15 text-success font-medium ring-1 ring-emerald-500/20";
                                                 } else if (isSelected && !isCorrect) {
-                                                    itemStyle = "border-red-500/50 bg-red-500/15 text-red-300 ring-1 ring-red-500/20";
+                                                    itemStyle = "border-red-500/50 bg-red-500/15 text-destructive ring-1 ring-red-500/20";
                                                 } else if (!isSelected && isCorrect) {
-                                                    itemStyle = "border-emerald-500/30 bg-emerald-950/20 text-emerald-400/90 border-dashed";
+                                                    itemStyle = "border-emerald-500/30 bg-emerald-950/20 text-success border-dashed";
                                                 }
 
                                                 return (
@@ -212,17 +212,17 @@ export default function ExamResultPage() {
                                                         </div>
                                                         <div className="flex items-center gap-1 text-[11px]">
                                                             {isSelected && !isCorrect && (
-                                                                <span className="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px] font-medium border border-red-500/30">
+                                                                <span className="px-1.5 py-0.5 rounded bg-red-500/20 text-destructive text-[10px] font-medium border border-red-500/30">
                                                                     Your Choice (Incorrect)
                                                                 </span>
                                                             )}
                                                             {isSelected && isCorrect && (
-                                                                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-medium border border-emerald-500/30 flex items-center gap-0.5">
+                                                                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-success text-[10px] font-medium border border-emerald-500/30 flex items-center gap-0.5">
                                                                     <Check className="w-3 h-3" /> Your Choice (Correct)
                                                                 </span>
                                                             )}
                                                             {!isSelected && isCorrect && (
-                                                                <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-emerald-400 text-[10px] font-medium border border-emerald-500/20 flex items-center gap-0.5">
+                                                                <span className="px-1.5 py-0.5 rounded bg-muted text-success text-[10px] font-medium border border-emerald-500/20 flex items-center gap-0.5">
                                                                     <Check className="w-3 h-3" /> Correct Option (Missed)
                                                                 </span>
                                                             )}
@@ -234,8 +234,8 @@ export default function ExamResultPage() {
                                     )}
 
                                     {q.explanation && (
-                                        <div className="p-2.5 rounded-lg bg-zinc-900/80 border border-zinc-800/80 text-xs text-zinc-400">
-                                            <span className="text-zinc-300 font-semibold">Explanation: </span>
+                                        <div className="p-2.5 rounded-lg bg-muted border border-border text-xs text-muted-foreground">
+                                            <span className="text-muted-foreground font-semibold">Explanation: </span>
                                             {q.explanation}
                                         </div>
                                     )}

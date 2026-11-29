@@ -92,7 +92,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
       <div className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-1.5 md:col-span-2">
-            <Label htmlFor="title">Exam Title <span className="text-red-400">*</span></Label>
+            <Label htmlFor="title">Exam Title <span className="text-destructive">*</span></Label>
             <Input
               id="title"
               placeholder="e.g., Midterm: Algebra & Geometry"
@@ -122,7 +122,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="examType">Exam Type <span className="text-red-400">*</span></Label>
+            <Label htmlFor="examType">Exam Type <span className="text-destructive">*</span></Label>
             <Select
               id="examType"
               value={exam.type}
@@ -158,7 +158,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="scheduledAt">Scheduled Start Date & Time (IST) <span className="text-red-400">*</span></Label>
+            <Label htmlFor="scheduledAt">Scheduled Start Date & Time (IST) <span className="text-destructive">*</span></Label>
             <Input
               id="scheduledAt"
               type="datetime-local"
@@ -172,7 +172,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="duration">Duration (mins) <span className="text-red-400">*</span></Label>
+              <Label htmlFor="duration">Duration (mins) <span className="text-destructive">*</span></Label>
               <Input
                 id="duration"
                 type="number"
@@ -189,7 +189,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
               <Label className="text-[var(--text-muted)] text-xs">Total / Max Marks (Auto-Calculated)</Label>
               <div className="h-10 px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 flex items-center justify-between">
                 <span className="text-xs text-[var(--text-muted)]">Sum of all question marks</span>
-                <span className="font-semibold text-white bg-indigo-600/30 border border-indigo-500/40 px-2.5 py-0.5 rounded-md text-sm">
+                <span className="font-semibold text-foreground bg-indigo-600/30 border border-indigo-500/40 px-2.5 py-0.5 rounded-md text-sm">
                   {exam.maxMarks || 0} Marks
                 </span>
               </div>
@@ -241,7 +241,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
               <div className="flex items-center justify-between">
                 <Label htmlFor="accessPassword">Exam Access Password / Secret Key</Label>
                 {exam.hasAccessPassword && (
-                  <span className="text-xs bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 px-2 py-0.5 rounded font-medium">
+                  <span className="text-xs bg-emerald-950/60 border border-emerald-500/30 text-success px-2 py-0.5 rounded font-medium">
                     Password configured
                   </span>
                 )}
@@ -268,7 +268,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="description">Short Description <span className="text-red-400">*</span></Label>
+          <Label htmlFor="description">Short Description <span className="text-destructive">*</span></Label>
           <Textarea
             id="description"
             className="min-h-20"

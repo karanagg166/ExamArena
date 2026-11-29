@@ -110,10 +110,10 @@ export default function ExamViewPage() {
       <div className="page-shell">
         <GlassCard className="max-w-2xl mx-auto p-12 text-center space-y-6">
           <div className="mx-auto w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center">
-            <AlertCircle className="w-8 h-8 text-red-500" />
+            <AlertCircle className="w-8 h-8 text-destructive" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-white">Oops! Something went wrong</h2>
+            <h2 className="text-2xl font-bold text-foreground">Oops! Something went wrong</h2>
             <p className="text-[var(--text-muted)]">{error || "Exam not found"}</p>
           </div>
           <Button onClick={() => router.push("/teacher/exams")} variant="secondary">
@@ -148,7 +148,7 @@ export default function ExamViewPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setIsImportModalOpen(true)}
-                className="border-indigo-500/40 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10"
+                className="border-indigo-500/40 text-primary hover:text-primary hover:bg-indigo-500/10"
               >
                 <FileUp className="mr-2 h-4 w-4" /> Import Question Paper
               </Button>
@@ -156,7 +156,7 @@ export default function ExamViewPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setIsAnswerKeyModalOpen(true)}
-                className="border-emerald-500/40 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10"
+                className="border-emerald-500/40 text-success hover:text-success hover:bg-emerald-500/10"
               >
                 <FileCheck className="mr-2 h-4 w-4" /> Import Answer Key
               </Button>
@@ -186,14 +186,14 @@ export default function ExamViewPage() {
           {/* Main Details */}
           <div className="lg:col-span-2 space-y-6">
             <GlassCard padding="lg" className="space-y-6">
-              <div className="flex items-center gap-2 text-indigo-400 font-medium">
+              <div className="flex items-center gap-2 text-primary font-medium">
                 <FileText className="w-5 h-5" />
                 <h3>About this Exam</h3>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[var(--surface-3)] text-zinc-400">
+                  <div className="p-2 rounded-lg bg-[var(--surface-3)] text-muted-foreground">
                     <Calendar className="w-5 h-5" />
                   </div>
                   <div>
@@ -205,7 +205,7 @@ export default function ExamViewPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[var(--surface-3)] text-zinc-400">
+                  <div className="p-2 rounded-lg bg-[var(--surface-3)] text-muted-foreground">
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
@@ -215,7 +215,7 @@ export default function ExamViewPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[var(--surface-3)] text-zinc-400">
+                  <div className="p-2 rounded-lg bg-[var(--surface-3)] text-muted-foreground">
                     <Target className="w-5 h-5" />
                   </div>
                   <div>
@@ -225,7 +225,7 @@ export default function ExamViewPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[var(--surface-3)] text-zinc-400">
+                  <div className="p-2 rounded-lg bg-[var(--surface-3)] text-muted-foreground">
                     <Badge variant={exam.isPublished ? "success" : "neutral"} className="mt-0.5">
                       {exam.isPublished ? "Published" : "Draft"}
                     </Badge>
@@ -241,7 +241,7 @@ export default function ExamViewPage() {
 
               {exam.instructions && (
                 <div className="pt-6 border-t border-[var(--border-subtle)] space-y-3">
-                  <h4 className="text-sm font-semibold text-white">Student Instructions</h4>
+                  <h4 className="text-sm font-semibold text-foreground">Student Instructions</h4>
                   <div className="p-4 rounded-xl bg-[var(--surface-1)] text-[var(--text-muted)] text-sm leading-relaxed whitespace-pre-wrap">
                     {exam.instructions}
                   </div>
@@ -252,13 +252,13 @@ export default function ExamViewPage() {
             {/* Sections & Questions */}
             <div className="space-y-6">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <h3 className="text-lg font-semibold text-white">Exam Sections & Questions ({(exam.questions ?? []).length} Questions)</h3>
+                <h3 className="text-lg font-semibold text-foreground">Exam Sections & Questions ({(exam.questions ?? []).length} Questions)</h3>
                 <div className="flex items-center gap-2">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => setIsImportModalOpen(true)}
-                    className="border-indigo-500/40 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10"
+                    className="border-indigo-500/40 text-primary hover:text-primary hover:bg-indigo-500/10"
                   >
                     <FileUp className="mr-2 h-4 w-4" /> Import Paper
                   </Button>
@@ -284,11 +284,11 @@ export default function ExamViewPage() {
                 if (sortedSections.length === 0) {
                   return (
                     <GlassCard padding="md" className="text-center p-10 space-y-4">
-                      <div className="w-12 h-12 mx-auto rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-400">
+                      <div className="w-12 h-12 mx-auto rounded-full bg-indigo-500/10 flex items-center justify-center text-primary">
                         <FileUp className="w-6 h-6" />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-white font-medium">No questions in this exam yet</p>
+                        <p className="text-foreground font-medium">No questions in this exam yet</p>
                         <p className="text-xs text-[var(--text-muted)]">
                           Upload a question paper (PDF or image) to automatically extract questions, or add them manually.
                         </p>
@@ -322,7 +322,7 @@ export default function ExamViewPage() {
                     <div key={secName} className="space-y-3">
                       <div className="flex items-center justify-between bg-[var(--surface-2)] px-4 py-2.5 rounded-xl border border-[var(--border-subtle)]">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-white text-base">{secName}</span>
+                          <span className="font-bold text-foreground text-base">{secName}</span>
                           <Badge variant="neutral" className="text-[10px]">
                             {secType.replace(/_/g, " ")}
                           </Badge>
@@ -339,7 +339,7 @@ export default function ExamViewPage() {
                         {secQuestions.map((q, idx) => (
                           <GlassCard key={q.id} padding="md" className="space-y-4 hover:bg-[var(--surface-2)] transition-colors">
                             <div className="flex items-start gap-4">
-                              <div className="w-8 h-8 rounded-full bg-[var(--surface-3)] flex items-center justify-center text-xs font-bold text-indigo-400 shrink-0">
+                              <div className="w-8 h-8 rounded-full bg-[var(--surface-3)] flex items-center justify-center text-xs font-bold text-primary shrink-0">
                                 {idx + 1}
                               </div>
                               <div className="flex-grow space-y-2 pe-4">
@@ -410,19 +410,19 @@ export default function ExamViewPage() {
           <div className="space-y-6">
             <GlassCard padding="lg" className="bg-indigo-500/5 border-indigo-500/20 space-y-6">
               <div>
-                <h4 className="text-sm font-semibold text-white mb-4">Exam Summary</h4>
+                <h4 className="text-sm font-semibold text-foreground mb-4">Exam Summary</h4>
                 <div className="space-y-4">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-[var(--text-muted)]">Total Questions</span>
-                    <span className="text-white font-medium">{(exam.questions ?? []).length}</span>
+                    <span className="text-foreground font-medium">{(exam.questions ?? []).length}</span>
                   </div>
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-[var(--text-muted)]">Max Marks</span>
-                    <span className="text-white font-medium">{exam.maxMarks}</span>
+                    <span className="text-foreground font-medium">{exam.maxMarks}</span>
                   </div>
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-[var(--text-muted)]">Search Code</span>
-                    <span className="font-mono text-xs bg-zinc-800 px-2 py-0.5 rounded text-amber-300 font-bold">
+                    <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded text-warning font-bold">
                       {exam.examCode || "None"}
                     </span>
                   </div>
@@ -435,7 +435,7 @@ export default function ExamViewPage() {
                       <button
                         type="button"
                         onClick={handleTogglePublic}
-                        className="text-[10px] text-indigo-400 hover:text-indigo-300 underline"
+                        className="text-[10px] text-primary hover:text-primary underline"
                       >
                         Change
                       </button>
@@ -444,7 +444,7 @@ export default function ExamViewPage() {
                   {exam.isPublic === false && (
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-[var(--text-muted)]">Access Password</span>
-                      <span className="font-mono text-xs bg-zinc-800 px-2 py-0.5 rounded text-rose-300 font-bold">
+                      <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded text-destructive font-bold">
                         {exam.hasAccessPassword || exam.accessPassword ? "Configured (Protected)" : "Not Set"}
                       </span>
                     </div>

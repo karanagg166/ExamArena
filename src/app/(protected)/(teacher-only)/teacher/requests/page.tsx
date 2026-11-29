@@ -184,7 +184,7 @@ function TeacherRequestsContent() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-zinc-400 hover:text-white pl-0"
+                className="text-muted-foreground hover:text-foreground pl-0"
                 onClick={() => router.push("/dashboard")}
               >
                 <ArrowLeft className="w-4 h-4 mr-1.5" /> Back to Dashboard
@@ -209,7 +209,7 @@ function TeacherRequestsContent() {
         </div>
 
         {/* Category Tab Switcher */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-zinc-800 pb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-border pb-4">
           <button
             type="button"
             onClick={() => {
@@ -218,17 +218,17 @@ function TeacherRequestsContent() {
             }}
             className={`flex items-center justify-between p-4 rounded-2xl border text-left transition-all ${
               category === "STUDENT_ENROLLMENT"
-                ? "bg-indigo-500/15 border-indigo-500/40 text-white shadow-sm"
-                : "bg-zinc-900/40 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                ? "bg-indigo-500/15 border-indigo-500/40 text-foreground shadow-sm"
+                : "bg-muted border-border text-muted-foreground hover:border-border hover:text-foreground"
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-400">
+              <div className="p-2 rounded-xl bg-indigo-500/20 text-primary">
                 <GraduationCap className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm font-bold">Student Class Enrollments</p>
-                <p className="text-xs text-zinc-400">Students joining with code</p>
+                <p className="text-xs text-muted-foreground">Students joining with code</p>
               </div>
             </div>
             {pendingStudentCount > 0 && (
@@ -246,17 +246,17 @@ function TeacherRequestsContent() {
             }}
             className={`flex items-center justify-between p-4 rounded-2xl border text-left transition-all ${
               category === "MY_SCHOOL_JOIN"
-                ? "bg-emerald-500/15 border-emerald-500/40 text-white shadow-sm"
-                : "bg-zinc-900/40 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                ? "bg-emerald-500/15 border-emerald-500/40 text-foreground shadow-sm"
+                : "bg-muted border-border text-muted-foreground hover:border-border hover:text-foreground"
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400">
+              <div className="p-2 rounded-xl bg-emerald-500/20 text-success">
                 <School className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm font-bold">My School Join Status</p>
-                <p className="text-xs text-zinc-400">Institutional membership</p>
+                <p className="text-xs text-muted-foreground">Institutional membership</p>
               </div>
             </div>
             {pendingMySchoolCount > 0 && (
@@ -274,17 +274,17 @@ function TeacherRequestsContent() {
             }}
             className={`flex items-center justify-between p-4 rounded-2xl border text-left transition-all ${
               category === "MY_CLASS_TEACHING"
-                ? "bg-violet-500/15 border-violet-500/40 text-white shadow-sm"
-                : "bg-zinc-900/40 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                ? "bg-violet-500/15 border-violet-500/40 text-foreground shadow-sm"
+                : "bg-muted border-border text-muted-foreground hover:border-border hover:text-foreground"
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-violet-500/20 text-violet-400">
+              <div className="p-2 rounded-xl bg-violet-500/20 text-primary">
                 <BookOpen className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm font-bold">Class Teaching Requests</p>
-                <p className="text-xs text-zinc-400">Classes you requested</p>
+                <p className="text-xs text-muted-foreground">Classes you requested</p>
               </div>
             </div>
             {pendingMyClassCount > 0 && (
@@ -309,7 +309,7 @@ function TeacherRequestsContent() {
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                       statusTab === st
                         ? "bg-indigo-600 text-white"
-                        : "bg-zinc-800/70 text-zinc-400 hover:text-white"
+                        : "bg-muted text-muted-foreground hover:text-white"
                     }`}
                   >
                     {st === "ALL" ? "All Requests" : st}
@@ -319,13 +319,13 @@ function TeacherRequestsContent() {
               </div>
 
               <div className="relative max-w-xs w-full">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
                   placeholder="Search student or class..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-zinc-800 bg-zinc-900 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-border bg-card text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -335,10 +335,10 @@ function TeacherRequestsContent() {
                 <Spinner className="h-8 w-8 border-4" />
               </div>
             ) : filteredStudents.length === 0 ? (
-              <GlassCard padding="lg" className="text-center py-12 text-zinc-400 space-y-3">
-                <GraduationCap size={36} className="mx-auto text-zinc-600" />
-                <p className="text-base font-semibold text-zinc-200">No Student Enrollment Requests</p>
-                <p className="text-xs text-zinc-500 max-w-md mx-auto">
+              <GlassCard padding="lg" className="text-center py-12 text-muted-foreground space-y-3">
+                <GraduationCap size={36} className="mx-auto text-muted-foreground" />
+                <p className="text-base font-semibold text-foreground">No Student Enrollment Requests</p>
+                <p className="text-xs text-muted-foreground max-w-md mx-auto">
                   When students enter your 8-character class join code, their enrollment applications will appear right here for approval.
                 </p>
                 <Link href="/teacher/classes">
@@ -352,13 +352,13 @@ function TeacherRequestsContent() {
                 {filteredStudents.map((req) => (
                   <div
                     key={req.id}
-                    className="p-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 space-y-4"
+                    className="p-5 rounded-2xl border border-border bg-muted space-y-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h4 className="text-base font-bold text-white">{req.studentName || "Student"}</h4>
-                        <p className="text-xs text-zinc-400">{req.studentEmail}</p>
-                        <p className="text-xs text-indigo-400 font-semibold mt-1">
+                        <h4 className="text-base font-bold text-foreground">{req.studentName || "Student"}</h4>
+                        <p className="text-xs text-muted-foreground">{req.studentEmail}</p>
+                        <p className="text-xs text-primary font-semibold mt-1">
                           Class: {req.className || "Assigned Class"}
                         </p>
                       </div>
@@ -375,13 +375,13 @@ function TeacherRequestsContent() {
                       </Badge>
                     </div>
 
-                    <div className="text-xs text-zinc-500 flex items-center gap-1.5">
+                    <div className="text-xs text-muted-foreground flex items-center gap-1.5">
                       <Calendar size={13} />
                       Requested on {formatDateIST(req.requestedAt)}
                     </div>
 
                     {req.status === "PENDING" && (
-                      <div className="flex items-center gap-2 pt-2 border-t border-zinc-800/80">
+                      <div className="flex items-center gap-2 pt-2 border-t border-border">
                         <Button
                           size="sm"
                           className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs"
@@ -419,8 +419,8 @@ function TeacherRequestsContent() {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-bold text-white">Your School Affiliation</h3>
-                <p className="text-xs text-zinc-400">Track and manage your requests to join educational institutions.</p>
+                <h3 className="text-lg font-bold text-foreground">Your School Affiliation</h3>
+                <p className="text-xs text-muted-foreground">Track and manage your requests to join educational institutions.</p>
               </div>
               {!school && (
                 <Link href="/teacher/school/join">
@@ -434,16 +434,16 @@ function TeacherRequestsContent() {
             {school && (
               <div className="p-5 rounded-2xl border border-emerald-500/40 bg-emerald-950/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400">
+                  <div className="p-2.5 rounded-xl bg-emerald-500/15 text-success">
                     <Building2 className="h-5 w-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-base font-bold text-white">Currently Enrolled: {school.name}</h4>
+                      <h4 className="text-base font-bold text-foreground">Currently Enrolled: {school.name}</h4>
                       <Badge variant="success" className="text-[10px] uppercase tracking-wider">Active Faculty</Badge>
                     </div>
-                    <p className="text-xs text-zinc-400 mt-1">
-                      School Code: <span className="text-zinc-200 font-mono font-bold">{school.schoolCode}</span> • You are actively enrolled in this institution.
+                    <p className="text-xs text-muted-foreground mt-1">
+                      School Code: <span className="text-foreground font-mono font-bold">{school.schoolCode}</span> • You are actively enrolled in this institution.
                     </p>
                   </div>
                 </div>
@@ -456,12 +456,12 @@ function TeacherRequestsContent() {
             )}
 
             {mySchoolRequests.length === 0 ? (
-              <GlassCard padding="lg" className="text-center py-12 text-zinc-400 space-y-3">
-                <Building2 size={36} className="mx-auto text-zinc-600" />
-                <p className="text-base font-semibold text-zinc-200">
+              <GlassCard padding="lg" className="text-center py-12 text-muted-foreground space-y-3">
+                <Building2 size={36} className="mx-auto text-muted-foreground" />
+                <p className="text-base font-semibold text-foreground">
                   {school ? "Active School Enrollment" : "No School Join Requests"}
                 </p>
-                <p className="text-xs text-zinc-500 max-w-md mx-auto">
+                <p className="text-xs text-muted-foreground max-w-md mx-auto">
                   {school
                     ? `You are an active faculty member of ${school.name}. You cannot submit new join requests while affiliated with an active school.`
                     : "You have not submitted any join requests to schools yet. Browse registered institutions to join their faculty."}
@@ -479,12 +479,12 @@ function TeacherRequestsContent() {
                 {mySchoolRequests.map((req) => (
                   <div
                     key={req.id}
-                    className="p-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 space-y-3"
+                    className="p-5 rounded-2xl border border-border bg-muted space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h4 className="text-base font-bold text-white">{req.schoolName}</h4>
-                        <p className="text-xs text-zinc-400">School ID: {req.schoolId}</p>
+                        <h4 className="text-base font-bold text-foreground">{req.schoolName}</h4>
+                        <p className="text-xs text-muted-foreground">School ID: {req.schoolId}</p>
                       </div>
                       <Badge
                         variant={
@@ -499,7 +499,7 @@ function TeacherRequestsContent() {
                       </Badge>
                     </div>
 
-                    <div className="text-xs text-zinc-500 flex items-center gap-1.5 pt-2 border-t border-zinc-800">
+                    <div className="text-xs text-muted-foreground flex items-center gap-1.5 pt-2 border-t border-border">
                       <Clock size={13} />
                       Status: {req.status} • Submitted on {formatDateIST(req.requestedAt)}
                     </div>
@@ -515,8 +515,8 @@ function TeacherRequestsContent() {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-bold text-white">Class Teaching Requests</h3>
-                <p className="text-xs text-zinc-400">Classes you have requested to teach sent to your Principal.</p>
+                <h3 className="text-lg font-bold text-foreground">Class Teaching Requests</h3>
+                <p className="text-xs text-muted-foreground">Classes you have requested to teach sent to your Principal.</p>
               </div>
               <Link href="/teacher/classes">
                 <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs">
@@ -526,10 +526,10 @@ function TeacherRequestsContent() {
             </div>
 
             {myClassRequests.length === 0 ? (
-              <GlassCard padding="lg" className="text-center py-12 text-zinc-400 space-y-3">
-                <BookOpen size={36} className="mx-auto text-zinc-600" />
-                <p className="text-base font-semibold text-zinc-200">No Class Teaching Requests</p>
-                <p className="text-xs text-zinc-500 max-w-md mx-auto">
+              <GlassCard padding="lg" className="text-center py-12 text-muted-foreground space-y-3">
+                <BookOpen size={36} className="mx-auto text-muted-foreground" />
+                <p className="text-base font-semibold text-foreground">No Class Teaching Requests</p>
+                <p className="text-xs text-muted-foreground max-w-md mx-auto">
                   Browse your school&apos;s available classes to request teaching privileges for specific batches.
                 </p>
                 <Link href="/teacher/classes">
@@ -543,12 +543,12 @@ function TeacherRequestsContent() {
                 {myClassRequests.map((req) => (
                   <div
                     key={req.id}
-                    className="p-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 space-y-3"
+                    className="p-5 rounded-2xl border border-border bg-muted space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h4 className="text-base font-bold text-white">{req.className}</h4>
-                        <p className="text-xs text-zinc-400">Subject: {req.subject || "General"}</p>
+                        <h4 className="text-base font-bold text-foreground">{req.className}</h4>
+                        <p className="text-xs text-muted-foreground">Subject: {req.subject || "General"}</p>
                       </div>
                       <Badge
                         variant={
@@ -563,7 +563,7 @@ function TeacherRequestsContent() {
                       </Badge>
                     </div>
 
-                    <div className="text-xs text-zinc-500 flex items-center gap-1.5 pt-2 border-t border-zinc-800">
+                    <div className="text-xs text-muted-foreground flex items-center gap-1.5 pt-2 border-t border-border">
                       <Clock size={13} />
                       Submitted on {formatDateIST(req.requestedAt)}
                     </div>
@@ -576,32 +576,32 @@ function TeacherRequestsContent() {
 
         {/* ─── APPROVAL MODAL WITH ROLL NUMBER ─── */}
         {approvingStudentReq && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-fade-in">
-            <div className="w-full max-w-md rounded-2xl border border-zinc-700 bg-zinc-950 p-6 space-y-5 shadow-2xl">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-fade-in">
+            <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 space-y-5 shadow-2xl">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-lg font-bold text-white">Approve Student Enrollment</h3>
-                  <p className="text-xs text-zinc-400">
+                  <h3 className="text-lg font-bold text-foreground">Approve Student Enrollment</h3>
+                  <p className="text-xs text-muted-foreground">
                     Assign a roll number for {approvingStudentReq.studentName} in {approvingStudentReq.className}.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setApprovingStudentReq(null)}
-                  className="text-zinc-500 hover:text-white"
+                  className="text-muted-foreground hover:text-foreground"
                 >
                   ✕
                 </button>
               </div>
 
               {actionError && (
-                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-destructive">
                   {actionError}
                 </div>
               )}
 
               <div className="space-y-3">
-                <label className="text-xs font-semibold text-zinc-300 block">Roll Number Assignment</label>
+                <label className="text-xs font-semibold text-muted-foreground block">Roll Number Assignment</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -609,7 +609,7 @@ function TeacherRequestsContent() {
                     className={`py-2 px-3 rounded-xl text-xs font-semibold border text-center transition-colors ${
                       rollNoMode === "AUTO"
                         ? "bg-indigo-600 border-indigo-500 text-white"
-                        : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700"
+                        : "bg-card border-border text-muted-foreground hover:border-border"
                     }`}
                   >
                     Auto Generate Next
@@ -620,7 +620,7 @@ function TeacherRequestsContent() {
                     className={`py-2 px-3 rounded-xl text-xs font-semibold border text-center transition-colors ${
                       rollNoMode === "CUSTOM"
                         ? "bg-indigo-600 border-indigo-500 text-white"
-                        : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700"
+                        : "bg-card border-border text-muted-foreground hover:border-border"
                     }`}
                   >
                     Custom Roll Number
@@ -636,7 +636,7 @@ function TeacherRequestsContent() {
                       placeholder="e.g. 101, 102, 103 (numbers only)"
                       value={customRollNo}
                       onChange={(e) => setCustomRollNo(e.target.value.replace(/\D/g, ""))}
-                      className="w-full px-3.5 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3.5 py-2 rounded-xl border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                 )}

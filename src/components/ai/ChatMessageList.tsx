@@ -28,10 +28,10 @@ function AssistantBubble({ response }: { response: ChatResponse }) {
       className={cn(
         "rounded-xl border px-3 py-2 text-sm",
         flagged
-          ? "border-amber-500/40 bg-amber-500/10 text-amber-100"
+          ? "border-amber-500/40 bg-amber-500/10 text-warning"
           : response.status === "error"
-            ? "border-red-500/40 bg-red-500/10 text-red-100"
-            : "border-[var(--border-subtle)] bg-white/[0.04] text-[var(--text-primary)]",
+            ? "border-red-500/40 bg-red-500/10 text-destructive"
+            : "border-[var(--border-subtle)] bg-muted text-[var(--text-primary)]",
       )}
       data-status={response.status}
     >
@@ -43,7 +43,7 @@ function AssistantBubble({ response }: { response: ChatResponse }) {
       )}
       <p className="whitespace-pre-wrap break-words">{response.answer}</p>
       {response.advisory && (
-        <p className="mt-2 inline-flex items-center gap-1 rounded-md bg-indigo-500/15 px-2 py-0.5 text-xs text-indigo-200">
+        <p className="mt-2 inline-flex items-center gap-1 rounded-md bg-indigo-500/15 px-2 py-0.5 text-xs text-primary">
           <AlertTriangle className="size-3" aria-hidden />
           Advisory — a teacher makes the final decision
         </p>
@@ -55,7 +55,7 @@ function AssistantBubble({ response }: { response: ChatResponse }) {
               key={`${call.name}-${index}`}
               className={cn(
                 "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px]",
-                call.status === "ok" ? "bg-emerald-500/15 text-emerald-200" : "bg-zinc-500/20 text-zinc-300",
+                call.status === "ok" ? "bg-emerald-500/15 text-success" : "bg-muted text-muted-foreground",
               )}
             >
               <Wrench className="size-3" aria-hidden />
@@ -103,7 +103,7 @@ export function ChatMessageList({ entries, pending }: { entries: ChatEntry[]; pe
             )}
             {entry.role === "assistant" && <AssistantBubble response={entry.response} />}
             {entry.role === "error" && (
-              <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-100">
+              <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-destructive">
                 {entry.text}
               </p>
             )}

@@ -151,7 +151,7 @@ export default function EditExamPage() {
                 variant="outline"
                 type="button"
                 onClick={() => setIsImportModalOpen(true)}
-                className="border-indigo-500/40 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10"
+                className="border-indigo-500/40 text-primary hover:text-primary hover:bg-indigo-500/10"
               >
                 <FileUp className="mr-2 h-4 w-4" /> Import Paper
               </Button>
@@ -159,7 +159,7 @@ export default function EditExamPage() {
                 variant="outline"
                 type="button"
                 onClick={() => setIsAnswerKeyModalOpen(true)}
-                className="border-emerald-500/40 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10"
+                className="border-emerald-500/40 text-success hover:text-success hover:bg-emerald-500/10"
               >
                 <FileCheck className="mr-2 h-4 w-4" /> Import Answer Key
               </Button>
@@ -185,8 +185,8 @@ export default function EditExamPage() {
         {/* ── Total Marks Badge ─────────────────────────────────────────── */}
         {computedMaxMarks > 0 && (
           <GlassCard className="flex items-center gap-3 px-4 py-3">
-            <span className="text-sm text-zinc-400">Total Marks:</span>
-            <span className="font-semibold text-white bg-indigo-600/20 border border-indigo-500/30 px-2 py-0.5 rounded-md">
+            <span className="text-sm text-muted-foreground">Total Marks:</span>
+            <span className="font-semibold text-foreground bg-indigo-600/20 border border-indigo-500/30 px-2 py-0.5 rounded-md">
               {computedMaxMarks}
             </span>
           </GlassCard>

@@ -80,7 +80,7 @@ describe('Component: AttemptSummary (C26)', () => {
     expect(screen.getByText('Marked Review')).toBeInTheDocument();
 
     // Check Question 1 button in Section A
-    const q1Btn = screen.getByRole('button', { name: '1' });
+    const q1Btn = screen.getByRole('button', { name: /^Question 1,/ });
     expect(q1Btn).toBeInTheDocument();
     fireEvent.click(q1Btn);
     expect(handleSetActive).toHaveBeenCalledWith('q1');
@@ -112,6 +112,6 @@ describe('Component: AttemptSummary (C26)', () => {
 
     fireEvent.click(secBTab);
     // Question 3 belongs to Section B
-    expect(screen.getByRole('button', { name: '3' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Question 3,/ })).toBeInTheDocument();
   });
 });

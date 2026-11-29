@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 interface GlassCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Enable hover lift + glow effect */
+  /** Linked/clickable sheet: the border darkens on hover. */
   interactive?: boolean;
   /** Padding preset */
   padding?: "none" | "sm" | "md" | "lg";
@@ -15,6 +15,10 @@ const paddingMap = {
   lg: "p-6 md:p-8",
 };
 
+/**
+ * A sheet of paper on the desk: card background, hairline border, no shadow.
+ * (The name is historical; there is no glass effect any more.)
+ */
 export function GlassCard({
   className,
   interactive = false,
@@ -27,7 +31,7 @@ export function GlassCard({
       className={cn(
         "glass-card",
         paddingMap[padding],
-        !interactive && "hover:transform-none hover:shadow-[var(--shadow-md)]",
+        interactive && "transition-colors duration-150 hover:border-input",
         className,
       )}
       {...props}

@@ -250,31 +250,31 @@ export default function StudentDashboard() {
     const latestRequest = myRequests[0];
     const requestIcon =
       latestRequest?.status === "APPROVED" ? (
-        <CircleCheck className="h-6 w-6 text-emerald-400" />
+        <CircleCheck className="h-6 w-6 text-success" />
       ) : latestRequest?.status === "REJECTED" ? (
-        <CircleX className="h-6 w-6 text-red-400" />
+        <CircleX className="h-6 w-6 text-destructive" />
       ) : (
-        <Clock3 className="h-6 w-6 text-amber-300" />
+        <Clock3 className="h-6 w-6 text-warning" />
       );
 
     return (
-      <div className="page-shell text-white">
+      <div className="page-shell text-foreground">
         <div className="mx-auto max-w-2xl space-y-6">
           <div>
             <h1 className="text-3xl font-bold">Class & School Enrollment</h1>
-            <p className="mt-1 text-zinc-400">
+            <p className="mt-1 text-muted-foreground">
               Enter the 8-character join code provided by your teacher or principal. Once approved, you will be enrolled in the school & class, assigned a roll number, and gain access to all class exams.
             </p>
           </div>
 
           {latestRequest && latestRequest.status !== "REJECTED" ? (
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 shadow-xl">
+            <div className="rounded-2xl border border-border bg-card p-6 shadow-xl">
               <div className="flex items-start gap-4">
-                <div className="rounded-xl bg-zinc-900 p-3">{requestIcon}</div>
+                <div className="rounded-xl bg-card p-3">{requestIcon}</div>
                 <div>
-                  <p className="text-sm font-medium uppercase tracking-wider text-zinc-500">{latestRequest.status}</p>
+                  <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground">{latestRequest.status}</p>
                   <h2 className="mt-1 text-xl font-semibold">{latestRequest.className}</h2>
-                  <p className="mt-2 text-sm text-zinc-400">
+                  <p className="mt-2 text-sm text-muted-foreground">
                     {latestRequest.status === "PENDING"
                       ? "Your teacher will review your request. You will be enrolled automatically after approval."
                       : "Your enrollment was approved. Refresh this page in a moment to see your assigned profile."}
@@ -288,15 +288,15 @@ export default function StudentDashboard() {
               )}
             </div>
           ) : (
-            <form onSubmit={handleJoinClass} className="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 shadow-xl">
+            <form onSubmit={handleJoinClass} className="rounded-2xl border border-border bg-card p-6 shadow-xl">
               {latestRequest?.status === "REJECTED" && (
-                <div className="mb-5 flex gap-3 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm text-red-200">
+                <div className="mb-5 flex gap-3 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm text-destructive">
                   {requestIcon}
                   Your request for {latestRequest.className} was rejected. Check the code with your teacher and submit a new request if appropriate.
                 </div>
               )}
-              <label htmlFor="profile-join-code" className="mb-2 flex items-center gap-2 text-sm font-medium text-zinc-200">
-                <KeyRound className="h-4 w-4 text-indigo-300" /> Class join code
+              <label htmlFor="profile-join-code" className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
+                <KeyRound className="h-4 w-4 text-primary" /> Class join code
               </label>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Input
@@ -312,7 +312,7 @@ export default function StudentDashboard() {
                   {joinRequestLoading ? "Sending…" : "Request to join"}
                 </Button>
               </div>
-              {joinRequestError && <p className="mt-3 text-sm text-red-300">{joinRequestError}</p>}
+              {joinRequestError && <p className="mt-3 text-sm text-destructive">{joinRequestError}</p>}
             </form>
           )}
         </div>
@@ -321,12 +321,12 @@ export default function StudentDashboard() {
   }
 
   return (
-    <div className="page-shell text-white">
+    <div className="page-shell text-foreground">
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold">Student Dashboard</h1>
-            <p className="text-zinc-400 mt-1">Welcome back, {formData.name}!</p>
+            <p className="text-muted-foreground mt-1">Welcome back, {formData.name}!</p>
           </div>
           <button
             onClick={() => setIsEditing(!isEditing)}
@@ -343,14 +343,14 @@ export default function StudentDashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Personal Information */}
-          <div className="lg:col-span-2 bg-zinc-950 border border-zinc-800 rounded-xl p-6">
+          <div className="lg:col-span-2 bg-card border border-border rounded-xl p-6">
             <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <User className="w-5 h-5 text-indigo-400" />
+              <User className="w-5 h-5 text-primary" />
               Personal Information
             </h2>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-sm text-zinc-400">Full Name</label>
+                <label className="text-sm text-muted-foreground">Full Name</label>
                 <input
                   type="text"
                   value={formData.name}
@@ -359,14 +359,14 @@ export default function StudentDashboard() {
                     setFormData({ ...formData, name: sanitizeAlpha(e.target.value) })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.name) && fieldErrors.name ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.name) && fieldErrors.name ? "border-red-500" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.name) && fieldErrors.name && (
-                  <p className="text-xs text-red-400 mt-1">{fieldErrors.name}</p>
+                  <p className="text-xs text-destructive mt-1">{fieldErrors.name}</p>
                 )}
               </div>
               <div>
-                <label className="text-sm text-zinc-400">Email</label>
+                <label className="text-sm text-muted-foreground">Email</label>
                 <input
                   type="email"
                   value={formData.email}
@@ -374,14 +374,14 @@ export default function StudentDashboard() {
                     setFormData({ ...formData, email: e.target.value })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.email) && fieldErrors.email ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.email) && fieldErrors.email ? "border-red-500" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.email) && fieldErrors.email && (
-                  <p className="text-xs text-red-400 mt-1">{fieldErrors.email}</p>
+                  <p className="text-xs text-destructive mt-1">{fieldErrors.email}</p>
                 )}
               </div>
               <div>
-                <label className="text-sm text-zinc-400">Phone Number</label>
+                <label className="text-sm text-muted-foreground">Phone Number</label>
                 <input
                   type="tel"
                   value={formData.phoneNo}
@@ -390,10 +390,10 @@ export default function StudentDashboard() {
                     setFormData({ ...formData, phoneNo: sanitizePhoneNo(e.target.value) })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo ? "border-red-500" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo && (
-                  <p className="text-xs text-red-400 mt-1">{fieldErrors.phoneNo}</p>
+                  <p className="text-xs text-destructive mt-1">{fieldErrors.phoneNo}</p>
                 )}
               </div>
               <div className="md:col-span-2">
@@ -403,12 +403,12 @@ export default function StudentDashboard() {
                   onStateChange={(state) => setFormData((prev) => ({ ...prev, state }))}
                   onCityChange={(city) => setFormData((prev) => ({ ...prev, city }))}
                   disabled={!isEditing}
-                  stateClassName="bg-zinc-900 border-zinc-800 text-white"
-                  cityClassName="bg-zinc-900 border-zinc-800 text-white"
+                  stateClassName="bg-card border-border text-foreground"
+                  cityClassName="bg-card border-border text-foreground"
                 />
               </div>
               <div>
-                <label className="text-sm text-zinc-400">Country</label>
+                <label className="text-sm text-muted-foreground">Country</label>
                 <input
                   type="text"
                   value={formData.country}
@@ -416,23 +416,23 @@ export default function StudentDashboard() {
                     setFormData({ ...formData, country: e.target.value })
                   }
                   disabled={!isEditing}
-                  className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 disabled:opacity-50"
+                  className="w-full mt-1 bg-card border border-border rounded-lg px-3 py-2 disabled:opacity-50"
                 />
               </div>
             </div>
           </div>
 
           {/* Student Specific Info */}
-          <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-6">
+          <div className="bg-card border border-border rounded-xl p-6">
             <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-indigo-400" />
+              <BookOpen className="w-5 h-5 text-primary" />
               Student Details
             </h2>
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="text-sm text-zinc-400">Roll Number</label>
-                  <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-950/40 border border-emerald-800/60 px-2 py-0.5 rounded-full">
+                  <label className="text-sm text-muted-foreground">Roll Number</label>
+                  <span className="text-[11px] font-semibold text-success bg-emerald-950/40 border border-emerald-800/60 px-2 py-0.5 rounded-full">
                     Locked by School
                   </span>
                 </div>
@@ -441,14 +441,14 @@ export default function StudentDashboard() {
                   value={formData.rollNo}
                   disabled
                   readOnly
-                  className="w-full mt-1 bg-zinc-900/60 border border-zinc-800 rounded-lg px-3 py-2 text-zinc-300 font-mono cursor-not-allowed opacity-90"
+                  className="w-full mt-1 bg-muted border border-border rounded-lg px-3 py-2 text-muted-foreground font-mono cursor-not-allowed opacity-90"
                 />
-                <p className="text-[11px] text-zinc-500 mt-1">
+                <p className="text-[11px] text-muted-foreground mt-1">
                   Assigned by school administration upon enrollment approval. Cannot be changed.
                 </p>
               </div>
               <div>
-                <label className="text-sm text-zinc-400">Date of Birth</label>
+                <label className="text-sm text-muted-foreground">Date of Birth</label>
                 <input
                   type="date"
                   value={formData.dob}
@@ -456,37 +456,37 @@ export default function StudentDashboard() {
                     setFormData({ ...formData, dob: e.target.value })
                   }
                   disabled={!isEditing}
-                  className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 disabled:opacity-50"
+                  className="w-full mt-1 bg-card border border-border rounded-lg px-3 py-2 disabled:opacity-50"
                 />
               </div>
               <div>
-                <label className="text-sm text-zinc-400">Class (Read-only)</label>
+                <label className="text-sm text-muted-foreground">Class (Read-only)</label>
                 <input
                   type="text"
                   value={formData.class}
                   disabled
                   readOnly
-                  className="w-full mt-1 bg-zinc-900/60 border border-zinc-800 rounded-lg px-3 py-2 text-zinc-400 cursor-not-allowed opacity-75"
+                  className="w-full mt-1 bg-muted border border-border rounded-lg px-3 py-2 text-muted-foreground cursor-not-allowed opacity-75"
                 />
               </div>
             </div>
           </div>
 
           {/* Parent & Guardian Information */}
-          <div className="lg:col-span-3 bg-zinc-950 border border-zinc-800 rounded-xl p-6 space-y-6">
+          <div className="lg:col-span-3 bg-card border border-border rounded-xl p-6 space-y-6">
             <h2 className="text-xl font-semibold flex items-center gap-2">
-              <Mail className="w-5 h-5 text-indigo-400" />
+              <Mail className="w-5 h-5 text-primary" />
               Parent & Guardian Information
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Father Details */}
-              <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 space-y-3">
-                <h3 className="text-sm font-semibold text-zinc-200 uppercase tracking-wider">
+              <div className="p-4 rounded-xl bg-muted border border-border space-y-3">
+                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
                   👨 Father&apos;s Details
                 </h3>
                 <div>
-                  <label className="text-xs text-zinc-400">Father&apos;s Name</label>
+                  <label className="text-xs text-muted-foreground">Father&apos;s Name</label>
                   <input
                     type="text"
                     value={formData.fatherName}
@@ -496,14 +496,14 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="e.g. John Doe"
-                    className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherName ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherName ? "border-red-500" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.fatherName && (
-                    <p className="text-xs text-red-400 mt-1">{fieldErrors.fatherName}</p>
+                    <p className="text-xs text-destructive mt-1">{fieldErrors.fatherName}</p>
                   )}
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400">Father&apos;s Email</label>
+                  <label className="text-xs text-muted-foreground">Father&apos;s Email</label>
                   <input
                     type="email"
                     value={formData.fatherEmail}
@@ -512,14 +512,14 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="father@example.com"
-                    className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherEmail ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherEmail ? "border-red-500" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.fatherEmail && (
-                    <p className="text-xs text-red-400 mt-1">{fieldErrors.fatherEmail}</p>
+                    <p className="text-xs text-destructive mt-1">{fieldErrors.fatherEmail}</p>
                   )}
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400">Father&apos;s Phone Number</label>
+                  <label className="text-xs text-muted-foreground">Father&apos;s Phone Number</label>
                   <input
                     type="tel"
                     value={formData.fatherPhoneNo}
@@ -529,21 +529,21 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="+1 234 567 890"
-                    className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherPhoneNo ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherPhoneNo ? "border-red-500" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.fatherPhoneNo && (
-                    <p className="text-xs text-red-400 mt-1">{fieldErrors.fatherPhoneNo}</p>
+                    <p className="text-xs text-destructive mt-1">{fieldErrors.fatherPhoneNo}</p>
                   )}
                 </div>
               </div>
 
               {/* Mother Details */}
-              <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 space-y-3">
-                <h3 className="text-sm font-semibold text-zinc-200 uppercase tracking-wider">
+              <div className="p-4 rounded-xl bg-muted border border-border space-y-3">
+                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
                   👩 Mother&apos;s Details
                 </h3>
                 <div>
-                  <label className="text-xs text-zinc-400">Mother&apos;s Name</label>
+                  <label className="text-xs text-muted-foreground">Mother&apos;s Name</label>
                   <input
                     type="text"
                     value={formData.motherName}
@@ -553,14 +553,14 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="e.g. Jane Doe"
-                    className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherName ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherName ? "border-red-500" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.motherName && (
-                    <p className="text-xs text-red-400 mt-1">{fieldErrors.motherName}</p>
+                    <p className="text-xs text-destructive mt-1">{fieldErrors.motherName}</p>
                   )}
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400">Mother&apos;s Email</label>
+                  <label className="text-xs text-muted-foreground">Mother&apos;s Email</label>
                   <input
                     type="email"
                     value={formData.motherEmail}
@@ -569,14 +569,14 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="mother@example.com"
-                    className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherEmail ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherEmail ? "border-red-500" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.motherEmail && (
-                    <p className="text-xs text-red-400 mt-1">{fieldErrors.motherEmail}</p>
+                    <p className="text-xs text-destructive mt-1">{fieldErrors.motherEmail}</p>
                   )}
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400">Mother&apos;s Phone Number</label>
+                  <label className="text-xs text-muted-foreground">Mother&apos;s Phone Number</label>
                   <input
                     type="tel"
                     value={formData.motherPhoneNo}
@@ -586,21 +586,21 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="+1 234 567 890"
-                    className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherPhoneNo ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherPhoneNo ? "border-red-500" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.motherPhoneNo && (
-                    <p className="text-xs text-red-400 mt-1">{fieldErrors.motherPhoneNo}</p>
+                    <p className="text-xs text-destructive mt-1">{fieldErrors.motherPhoneNo}</p>
                   )}
                 </div>
               </div>
 
               {/* Guardian Details */}
-              <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 space-y-3">
-                <h3 className="text-sm font-semibold text-zinc-200 uppercase tracking-wider">
+              <div className="p-4 rounded-xl bg-muted border border-border space-y-3">
+                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
                   🛡️ Guardian Details (Optional)
                 </h3>
                 <div>
-                  <label className="text-xs text-zinc-400">Guardian Name</label>
+                  <label className="text-xs text-muted-foreground">Guardian Name</label>
                   <input
                     type="text"
                     value={formData.guardianName}
@@ -610,14 +610,14 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="e.g. Robert Smith"
-                    className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianName ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianName ? "border-red-500" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.guardianName && (
-                    <p className="text-xs text-red-400 mt-1">{fieldErrors.guardianName}</p>
+                    <p className="text-xs text-destructive mt-1">{fieldErrors.guardianName}</p>
                   )}
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400">Relation to Student</label>
+                  <label className="text-xs text-muted-foreground">Relation to Student</label>
                   <input
                     type="text"
                     value={formData.guardianRelation}
@@ -629,11 +629,11 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="e.g. Uncle / Grandparent"
-                    className="w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm disabled:opacity-50"
+                    className="w-full mt-1 bg-card border border-border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400">Guardian Email</label>
+                  <label className="text-xs text-muted-foreground">Guardian Email</label>
                   <input
                     type="email"
                     value={formData.guardianEmail}
@@ -642,14 +642,14 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="guardian@example.com"
-                    className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianEmail ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianEmail ? "border-red-500" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.guardianEmail && (
-                    <p className="text-xs text-red-400 mt-1">{fieldErrors.guardianEmail}</p>
+                    <p className="text-xs text-destructive mt-1">{fieldErrors.guardianEmail}</p>
                   )}
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400">Guardian Phone Number</label>
+                  <label className="text-xs text-muted-foreground">Guardian Phone Number</label>
                   <input
                     type="tel"
                     value={formData.guardianPhoneNo}
@@ -662,10 +662,10 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="+1 234 567 890"
-                    className={`w-full mt-1 bg-zinc-900 border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianPhoneNo ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianPhoneNo ? "border-red-500" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.guardianPhoneNo && (
-                    <p className="text-xs text-red-400 mt-1">{fieldErrors.guardianPhoneNo}</p>
+                    <p className="text-xs text-destructive mt-1">{fieldErrors.guardianPhoneNo}</p>
                   )}
                 </div>
               </div>

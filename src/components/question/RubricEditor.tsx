@@ -106,7 +106,7 @@ export function RubricEditor({
           </Button>
         </fieldset>
       ))}
-      {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" disabled={saving || criteria.length >= 12}
           onClick={() => setCriteria((current) => [...current, { criterion: "", marks: 0 }])}>

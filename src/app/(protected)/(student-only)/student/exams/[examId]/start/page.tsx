@@ -117,8 +117,8 @@ export default function ExamStartPage() {
     return (
       <div className="page-shell">
         <GlassCard className="max-w-2xl mx-auto p-12 text-center space-y-6">
-          <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
-          <h2 className="text-2xl font-bold text-white">Exam Already Attempted</h2>
+          <CheckCircle2 className="w-12 h-12 text-success mx-auto" />
+          <h2 className="text-2xl font-bold text-foreground">Exam Already Attempted</h2>
           <p className="text-[var(--text-muted)]">
             You have already attempted and submitted this exam. Multiple submissions are not permitted.
           </p>
@@ -139,8 +139,8 @@ export default function ExamStartPage() {
     return (
       <div className="page-shell">
         <GlassCard className="max-w-2xl mx-auto p-12 text-center space-y-6">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto" />
-          <h2 className="text-2xl font-bold text-white">Oops</h2>
+          <AlertCircle className="w-12 h-12 text-destructive mx-auto" />
+          <h2 className="text-2xl font-bold text-foreground">Oops</h2>
           <p className="text-[var(--text-muted)]">{error || "Failed to load exam details. It may not exist or not be published."}</p>
           <Button onClick={() => router.push('/student/exams')}>Back to Exams</Button>
         </GlassCard>
@@ -160,37 +160,37 @@ export default function ExamStartPage() {
            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)]">
                <div>
                    <p className="text-xs text-[var(--text-dimmed)] uppercase mb-1">Duration</p>
-                   <p className="text-white font-medium flex items-center gap-2"><Clock className="w-4 h-4 text-indigo-400"/> {exam.duration} mins</p>
+                   <p className="text-foreground font-medium flex items-center gap-2"><Clock className="w-4 h-4 text-primary"/> {exam.duration} mins</p>
                </div>
                <div>
                    <p className="text-xs text-[var(--text-dimmed)] uppercase mb-1">Max Marks</p>
-                   <p className="text-white font-medium">{exam.maxMarks}</p>
+                   <p className="text-foreground font-medium">{exam.maxMarks}</p>
                </div>
                <div>
                    <p className="text-xs text-[var(--text-dimmed)] uppercase mb-1">Questions</p>
-                   <p className="text-white font-medium">{exam.questionCount ?? exam.questions?.length ?? 0}</p>
+                   <p className="text-foreground font-medium">{exam.questionCount ?? exam.questions?.length ?? 0}</p>
                </div>
                 <div>
                    <p className="text-xs text-[var(--text-dimmed)] uppercase mb-1">Type</p>
-                   <p className="text-white font-medium">{exam.type}</p>
+                   <p className="text-foreground font-medium">{exam.type}</p>
                </div>
            </div>
 
            {/* Access Info */}
            <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)]">
              <p className="text-xs text-[var(--text-dimmed)] uppercase font-semibold">Access Policy</p>
-             <p className="text-sm font-medium text-white mt-0.5">
+             <p className="text-sm font-medium text-foreground mt-0.5">
                {exam.isPublic !== false ? (
-                 <span className="text-emerald-400">🌐 Public Exam (Open to school students)</span>
+                 <span className="text-success">🌐 Public Exam (Open to school students)</span>
                ) : (
-                 <span className="text-amber-400">🔒 Code-Protected Exam</span>
+                 <span className="text-warning">🔒 Code-Protected Exam</span>
                )}
              </p>
            </div>
 
            {exam.isPublic === false && (
              <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 space-y-2">
-               <label htmlFor="exam-code-input" className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+               <label htmlFor="exam-code-input" className="text-xs font-semibold uppercase tracking-wider text-warning">
                  Enter Exam Access Password to Begin
                </label>
                <input
@@ -199,17 +199,17 @@ export default function ExamStartPage() {
                  placeholder="Enter secret access password..."
                  value={examCodeInput}
                  onChange={(e) => setExamCodeInput(e.target.value)}
-                 className="w-full h-11 bg-zinc-900 border border-amber-500/40 rounded-xl px-4 text-base tracking-wider text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                 className="w-full h-11 bg-card border border-amber-500/40 rounded-xl px-4 text-base tracking-wider text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500"
                />
-               <p className="text-xs text-zinc-400">
+               <p className="text-xs text-muted-foreground">
                  This private exam requires a secret access password provided by your teacher.
                </p>
              </div>
            )}
 
            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-indigo-500" /> Instructions
+              <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-primary" /> Instructions
               </h3>
               <div className="p-4 rounded-xl bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[var(--text-muted)] text-sm leading-relaxed whitespace-pre-wrap min-h-[150px]">
                   {exam.instructions || "No specific instructions provided by the teacher. Please answer all questions to the best of your ability."}
@@ -217,17 +217,17 @@ export default function ExamStartPage() {
            </div>
 
            <div className="space-y-3 pt-6 border-t border-[var(--border-subtle)]">
-               <h4 className="text-sm font-semibold text-white">Exam Conditions</h4>
+               <h4 className="text-sm font-semibold text-foreground">Exam Conditions</h4>
                <ul className="space-y-2 text-sm text-[var(--text-muted)]">
-                   <li className="flex gap-2 items-start"><CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0"/> The exam will run in full-screen mode.</li>
-                   <li className="flex gap-2 items-start"><CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0"/> If you leave the window or switch tabs, your actions might be recorded as a violation.</li>
-                   <li className="flex gap-2 items-start"><CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0"/> The exam will automatically submit when the timer reaches zero.</li>
-                   <li className="flex gap-2 items-start"><CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0"/> Ensure you have a stable internet connection before starting. Local backups are kept, but submission requires network.</li>
+                   <li className="flex gap-2 items-start"><CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0"/> The exam will run in full-screen mode.</li>
+                   <li className="flex gap-2 items-start"><CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0"/> If you leave the window or switch tabs, your actions might be recorded as a violation.</li>
+                   <li className="flex gap-2 items-start"><CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0"/> The exam will automatically submit when the timer reaches zero.</li>
+                   <li className="flex gap-2 items-start"><CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0"/> Ensure you have a stable internet connection before starting. Local backups are kept, but submission requires network.</li>
                </ul>
            </div>
 
            {error && (
-             <div className="p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 text-sm">
+             <div className="p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-destructive text-sm">
                {error}
              </div>
            )}
@@ -239,7 +239,7 @@ export default function ExamStartPage() {
                        onCheckedChange={(c: boolean | 'indeterminate') => setAccepted(c === true)} 
                        className="mt-1 flex-shrink-0"
                    />
-                   <span className="text-sm text-indigo-100 leading-relaxed font-medium">
+                   <span className="text-sm text-primary leading-relaxed font-medium">
                        I have read and understood all the instructions. I agree to abide by the exam conditions and maintain academic integrity.
                    </span>
                </label>

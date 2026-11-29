@@ -28,7 +28,7 @@ export default function PrincipalDashboard() {
         "Review incoming faculty applications seeking to join your school.",
       href: "/principal/teacher-requests?tab=faculty",
       icon: UserCheck,
-      color: "text-amber-400",
+      color: "text-warning",
       bg: "bg-amber-500/15",
       hoverBg: "group-hover:bg-amber-500",
       badge: "Faculty Queue",
@@ -40,7 +40,7 @@ export default function PrincipalDashboard() {
         "Review students enrolling into school classes using join codes with 1-click roll number assignment.",
       href: "/principal/teacher-requests?tab=students",
       icon: GraduationCap,
-      color: "text-emerald-400",
+      color: "text-success",
       bg: "bg-emerald-500/15",
       hoverBg: "group-hover:bg-emerald-500",
       badge: "Student Queue",
@@ -52,7 +52,7 @@ export default function PrincipalDashboard() {
         "Approve faculty requests to teach specific class sections and batches.",
       href: "/principal/teacher-requests?tab=teaching",
       icon: BookOpen,
-      color: "text-indigo-400",
+      color: "text-primary",
       bg: "bg-indigo-500/15",
       hoverBg: "group-hover:bg-indigo-500",
       badge: "Class Assign",
@@ -64,7 +64,7 @@ export default function PrincipalDashboard() {
         "Oversee all classes, generate student join codes, assign faculty, and inspect class exam performance.",
       href: "/principal/school/classes",
       icon: GraduationCap,
-      color: "text-sky-400",
+      color: "text-primary",
       bg: "bg-sky-500/15",
       hoverBg: "group-hover:bg-sky-500",
     },
@@ -74,7 +74,7 @@ export default function PrincipalDashboard() {
         "Build school-wide assessments, midterms, quizzes, and mock tests with custom sections and negative marks.",
       href: "/teacher/exams/create",
       icon: Plus,
-      color: "text-violet-400",
+      color: "text-primary",
       bg: "bg-violet-500/15",
       hoverBg: "group-hover:bg-violet-500",
     },
@@ -84,7 +84,7 @@ export default function PrincipalDashboard() {
         "Manage created exams, evaluate submissions, inspect student leaderboards, and release scorecards.",
       href: "/teacher/exams",
       icon: ClipboardList,
-      color: "text-blue-400",
+      color: "text-primary",
       bg: "bg-blue-500/15",
       hoverBg: "group-hover:bg-blue-500",
     },
@@ -94,7 +94,7 @@ export default function PrincipalDashboard() {
         "Inspect all enrolled students, roll numbers, contact records, and complete historical exam scorecards.",
       href: "/students",
       icon: Users,
-      color: "text-pink-400",
+      color: "text-destructive",
       bg: "bg-pink-500/15",
       hoverBg: "group-hover:bg-pink-500",
     },
@@ -104,7 +104,7 @@ export default function PrincipalDashboard() {
         "Browse all active teachers, view assigned departments, subjects taught, and contact details.",
       href: "/teachers",
       icon: Users,
-      color: "text-teal-400",
+      color: "text-success",
       bg: "bg-teal-500/15",
       hoverBg: "group-hover:bg-teal-500",
     },
@@ -114,7 +114,7 @@ export default function PrincipalDashboard() {
         "Manage your school's core identity, registration code, address, and administration settings.",
       href: "/principal/school",
       icon: School,
-      color: "text-cyan-400",
+      color: "text-primary",
       bg: "bg-cyan-500/15",
       hoverBg: "group-hover:bg-cyan-500",
     },
@@ -171,12 +171,12 @@ export default function PrincipalDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-4 rounded-2xl border border-amber-500/30 bg-amber-950/20 flex flex-col justify-between space-y-2.5">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400">
+              <div className="p-2 rounded-xl bg-amber-500/20 text-warning">
                 <UserCheck className="h-4 w-4" />
               </div>
-              <span className="text-sm font-bold text-white">Teacher Join Requests</span>
+              <span className="text-sm font-bold text-foreground">Teacher Join Requests</span>
             </div>
-            <p className="text-xs text-zinc-400">Review faculty joining applications.</p>
+            <p className="text-xs text-muted-foreground">Review faculty joining applications.</p>
             <Link href="/principal/teacher-requests?tab=faculty">
               <Button size="sm" className="w-full bg-amber-500 hover:bg-amber-600 text-white text-xs">
                 Review Teachers <ArrowRight className="w-3.5 h-3.5 ml-1" />
@@ -186,12 +186,12 @@ export default function PrincipalDashboard() {
 
           <div className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-950/20 flex flex-col justify-between space-y-2.5">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400">
+              <div className="p-2 rounded-xl bg-emerald-500/20 text-success">
                 <GraduationCap className="h-4 w-4" />
               </div>
-              <span className="text-sm font-bold text-white">Student Admissions</span>
+              <span className="text-sm font-bold text-foreground">Student Admissions</span>
             </div>
-            <p className="text-xs text-zinc-400">Approve class join code requests.</p>
+            <p className="text-xs text-muted-foreground">Approve class join code requests.</p>
             <Link href="/principal/teacher-requests?tab=students">
               <Button size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs">
                 Review Students <ArrowRight className="w-3.5 h-3.5 ml-1" />
@@ -201,12 +201,12 @@ export default function PrincipalDashboard() {
 
           <div className="p-4 rounded-2xl border border-indigo-500/30 bg-indigo-950/20 flex flex-col justify-between space-y-2.5">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-400">
+              <div className="p-2 rounded-xl bg-indigo-500/20 text-primary">
                 <BookOpen className="h-4 w-4" />
               </div>
-              <span className="text-sm font-bold text-white">Class Teaching</span>
+              <span className="text-sm font-bold text-foreground">Class Teaching</span>
             </div>
-            <p className="text-xs text-zinc-400">Review class assignment requests.</p>
+            <p className="text-xs text-muted-foreground">Review class assignment requests.</p>
             <Link href="/principal/teacher-requests?tab=teaching">
               <Button size="sm" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs">
                 Review Teaching <ArrowRight className="w-3.5 h-3.5 ml-1" />
@@ -229,7 +229,7 @@ export default function PrincipalDashboard() {
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <div
-                        className={`p-3 rounded-2xl ${link.bg} ${link.color} ${link.hoverBg} group-hover:text-white transition-all group-hover:scale-110`}
+                        className={`p-3 rounded-2xl ${link.bg} ${link.color} ${link.hoverBg} group-hover:text-foreground transition-all group-hover:scale-110`}
                       >
                         <Icon size={22} />
                       </div>
@@ -244,7 +244,7 @@ export default function PrincipalDashboard() {
                         <ArrowRight className="w-4 h-4 text-[var(--text-dimmed)] group-hover:text-[var(--text-secondary)] transition-colors" />
                       )}
                     </div>
-                    <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5 group-hover:text-amber-400 transition-colors">
+                    <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5 group-hover:text-warning transition-colors">
                       {link.title}
                     </h3>
                     <p className="text-sm text-[var(--text-muted)] leading-relaxed">
@@ -252,7 +252,7 @@ export default function PrincipalDashboard() {
                     </p>
                   </div>
 
-                  <div className="flex items-center text-xs font-semibold text-amber-400 group-hover:text-amber-300 pt-1">
+                  <div className="flex items-center text-xs font-semibold text-warning group-hover:text-warning pt-1">
                     Open <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
                   </div>
                 </GlassCard>

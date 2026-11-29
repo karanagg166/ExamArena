@@ -11,8 +11,9 @@ import { ExamTimer } from '@/components/attempt/ExamTimer';
 import { DraftStatusBadge } from '@/components/attempt/DraftStatusBadge';
 import { ConfirmSubmitDialog } from '@/components/attempt/ConfirmSubmitDialog';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, ChevronLeft, Send, AlertCircle, Maximize, PanelRightOpen, PanelRightClose, X } from 'lucide-react';
-import { GlassCard } from '@/components/ui/glass-card';
+import { ChevronRight, ChevronLeft, Send, AlertCircle, Maximize, PanelRightOpen, PanelRightClose, X, LayoutGrid } from 'lucide-react';
+import { Spinner } from '@/components/ui/loading';
+import { cn } from '@/lib/utils';
 import { useProctoring } from '@/hooks/useProctoring';
 import { useDraftAutosave } from '@/hooks/useDraftAutosave';
 import { useAttemptSession } from '@/hooks/useAttemptSession';
@@ -36,6 +37,7 @@ export default function ExamAttemptPage() {
 
     const [submitting, setSubmitting] = useState(false);
     const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
     const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
     const [warningVisible, setWarningVisible] = useState(false);
     const [warningReason, setWarningReason] = useState("");
@@ -89,15 +91,15 @@ export default function ExamAttemptPage() {
                     console.warn("Fullscreen exit on submit:", fsErr);
                 }
             }
-            toast.success("Exam submitted successfully!");
+            toast.success("Your exam has been submitted.");
             router.replace(`/student/exams/${examId}/result`);
         } catch (err: unknown) {
             console.error("Submission failed", err);
-            const msg = getErrorMessage(err) || "Failed to submit exam. Please check your connection and try again.";
+            const msg = getErrorMessage(err) || "We couldn’t submit just now. Your answers are saved; check your connection and press Submit again.";
             if (isAttemptClosedError(msg)) {
                 // Already submitted, or the deadline passed and the server
                 // scored the saved draft: the result page is the only way on.
-                toast.info("This attempt has been closed. Showing your result.");
+                toast.info("This exam has already closed. Here is your result.");
                 goToResult();
                 return;
             }
@@ -141,20 +143,24 @@ export default function ExamAttemptPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
-                <div className="w-10 h-10 border-4 border-[var(--accent)]/30 border-t-[var(--accent)] rounded-full animate-spin" />
+            <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background" role="status">
+                <Spinner className="h-6 w-6" label="Loading your exam" />
+                <p className="text-sm text-muted-foreground">Opening your paper…</p>
             </div>
         );
     }
 
     if (error || !exam) {
         return (
-             <div className="min-h-screen bg-[var(--background)] flex items-center justify-center p-6">
-                <GlassCard className="max-w-md w-full p-8 text-center space-y-6">
-                    <AlertCircle className="w-12 h-12 text-red-500 mx-auto" />
-                    <p className="text-[var(--text-primary)] text-lg">{error || "Unable to load this exam."}</p>
-                    <Button onClick={() => window.location.reload()} variant="primary">Retry</Button>
-                </GlassCard>
+            <div className="flex min-h-screen items-center justify-center bg-background p-6">
+                <div role="alert" className="w-full max-w-md rounded-lg border border-border bg-card p-6">
+                    <AlertCircle className="h-6 w-6 text-destructive" aria-hidden="true" />
+                    <h1 className="mt-3 font-heading text-xl font-semibold text-foreground">This exam didn’t open</h1>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                        {error || "Unable to load this exam."} Any answers you already gave are saved and will be there when it loads.
+                    </p>
+                    <Button onClick={() => window.location.reload()} className="mt-5">Retry</Button>
+                </div>
             </div>
         );
     }
@@ -166,209 +172,172 @@ export default function ExamAttemptPage() {
        return null;
     }
 
+    const requestSubmit = () => {
+        if (hasUnanswered) {
+            setShowConfirmSubmit(true);
+        } else {
+            handleSubmit();
+        }
+    };
+
     return (
-        <div className="min-h-screen h-screen bg-[var(--background)] text-[var(--text-primary)] flex flex-col font-sans overflow-hidden select-none">
-            
-            {/* ─── Proctoring Warning Modal (z-[9999], above EVERYTHING) ─── */}
+        <div className="flex h-screen min-h-screen select-none flex-col overflow-hidden bg-background text-foreground">
+
+            {/* ─── Proctoring warning (above everything) ─── */}
             {warningVisible && (
-                <ProctoringWarning 
-                    count={warningDisplayCount} 
-                    max={MAX_PROCTORING_WARNINGS} 
-                    reason={warningReason} 
+                <ProctoringWarning
+                    count={warningDisplayCount}
+                    max={MAX_PROCTORING_WARNINGS}
+                    reason={warningReason}
                     onDismiss={() => {
                         setWarningVisible(false);
                         proctoring.enterFullscreen();
-                    }} 
+                    }}
                 />
             )}
 
-            {/* ─── Fullscreen Re-entry Banner ─── */}
+            {/* ─── Full-screen re-entry ─── */}
             {!proctoring.isFullscreen && !warningVisible && !submitting && (
-                <div className="bg-red-500/10 border-b border-red-500/20 px-4 py-2 flex items-center justify-center gap-4 z-[100] shrink-0">
-                    <span className="text-red-400 text-xs md:text-sm font-medium">⚠ You are not in fullscreen mode. Please re-enter to continue your exam.</span>
-                    <Button 
-                        variant="secondary" 
-                        size="sm" 
-                        onClick={proctoring.enterFullscreen} 
-                        className="h-7 text-xs bg-red-600/20 border-red-500/30 text-red-300 hover:bg-red-600/40"
-                    >
-                        <Maximize className="w-3 h-3 mr-1" /> Re-enter Fullscreen
+                <div role="status" className="z-[100] flex shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-warning/30 bg-warning-soft px-4 py-2">
+                    <span className="flex items-center gap-2 text-sm font-semibold text-warning">
+                        <Maximize className="h-4 w-4" aria-hidden="true" />
+                        You are out of full screen. The exam needs it to continue.
+                    </span>
+                    <Button variant="outline" size="sm" onClick={proctoring.enterFullscreen}>
+                        Return to full screen
                     </Button>
                 </div>
             )}
 
-            {/* ─── Top Header Bar ─── */}
-            <header className="sticky top-0 z-50 bg-[var(--background)]/95 backdrop-blur-xl border-b border-[var(--border-subtle)] shrink-0">
-                <div className="px-3 sm:px-4 md:px-6 py-2.5 flex items-center justify-between gap-3 md:gap-4">
-                    {/* Left: Exam Name & Question Progress */}
-                    <div className="flex items-center gap-3 min-w-0">
-                        <div className="min-w-0">
-                            <h1 className="text-sm md:text-base font-bold text-[var(--text-primary)] tracking-tight truncate max-w-[150px] sm:max-w-[240px] md:max-w-[360px]">
-                                {exam.name}
-                            </h1>
-                            {activeQuestion?.section && (
-                                <p className="text-[11px] text-indigo-400 font-medium truncate">
-                                    {activeQuestion.section}
-                                </p>
-                            )}
-                        </div>
-                        <span className="inline-flex items-center text-xs font-semibold text-white bg-indigo-500/20 border border-indigo-500/30 px-2.5 py-1 rounded-lg shrink-0">
+            {/* ─── Header: what, where, how long, saved? ─── */}
+            <header className="z-50 shrink-0 border-b border-border bg-card">
+                <div className="flex items-center justify-between gap-3 px-3 py-2.5 sm:px-5 md:gap-5">
+                    <div className="min-w-0">
+                        <h1 className="truncate font-sans text-sm font-semibold text-foreground md:text-base">
+                            {exam.name}
+                        </h1>
+                        <p className="truncate text-xs text-muted-foreground">
+                            {activeQuestion?.section ? `${activeQuestion.section} · ` : ''}
                             Question {currentIndex + 1} of {questions.length}
-                        </span>
+                        </p>
                     </div>
-                    
-                    {/* Right: Autosave Status, Timer, Sidebar Toggle, Submit */}
-                    <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+
+                    <div className="flex shrink-0 items-center gap-2 sm:gap-4">
                         <DraftStatusBadge status={draftStatus} onRetry={() => flushDraft(true)} />
 
-                        <ExamTimer 
-                            examId={examId} 
-                            durationMinutes={exam.duration} 
-                            onTimeUp={handleSubmit} 
+                        <ExamTimer
+                            examId={examId}
+                            durationMinutes={exam.duration}
+                            onTimeUp={handleSubmit}
                         />
-                        
-                        {/* Sidebar toggle */}
+
                         <button
+                            type="button"
                             onClick={() => setSidebarOpen(!sidebarOpen)}
-                            className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-white hover:bg-white/10 transition-all"
-                            title={sidebarOpen ? "Hide question palette" : "Show question palette"}
-                            aria-label="Toggle Question Palette"
+                            className="hidden h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:flex"
+                            aria-label={sidebarOpen ? "Hide question list" : "Show question list"}
+                            aria-expanded={sidebarOpen}
                         >
-                            {sidebarOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
+                            {sidebarOpen ? <PanelRightClose className="h-[18px] w-[18px]" aria-hidden="true" /> : <PanelRightOpen className="h-[18px] w-[18px]" aria-hidden="true" />}
                         </button>
 
-                        <Button 
-                            variant="primary" 
-                            className="bg-emerald-600 hover:bg-emerald-500 text-white border-none text-xs sm:text-sm h-9 px-3 sm:px-4"
-                            onClick={() => {
-                                if (hasUnanswered) {
-                                    setShowConfirmSubmit(true);
-                                } else {
-                                    handleSubmit();
-                                }
-                            }}
-                            disabled={submitting}
-                        >
+                        <Button onClick={requestSubmit} disabled={submitting} className="hidden sm:inline-flex">
                             {submitting ? (
-                                <span className="flex items-center gap-2">
-                                    <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                                <>
+                                    <Spinner className="h-4 w-4 border-primary-foreground/40 border-t-primary-foreground" label="Submitting" />
                                     Submitting...
-                                </span>
+                                </>
                             ) : (
-                                <><Send className="w-3.5 h-3.5 mr-1.5" /> Submit Exam</>
+                                <><Send aria-hidden="true" /> Submit Exam</>
                             )}
                         </Button>
                     </div>
                 </div>
             </header>
 
-            {/* ─── Main Content Area ─── */}
-            <div className="flex-1 flex overflow-hidden">
-                
-                {/* Left: Question Panel */}
-                <div className="flex-1 flex flex-col overflow-hidden transition-all duration-300">
-                    {/* Question content - scrollable */}
-                    <div className="flex-1 overflow-y-auto p-4 md:p-6" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.1) transparent' }}>
-                        <div className="max-w-4xl mx-auto">
+            {/* ─── Paper + question list ─── */}
+            <div className="flex flex-1 overflow-hidden">
+                <div className="flex flex-1 flex-col overflow-hidden">
+                    <div className="flex-1 overflow-y-auto px-3 py-5 sm:px-6 md:py-8">
+                        <div className="mx-auto max-w-3xl">
                             {activeQuestion ? (
-                                <AttemptQuestion 
-                                    question={activeQuestion} 
-                                    questionIndex={currentIndex} 
-                                    totalQuestions={questions.length} 
+                                <AttemptQuestion
+                                    question={activeQuestion}
+                                    questionIndex={currentIndex}
+                                    totalQuestions={questions.length}
                                 />
                             ) : (
-                                <div className="flex-1 flex items-center justify-center bg-[var(--surface-1)] rounded-2xl border border-[var(--border-subtle)] min-h-[400px]">
-                                    <p className="text-[var(--text-muted)]">No questions available.</p>
+                                <div className="rounded-lg border border-dashed border-border p-10 text-center text-muted-foreground">
+                                    This exam has no questions yet. Let your teacher know.
                                 </div>
                             )}
                         </div>
                     </div>
 
-                    {/* Bottom Navigation Bar - fixed at bottom */}
                     {activeQuestion && (
-                        <div className="shrink-0 border-t border-[var(--border-subtle)] bg-[var(--background)]/95 backdrop-blur-xl px-4 md:px-6 py-3">
-                            <div className="max-w-4xl mx-auto flex items-center justify-between">
-                                <Button 
-                                    variant="outline" 
-                                    size="sm"
-                                    onClick={goToPrev} 
-                                    disabled={currentIndex <= 0}
-                                    className="h-9"
-                                >
-                                    <ChevronLeft className="w-4 h-4 mr-1" /> Previous
+                        <nav aria-label="Question navigation" className="shrink-0 border-t border-border bg-card px-3 py-2.5 sm:px-6">
+                            <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
+                                <Button variant="outline" onClick={goToPrev} disabled={currentIndex <= 0}>
+                                    <ChevronLeft aria-hidden="true" /> Previous
                                 </Button>
 
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)]">
-                                        Question {currentIndex + 1} of {questions.length}
-                                    </span>
-
-                                    {/* Mobile palette toggle */}
-                                    <button
-                                        onClick={() => setSidebarOpen(!sidebarOpen)}
-                                        className="lg:hidden w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400"
-                                        aria-label="Toggle Question Palette Mobile"
-                                    >
-                                        <PanelRightOpen className="w-4 h-4" />
-                                    </button>
-                                </div>
-
-                                <Button 
-                                    variant="outline" 
-                                    size="sm"
-                                    onClick={goToNext} 
-                                    disabled={currentIndex >= questions.length - 1}
-                                    className="h-9"
+                                <button
+                                    type="button"
+                                    onClick={() => setMobilePaletteOpen(true)}
+                                    className="flex h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold text-foreground hover:bg-muted lg:hidden"
+                                    aria-haspopup="dialog"
                                 >
-                                    Next <ChevronRight className="w-4 h-4 ml-1" />
+                                    <LayoutGrid className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                                    <span className="tabular-nums">{currentIndex + 1} / {questions.length}</span>
+                                </button>
+                                <span className="hidden text-sm tabular-nums text-muted-foreground lg:inline">
+                                    Question {currentIndex + 1} of {questions.length}
+                                </span>
+
+                                {currentIndex >= questions.length - 1 ? (
+                                    <Button onClick={requestSubmit} disabled={submitting} className="sm:hidden">
+                                        Submit
+                                    </Button>
+                                ) : null}
+                                <Button
+                                    variant="outline"
+                                    onClick={goToNext}
+                                    disabled={currentIndex >= questions.length - 1}
+                                    className={cn(currentIndex >= questions.length - 1 && "hidden sm:inline-flex")}
+                                >
+                                    Next <ChevronRight aria-hidden="true" />
                                 </Button>
                             </div>
-                        </div>
+                        </nav>
                     )}
                 </div>
 
-                {/* Right: Sidebar / Question Palette */}
-                {/* Desktop: slides in/out. Mobile: overlay */}
-                <>
-                    {/* Mobile overlay backdrop */}
-                    {sidebarOpen && (
-                        <div 
-                            className="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]"
-                            onClick={() => setSidebarOpen(false)}
-                        />
-                    )}
-
-                    <aside className={`
-                        ${sidebarOpen ? 'translate-x-0' : 'translate-x-full'}
-                        fixed lg:relative right-0 top-0 h-full
-                        w-[300px] lg:w-[320px]
-                        bg-[var(--background)] lg:bg-transparent
-                        border-l border-[var(--border-subtle)]
-                        z-[70] lg:z-auto
-                        transition-transform duration-300 ease-in-out
-                        flex flex-col
-                        ${!sidebarOpen ? 'lg:hidden' : ''}
-                    `}>
-                        {/* Mobile close button */}
-                        <div className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-                            <span className="text-sm font-semibold text-white">Question Palette</span>
-                            <button 
-                                onClick={() => setSidebarOpen(false)}
-                                className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-white"
-                                aria-label="Close Question Palette"
-                            >
-                                <X className="w-4 h-4" />
-                            </button>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto p-4" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.1) transparent' }}>
-                            <AttemptSummary questions={questions} />
-                        </div>
+                {/* Desktop question list */}
+                {sidebarOpen && (
+                    <aside className="hidden w-[300px] shrink-0 overflow-y-auto border-l border-border bg-sidebar p-5 lg:block">
+                        <AttemptSummary questions={questions} />
                     </aside>
-                </>
+                )}
             </div>
 
-            {/* ─── Confirm Submit Modal ─── */}
+            {/* Phone question list: a sheet that only opens on request */}
+            {mobilePaletteOpen && (
+                <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Question list">
+                    <div className="absolute inset-0 bg-black/40" onClick={() => setMobilePaletteOpen(false)} aria-hidden="true" />
+                    <div className="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-lg border-t border-border bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-lg animate-fade-in-up">
+                        <div className="mb-3 flex justify-end">
+                            <Button variant="ghost" size="sm" onClick={() => setMobilePaletteOpen(false)} autoFocus>
+                                <X aria-hidden="true" /> Close
+                            </Button>
+                        </div>
+                        <AttemptSummary questions={questions} onNavigate={() => setMobilePaletteOpen(false)} />
+                        <Button onClick={() => { setMobilePaletteOpen(false); requestSubmit(); }} disabled={submitting} className="mt-5 w-full">
+                            <Send aria-hidden="true" /> Submit Exam
+                        </Button>
+                    </div>
+                </div>
+            )}
+
             {showConfirmSubmit && (
                 <ConfirmSubmitDialog
                     unansweredCount={unansweredCount}

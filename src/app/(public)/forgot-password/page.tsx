@@ -7,7 +7,7 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-screen w-full items-center justify-center p-4 bg-background">
       <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-card p-8 shadow-xl">
         <div className="flex flex-col items-center space-y-3 text-center">
-          <div className="rounded-full bg-amber-500/10 p-3 text-amber-400">
+          <div className="rounded-full bg-amber-500/10 p-3 text-warning">
             <Mail className="h-6 w-6" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
@@ -18,8 +18,8 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-300 space-y-2">
-          <div className="flex items-center gap-2 font-semibold text-amber-200">
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-warning space-y-2">
+          <div className="flex items-center gap-2 font-semibold text-warning">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>Administrator Assistance Required</span>
           </div>

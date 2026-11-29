@@ -104,7 +104,7 @@ export function QuestionGenerator({ examId, existingCount, onAccepted }: Questio
             maxLength={300}
             onChange={(e) => setTopic(e.target.value)}
             placeholder="e.g. Photosynthesis and the light reactions"
-            className="w-full rounded-xl border border-[var(--border-default)] bg-white/[0.04] px-3 py-2 text-sm text-[var(--text-primary)]"
+            className="w-full rounded-xl border border-[var(--border-default)] bg-muted px-3 py-2 text-sm text-[var(--text-primary)]"
           />
         </label>
         <fieldset className="space-y-1 text-sm sm:col-span-2">
@@ -121,12 +121,12 @@ export function QuestionGenerator({ examId, existingCount, onAccepted }: Questio
         <label className="space-y-1 text-sm">
           <span className="text-[var(--text-secondary)]">How many</span>
           <input type="number" min={1} max={10} value={count} onChange={(e) => setCount(Number(e.target.value))}
-            className="w-full rounded-xl border border-[var(--border-default)] bg-white/[0.04] px-3 py-2" />
+            className="w-full rounded-xl border border-[var(--border-default)] bg-muted px-3 py-2" />
         </label>
         <label className="space-y-1 text-sm">
           <span className="text-[var(--text-secondary)]">Marks each</span>
           <input type="number" min={1} max={20} value={marks} onChange={(e) => setMarks(Number(e.target.value))}
-            className="w-full rounded-xl border border-[var(--border-default)] bg-white/[0.04] px-3 py-2" />
+            className="w-full rounded-xl border border-[var(--border-default)] bg-muted px-3 py-2" />
         </label>
         <label className="space-y-1 text-sm">
           <span className="text-[var(--text-secondary)]">Difficulty</span>
@@ -142,7 +142,7 @@ export function QuestionGenerator({ examId, existingCount, onAccepted }: Questio
           <Textarea value={sourceText} maxLength={12000} onChange={(e) => setSourceText(e.target.value)}
             placeholder="Paste lesson notes to ground the questions" />
         </label>
-        {error && <p role="alert" className="text-sm text-red-400 sm:col-span-2">{error}</p>}
+        {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
         <div className="sm:col-span-2">
           <Button type="submit" variant="primary" disabled={loading}>
             {loading ? <Loader2 className="animate-spin" /> : <Sparkles />}
@@ -151,7 +151,7 @@ export function QuestionGenerator({ examId, existingCount, onAccepted }: Questio
         </div>
       </form>
       {warnings.length > 0 && (
-        <ul className="list-disc pl-5 text-xs text-amber-300">
+        <ul className="list-disc pl-5 text-xs text-warning">
           {warnings.map((w) => <li key={w}>{w}</li>)}
         </ul>
       )}

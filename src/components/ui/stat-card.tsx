@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, type LucideIcon } from "lucide-react";
 
 interface StatCardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Title label */
@@ -15,6 +15,7 @@ interface StatCardProps extends React.HTMLAttributes<HTMLDivElement> {
   trend?: "up" | "down" | "neutral";
 }
 
+/** A labelled figure. Label first, number second, like a row in a register. */
 export function StatCard({
   label,
   value,
@@ -25,39 +26,25 @@ export function StatCard({
   ...props
 }: StatCardProps) {
   return (
-    <div
-      className={cn(
-        "glass-card p-5 md:p-6 group",
-        className,
-      )}
-      {...props}
-    >
-      <div className="flex items-start justify-between">
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-[var(--text-muted)]">
-            {label}
-          </p>
-          <p className="text-2xl font-bold tracking-tight text-[var(--text-primary)] md:text-3xl">
-            {value}
-          </p>
-        </div>
-        {Icon && (
-          <div className="rounded-xl bg-[var(--accent-muted)] p-2.5 text-[var(--accent)] transition-colors group-hover:bg-[var(--accent)] group-hover:text-white">
-            <Icon className="h-5 w-5" />
-          </div>
-        )}
+    <div className={cn("glass-card p-4 md:p-5", className)} {...props}>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        {Icon && <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
       </div>
+      <p className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground" data-numeric>
+        {value}
+      </p>
       {description && (
         <p
           className={cn(
-            "mt-3 text-sm",
-            trend === "up" && "text-[var(--success)]",
-            trend === "down" && "text-[var(--error)]",
-            !trend && "text-[var(--text-muted)]",
+            "mt-1 flex items-center gap-1 text-[0.8125rem]",
+            trend === "up" && "text-success",
+            trend === "down" && "text-destructive",
+            (!trend || trend === "neutral") && "text-muted-foreground",
           )}
         >
-          {trend === "up" && "↑ "}
-          {trend === "down" && "↓ "}
+          {trend === "up" && <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />}
+          {trend === "down" && <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />}
           {description}
         </p>
       )}

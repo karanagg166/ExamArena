@@ -35,12 +35,12 @@ export function StudentPerformancePanel({ data }: { data: StudentResults }) {
 
       <div className="flex flex-wrap gap-3 text-sm text-[var(--text-muted)]">
         <span className="inline-flex items-center gap-1.5">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Passed {summary.passed}
+          <CheckCircle2 className="w-4 h-4 text-success" /> Passed {summary.passed}
         </span>
         <span>Failed {summary.failed}</span>
         {summary.pendingSubjectiveGradingExams > 0 && (
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-amber-400" /> {summary.pendingSubjectiveGradingExams} awaiting grading
+            <Clock className="w-4 h-4 text-warning" /> {summary.pendingSubjectiveGradingExams} awaiting grading
           </span>
         )}
       </div>

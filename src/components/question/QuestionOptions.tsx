@@ -86,7 +86,7 @@ export function QuestionOptions({ type, options, onChange }: QuestionOptionsProp
             key={index}
             className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
               opt.isCorrect
-                ? "bg-[var(--success-muted)] border-[var(--success)]/30 shadow-[0_0_10px_rgba(16,185,129,0.1)]"
+                ? "bg-[var(--success-muted)] border-[var(--success)]/30"
                 : "bg-[var(--surface-2)] border-[var(--border-subtle)]"
             }`}
           >
@@ -125,7 +125,7 @@ export function QuestionOptions({ type, options, onChange }: QuestionOptionsProp
               <button
                 type="button"
                 onClick={() => removeOption(index)}
-                className="flex-shrink-0 text-red-400/60 hover:text-red-400 hover:bg-red-400/10 p-1.5 rounded-lg transition-colors focus:outline-none"
+                className="flex-shrink-0 text-destructive hover:text-destructive hover:bg-red-400/10 p-1.5 rounded-lg transition-colors focus:outline-none"
                 title="Remove Option"
               >
                 <Trash2 className="w-4 h-4" />

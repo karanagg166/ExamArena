@@ -9,7 +9,7 @@ export default function NewClassPage() {
   const router = useRouter();
 
   return (
-    <div className="page-shell text-white">
+    <div className="page-shell text-foreground">
       <div className="mb-4">
         <Button variant="ghost" onClick={() => router.back()}>
           <ArrowLeft className="mr-2 h-4 w-4" />
