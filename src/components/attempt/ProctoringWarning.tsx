@@ -35,7 +35,7 @@ export const ProctoringWarning = ({ count, max, reason, onDismiss }: Props) => {
                 aria-modal="true"
                 aria-labelledby="proctoring-title"
                 aria-describedby="proctoring-body"
-                className="w-full max-w-md rounded-lg border border-border bg-popover p-6 shadow-lg"
+                className="w-full max-w-md rounded-lg border border-border bg-popover p-6"
             >
                 <div className="flex items-center gap-2 text-sm font-semibold text-warning">
                     <ShieldAlert className="h-5 w-5" aria-hidden="true" />

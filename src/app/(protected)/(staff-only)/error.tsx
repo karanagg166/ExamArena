@@ -13,8 +13,8 @@ export default function StaffError({
     <ErrorUI
       error={error}
       reset={reset}
-      title="Staff Portal Error"
-      subtitle="An error occurred in the staff portal area."
+      title="This page didn’t load"
+      subtitle="Something went wrong while loading it. Try again, or go back to the home page."
     />
   );
 }

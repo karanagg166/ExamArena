@@ -99,7 +99,7 @@ export default function PrincipalJoinSchoolPage() {
 
   return (
     <div className="page-shell">
-      <div className="mx-auto max-w-6xl space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl border border-border bg-card p-8 shadow-sm">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
@@ -282,7 +282,7 @@ export default function PrincipalJoinSchoolPage() {
                   <p className="text-sm text-muted-foreground">
                     {school.city ? `${school.city}, ` : ""}{school.state ? `${school.state}, ` : ""}{school.country || "India"}
                   </p>
-                  <p className="text-xs uppercase tracking-wider text-muted-foreground font-mono">
+                  <p className="text-xs text-muted-foreground font-mono">
                     Code: {school.schoolCode}
                   </p>
                 </div>

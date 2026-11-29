@@ -31,7 +31,7 @@ function AssistantBubble({ response }: { response: ChatResponse }) {
           ? "border-amber-500/40 bg-amber-500/10 text-warning"
           : response.status === "error"
             ? "border-red-500/40 bg-red-500/10 text-destructive"
-            : "border-[var(--border-subtle)] bg-muted text-[var(--text-primary)]",
+            : "border-border bg-muted text-foreground",
       )}
       data-status={response.status}
     >
@@ -43,7 +43,7 @@ function AssistantBubble({ response }: { response: ChatResponse }) {
       )}
       <p className="whitespace-pre-wrap break-words">{response.answer}</p>
       {response.advisory && (
-        <p className="mt-2 inline-flex items-center gap-1 rounded-md bg-indigo-500/15 px-2 py-0.5 text-xs text-primary">
+        <p className="mt-2 inline-flex items-center gap-1 rounded-sm bg-info-soft px-2 py-0.5 text-xs text-accent-foreground">
           <AlertTriangle className="size-3" aria-hidden />
           Advisory — a teacher makes the final decision
         </p>
@@ -54,7 +54,7 @@ function AssistantBubble({ response }: { response: ChatResponse }) {
             <li
               key={`${call.name}-${index}`}
               className={cn(
-                "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px]",
+                "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs",
                 call.status === "ok" ? "bg-emerald-500/15 text-success" : "bg-muted text-muted-foreground",
               )}
             >
@@ -85,32 +85,32 @@ export function ChatMessageList({ entries, pending }: { entries: ChatEntry[]; pe
   return (
     <div className="flex flex-col gap-3" aria-live="polite" aria-busy={pending}>
       {entries.length === 0 && (
-        <p className="text-sm text-[var(--text-dimmed)]">
-          Ask about results, weak topics, class insights or question ideas. I only use data you
-          are allowed to see.
-        </p>
+        <div className="space-y-2 text-sm text-muted-foreground">
+          <p>Ask about results, weak topics, a class, or ideas for questions.</p>
+          <p>It only reads data your account is allowed to see, and it won’t help during an exam.</p>
+        </div>
       )}
       {entries.map((entry) => (
         <div key={entry.id} className={cn("flex gap-2", entry.role === "user" && "flex-row-reverse")}>
-          <span className="mt-1 text-[var(--text-dimmed)]" aria-hidden>
+          <span className="mt-1 text-muted-foreground" aria-hidden>
             {entry.role === "user" ? <User className="size-4" /> : <Bot className="size-4" />}
           </span>
           <div className="max-w-[85%]">
             {entry.role === "user" && (
-              <p className="rounded-xl bg-indigo-600 px-3 py-2 text-sm whitespace-pre-wrap text-white">
+              <p className="rounded-lg bg-primary px-3 py-2 text-sm whitespace-pre-wrap text-primary-foreground">
                 {entry.text}
               </p>
             )}
             {entry.role === "assistant" && <AssistantBubble response={entry.response} />}
             {entry.role === "error" && (
-              <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-destructive">
+              <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-destructive">
                 {entry.text}
               </p>
             )}
           </div>
         </div>
       ))}
-      {pending && <p className="text-xs text-[var(--text-dimmed)]">Thinking…</p>}
+      {pending && <p className="text-xs text-muted-foreground">Working on it…</p>}
     </div>
   );
 }

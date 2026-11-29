@@ -94,7 +94,7 @@ export default function TeacherSchoolPage() {
             </GlassCard>
 
             {/* Card 2: Become Principal & Start School */}
-            <GlassCard className="p-6 flex flex-col justify-between space-y-6 border-indigo-500/30 bg-gradient-to-b from-indigo-950/20 to-zinc-950/40 hover:border-indigo-500/60 transition-all">
+            <GlassCard className="p-6 flex flex-col justify-between space-y-6 border-indigo-500/30 hover:border-indigo-500/60 transition-all">
               <div className="space-y-3">
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-primary border border-indigo-500/30">
                   Principal Role

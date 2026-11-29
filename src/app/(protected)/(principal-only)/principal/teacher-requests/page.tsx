@@ -258,9 +258,8 @@ function PrincipalTeacherRequestsContent() {
     <div className="page-shell">
       <div className="max-w-6xl mx-auto space-y-8 animate-fade-in-up">
         <PageHeader
-          overline="School Administration"
-          title="School Requests & Admissions"
-          subtitle="Manage incoming faculty join requests, teaching class assignments, and student enrollment approvals in real-time."
+          title="Approvals"
+          subtitle="Teachers asking to join your school, class teaching assignments, and students waiting for a class place."
           actions={
             <div className="flex items-center gap-2">
               <Button
@@ -721,7 +720,7 @@ function PrincipalTeacherRequestsContent() {
         {/* Student Enrollment & Roll Number Modal */}
         {approvingStudentReq && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-muted p-4 animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-card rounded-3xl p-6 shadow-2xl border border-border space-y-5 animate-in zoom-in-95 duration-200">
+            <div className="w-full max-w-md bg-card rounded-3xl p-6 border border-border space-y-5 animate-in zoom-in-95 duration-200">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="text-xl font-bold text-foreground">
@@ -758,7 +757,7 @@ function PrincipalTeacherRequestsContent() {
               )}
 
               <div className="space-y-3">
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <label className="text-xs font-bold text-muted-foreground">
                   Roll Number Assignment
                 </label>
 
@@ -773,7 +772,7 @@ function PrincipalTeacherRequestsContent() {
                     }`}
                   >
                     Automatic Next
-                    <p className="text-[10px] font-normal text-muted-foreground mt-0.5">
+                    <p className="text-xs font-normal text-muted-foreground mt-0.5">
                       Sequential roll number
                     </p>
                   </button>
@@ -788,7 +787,7 @@ function PrincipalTeacherRequestsContent() {
                     }`}
                   >
                     Custom Roll No
-                    <p className="text-[10px] font-normal text-muted-foreground mt-0.5">
+                    <p className="text-xs font-normal text-muted-foreground mt-0.5">
                       Enter manual number
                     </p>
                   </button>

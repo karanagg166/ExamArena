@@ -144,19 +144,19 @@ describe("ExamResultPage Results Visibility", () => {
     render(<ExamResultPage />);
 
     await waitFor(() => {
-      expect(screen.getByText("Exam Submitted Successfully")).toBeDefined();
+      expect(screen.getByText(/exam submitted successfully/i)).toBeDefined();
     });
 
     expect(
       screen.getByText(
-        /Results and full answer keys are currently pending teacher release/i
+        /waiting for your teacher to release them/i
       )
     ).toBeDefined();
 
     // Sensitive score and answer breakdown must NOT be displayed
     expect(screen.queryByText("Score Obtained")).toBeNull();
     expect(screen.queryByText("Percentage")).toBeNull();
-    expect(screen.queryByText(/Answer Key & Explanations/i)).toBeNull();
+    expect(screen.queryByText(/answer key and explanations/i)).toBeNull();
   });
 
   it("reveals score, percentage, and answer key when results are released", async () => {
@@ -180,14 +180,14 @@ describe("ExamResultPage Results Visibility", () => {
     render(<ExamResultPage />);
 
     await waitFor(() => {
-      expect(screen.getByText("Exam Results Released")).toBeDefined();
+      expect(screen.getByText(/exam results released/i)).toBeDefined();
     });
 
     expect(screen.getByText("Score Obtained")).toBeDefined();
     expect(screen.getByText("Percentage")).toBeDefined();
     expect(screen.getByText(/\/ 100/)).toBeDefined();
     expect(screen.getByText("85.0%")).toBeDefined();
-    expect(screen.getByText(/Answer Key & Explanations/i)).toBeDefined();
-    expect(screen.getByText(/Fully Correct \(\+10 Marks\)/i)).toBeDefined();
+    expect(screen.getByText(/answer key and explanations/i)).toBeDefined();
+    expect(screen.getByText(/Correct · \+10/)).toBeDefined();
   });
 });

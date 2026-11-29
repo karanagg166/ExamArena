@@ -224,7 +224,7 @@ export default function ClassPage() {
               <div className="rounded-xl border border-indigo-400/25 bg-indigo-500/5 p-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+                    <p className="text-xs font-semibold text-primary">
                       Student Enrollment Code
                     </p>
                     <p className="mt-1 font-mono text-2xl font-bold tracking-[0.2em] text-foreground">
@@ -263,7 +263,7 @@ export default function ClassPage() {
             {/* Teachers */}
             {schoolClass.teachers && schoolClass.teachers.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                <h3 className="text-sm font-medium text-muted-foreground">
                   Assigned Teachers ({schoolClass.teachers.length})
                 </h3>
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -353,7 +353,7 @@ export default function ClassPage() {
                           </div>
                           <Badge
                             variant={exam.isResultsReleased ? "success" : "neutral"}
-                            className="text-[10px]"
+                            className="text-xs"
                           >
                             {exam.isResultsReleased ? "Released" : "Pending"}
                           </Badge>
@@ -400,7 +400,7 @@ export default function ClassPage() {
                     variant="outline"
                     onClick={() => router.push(`/principal/school/classes/${classId}/students`)}
                   >
-                    Manage Full Roster →
+                    Manage full roster
                   </Button>
                 </div>
 
@@ -444,7 +444,7 @@ export default function ClassPage() {
                                   student.attempts.map((att) => (
                                     <span
                                       key={att.attemptId}
-                                      className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-muted border border-border"
+                                      className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-muted border border-border"
                                       title={`${att.examTitle}: ${att.marksObtained}/${att.maxMarks} (${att.percentage}%)`}
                                     >
                                       <span className="truncate max-w-[80px] text-muted-foreground">

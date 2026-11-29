@@ -113,7 +113,7 @@ export default function PrincipalCreateSchoolPage() {
 
   return (
     <div className="page-shell flex min-h-screen items-center justify-center py-12 text-foreground">
-      <Card className="w-full max-w-3xl shadow-2xl">
+      <Card className="w-full max-w-3xl">
         <CardHeader>
           <CardTitle className="text-2xl">Create a New School</CardTitle>
           <CardDescription>

@@ -6,6 +6,8 @@ import { api } from "@/lib/axios";
 import { ExamPublicCard } from "@/components/exam/ExamPublicCard";
 import { ExamSearchFilters } from "@/components/exam/ExamSearchFilters";
 import { PageHeader } from "@/components/ui/page-header";
+import { Spinner } from "@/components/ui/loading";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Search, GraduationCap, Award, ClipboardList, Clock } from "lucide-react";
@@ -96,76 +98,31 @@ function StudentExamsContent() {
   return (
     <div className="container mx-auto py-8 px-4">
       <PageHeader
-        title={activeTab === "results" ? "Exam Results & Performance" : "My Assessments"}
+        title={activeTab === "results" ? "Results" : "My exams"}
         description={
           activeTab === "results"
-            ? "Review your completed exams, evaluated scores, rank standing, and detailed answer explanations."
-            : "Discover and take exams published by your school and teachers."
+            ? "Marks, answer keys and feedback for exams your teachers have released."
+            : "Exams your teachers have set for you, and ones you have already sat."
         }
         className="mb-8"
-        actions={
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20 text-sm font-medium">
-            <GraduationCap className="w-4 h-4" />
-            <span>Student Portal</span>
-          </div>
-        }
       />
 
-      {/* Tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-4 mb-8 overflow-x-auto">
-        <button
-          type="button"
-          onClick={() => handleTabChange("all")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-            activeTab === "all"
-              ? "bg-indigo-600 text-white shadow-sm"
-              : "text-muted-foreground hover:text-foreground hover:bg-[var(--surface-2)]"
-          }`}
-        >
-          <ClipboardList className="w-4 h-4" />
-          <span>All Assessments</span>
-          <span className={`px-2 py-0.5 rounded-full text-xs ${activeTab === "all" ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"}`}>
-            {exams.length}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleTabChange("pending")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-            activeTab === "pending"
-              ? "bg-indigo-600 text-white shadow-sm"
-              : "text-muted-foreground hover:text-foreground hover:bg-[var(--surface-2)]"
-          }`}
-        >
-          <Clock className="w-4 h-4" />
-          <span>To Take</span>
-          <span className={`px-2 py-0.5 rounded-full text-xs ${activeTab === "pending" ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"}`}>
-            {pendingCount}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleTabChange("results")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-            activeTab === "results"
-              ? "bg-indigo-600 text-white shadow-sm"
-              : "text-muted-foreground hover:text-foreground hover:bg-[var(--surface-2)]"
-          }`}
-        >
-          <Award className="w-4 h-4" />
-          <span>Results & Scores</span>
-          <span className={`px-2 py-0.5 rounded-full text-xs ${activeTab === "results" ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"}`}>
-            {resultsCount}
-          </span>
-        </button>
-      </div>
+      <SegmentedTabs
+        label="Exam views"
+        className="mb-8"
+        value={activeTab as "all" | "pending" | "results"}
+        onChange={(v) => handleTabChange(v)}
+        items={[
+          { value: "all", label: "All exams", count: exams.length, icon: ClipboardList },
+          { value: "pending", label: "To take", count: pendingCount, icon: Clock },
+          { value: "results", label: "Results", count: resultsCount, icon: Award },
+        ]}
+      />
 
       {hasActiveFilters && (
         <div className="flex items-center gap-2 mb-6 text-sm text-muted-foreground">
           <Search className="w-4 h-4" />
-          <span>Showing results based on applied filters</span>
+          <span>Filtered results</span>
         </div>
       )}
 
@@ -191,11 +148,11 @@ function StudentExamsContent() {
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="h-[280px] w-full rounded-2xl" />
+                <Skeleton key={i} className="h-[220px] w-full rounded-lg" />
               ))}
             </div>
           ) : loadError ? (
-            <LoadError title="Could not load your exams" message={loadError} onRetry={() => void fetchExams()} />
+            <LoadError title="We couldn’t load your exams" message={loadError} onRetry={() => void fetchExams()} />
           ) : displayedExams.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {displayedExams.map((exam) => (
@@ -217,14 +174,14 @@ function StudentExamsContent() {
             </div>
           ) : (
             <EmptyState
-              icon={activeTab === "results" ? <Award className="w-12 h-12" /> : <GraduationCap className="w-12 h-12" />}
-              title={activeTab === "results" ? "No Exam Results Yet" : "No Exams Found"}
+              icon={activeTab === "results" ? <Award className="h-6 w-6" /> : <GraduationCap className="h-6 w-6" />}
+              title={activeTab === "results" ? "No results yet" : hasActiveFilters ? "No exams match" : "No exams yet"}
               description={
                 hasActiveFilters
-                  ? "No results match your filters. Try adjusting them."
+                  ? "Try fewer filters, or check the exam code with your teacher."
                   : activeTab === "results"
-                  ? "You haven't completed any assessments or released results yet."
-                  : "No exams have been assigned to your school yet."
+                  ? "Results appear here once you have sat an exam and your teacher releases the marks."
+                  : "When a teacher publishes an exam for your school, it appears here."
               }
             />
           )}
@@ -237,8 +194,8 @@ function StudentExamsContent() {
 export default function StudentExamsDashboardPage() {
   return (
     <Suspense fallback={
-      <div className="container mx-auto py-12 px-4 flex items-center justify-center min-h-[60vh]">
-        <div className="w-10 h-10 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin" />
+      <div className="page-shell flex min-h-[60vh] items-center justify-center">
+        <Spinner className="h-6 w-6" label="Loading your exams" />
       </div>
     }>
       <StudentExamsContent />

@@ -19,12 +19,12 @@ export default function StudentProfileCard({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <Card className="overflow-hidden border-none shadow-xl bg-gradient-to-br from-emerald-50 to-white dark:from-slate-900 dark:to-slate-950">
+    <div className="w-full max-w-4xl mx-auto space-y-6">
+      <Card className="overflow-hidden">
         <div className="h-32 bg-emerald-600/10 dark:bg-emerald-600/20 w-full" />
         <CardContent className="relative px-8 pb-8 pt-0">
           <div className="-mt-16 mb-4 relative z-10 flex flex-col md:flex-row items-center md:items-end gap-6">
-            <div className="w-32 h-32 rounded-2xl bg-card p-2 shadow-lg flex-shrink-0 border border-emerald-500/30">
+            <div className="w-32 h-32 rounded-2xl bg-card p-2 flex-shrink-0 border border-emerald-500/30">
               <div className="w-full h-full bg-success-soft rounded-xl flex items-center justify-center text-success">
                 <User size={48} className="opacity-50" />
               </div>
@@ -49,7 +49,7 @@ export default function StudentProfileCard({
 
           <div className="grid md:grid-cols-2 gap-8 mt-8 border-t border-border pt-8">
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+              <h3 className="text-sm font-semibold text-muted-foreground">
                 Personal Information
               </h3>
               <div className="space-y-3">
@@ -85,14 +85,14 @@ export default function StudentProfileCard({
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
+              <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
                 <Users size={16} />
                 Parent & Guardian Details
               </h3>
               <div className="space-y-3">
                 {student.fatherName && (
                   <div className="p-3.5 rounded-xl bg-muted border border-border space-y-1.5">
-                    <span className="text-xs font-semibold text-success">👨 Father</span>
+                    <span className="text-xs font-semibold text-success">Father</span>
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">Name</span>
                       <span className="font-medium text-foreground">{student.fatherName}</span>
@@ -114,7 +114,7 @@ export default function StudentProfileCard({
 
                 {student.motherName && (
                   <div className="p-3.5 rounded-xl bg-muted border border-border space-y-1.5">
-                    <span className="text-xs font-semibold text-success">👩 Mother</span>
+                    <span className="text-xs font-semibold text-success">Mother</span>
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">Name</span>
                       <span className="font-medium text-foreground">{student.motherName}</span>
@@ -136,7 +136,7 @@ export default function StudentProfileCard({
 
                 {student.guardianName && (
                   <div className="p-3.5 rounded-xl bg-muted border border-border space-y-1.5">
-                    <span className="text-xs font-semibold text-success">🛡️ Guardian ({student.guardianRelation || "Guardian"})</span>
+                    <span className="text-xs font-semibold text-success">Guardian ({student.guardianRelation || "Guardian"})</span>
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">Name</span>
                       <span className="font-medium text-foreground">{student.guardianName}</span>

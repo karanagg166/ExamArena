@@ -142,9 +142,8 @@ export default function EditExamPage() {
 
         {/* ── Header ───────────────────────────────────────────────────── */}
         <PageHeader
-          overline="Exam Editor"
-          title="Edit Your Exam"
-          subtitle="Modify your paper details, adjust marks, or add new questions."
+          title="Edit exam"
+          subtitle="Change the paper’s details, marks and questions. Students see changes the next time they open it."
           actions={
             <div className="flex gap-2 sm:gap-3">
               <Button

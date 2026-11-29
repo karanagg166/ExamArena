@@ -55,7 +55,6 @@ function TeacherExamsContent() {
       <div className="max-w-6xl mx-auto space-y-8 animate-fade-in-up">
         {/* Header */}
         <PageHeader
-          overline="Assessments"
           title={activeTab === "results" ? "Exam Results & Leaderboards" : "My Exams"}
           subtitle={
             activeTab === "results"

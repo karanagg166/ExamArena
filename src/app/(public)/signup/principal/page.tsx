@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Building2, KeyRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/axios";
 import { isAxiosError } from "axios";
@@ -45,11 +46,11 @@ export default function SignupPrincipalPage() {
   if (status === "not_found") {
     return (
       <div className="page-shell flex min-h-screen items-center justify-center text-foreground">
-        <Card className="w-full max-w-xl shadow-2xl">
+        <Card className="w-full max-w-xl">
           <CardHeader className="text-center">
             <Badge
               variant="danger"
-              className="mx-auto uppercase tracking-widest"
+              className="mx-auto font-semibold"
             >
               Step 2 of 2
             </Badge>
@@ -84,9 +85,9 @@ export default function SignupPrincipalPage() {
   // ✅ Has teacher profile — show school options
   return (
     <div className="page-shell flex min-h-screen items-center justify-center text-foreground">
-      <Card className="w-full max-w-xl shadow-2xl">
+      <Card className="w-full max-w-xl">
         <CardHeader className="text-center">
-          <Badge className="mx-auto uppercase tracking-widest">
+          <Badge className="mx-auto font-semibold">
             Step 2 of 2
           </Badge>
           <CardTitle className="mt-2 text-2xl">Principal Account</CardTitle>
@@ -104,7 +105,7 @@ export default function SignupPrincipalPage() {
                 router.push("/signup/principal/create-school");
               }}
             >
-              <span className="text-2xl">🏫</span>
+              <Building2 className="h-6 w-6 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>
                 <span className="block text-base font-bold">
                   Create a New School
@@ -123,7 +124,7 @@ export default function SignupPrincipalPage() {
                 router.push("/signup/principal/join-school");
               }}
             >
-              <span className="text-2xl">🔑</span>
+              <KeyRound className="h-6 w-6 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>
                 <span className="block text-base font-bold">
                   Join an Existing School

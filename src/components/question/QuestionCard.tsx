@@ -75,24 +75,24 @@ export function QuestionCard({
 
           <div className="flex items-center gap-2 shrink-0">
             {currentSection && (
-              <Badge variant="neutral" className="text-[10px]">
+              <Badge variant="neutral" className="text-xs">
                 {currentSection}
               </Badge>
             )}
-            <Badge variant="neutral" className="text-[10px] hidden sm:inline-flex">
+            <Badge variant="neutral" className="text-xs hidden sm:inline-flex">
               {currentType.replace(/_/g, " ")}
             </Badge>
             {question.difficulty && (
-              <Badge variant={DIFFICULTY_BADGE[question.difficulty]} className="text-[10px]">
+              <Badge variant={DIFFICULTY_BADGE[question.difficulty]} className="text-xs">
                 {question.difficulty}
               </Badge>
             )}
             {question.category && (
-              <Badge variant="info" className="text-[10px] hidden md:inline-flex">
+              <Badge variant="info" className="text-xs hidden md:inline-flex">
                 {question.category}
               </Badge>
             )}
-            <Badge variant="default" className="text-[10px]">
+            <Badge variant="default" className="text-xs">
               {currentMarks} {currentMarks === 1 ? "Mark" : "Marks"}
             </Badge>
           </div>
@@ -106,7 +106,7 @@ export function QuestionCard({
               onDelete();
             }}
             className="p-1.5 text-destructive hover:bg-red-400/10 rounded-lg transition-colors"
-            title="Delete Question"
+            title="Delete question"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -122,7 +122,7 @@ export function QuestionCard({
 
       {/* ─── Expanded Body Editor ─── */}
       {isExpanded && (
-        <div className="p-5 md:p-6 space-y-6 animate-fade-in bg-gradient-to-b from-[var(--surface-2)] to-transparent">
+        <div className="p-5 md:p-6 space-y-6 animate-fade-in">
           <div className="flex items-center justify-between bg-[var(--surface-1)] p-3 rounded-lg border border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
             <span className="font-semibold text-[var(--text-primary)]">
               {currentSection}

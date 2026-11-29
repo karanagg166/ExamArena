@@ -76,7 +76,7 @@ export function QuestionBankPicker({ examId, onCopied }: QuestionBankPickerProps
           <Spinner className="h-8 w-8 border-4" />
         </div>
       ) : bank.error ? (
-        <LoadError title="Could not load the question bank" message={bank.error} onRetry={() => void bank.reload()} />
+        <LoadError title="We couldn’t load the question bank" message={bank.error} onRetry={() => void bank.reload()} />
       ) : items.length === 0 ? (
         <EmptyState icon={Library} title="No matching questions" description="Questions from your other exams appear here." />
       ) : (
@@ -93,7 +93,7 @@ export function QuestionBankPicker({ examId, onCopied }: QuestionBankPickerProps
                 />
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm text-[var(--text-primary)]">{q.text}</p>
-                  <div className="flex flex-wrap gap-1.5 text-[10px]">
+                  <div className="flex flex-wrap gap-1.5 text-xs">
                     <Badge variant="neutral">{q.questionType.replace(/_/g, " ")}</Badge>
                     <Badge variant="default">{q.marks} marks</Badge>
                     {q.difficulty && <Badge variant={DIFFICULTY_BADGE[q.difficulty]}>{q.difficulty}</Badge>}

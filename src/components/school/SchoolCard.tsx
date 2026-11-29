@@ -32,7 +32,7 @@ export default function SchoolCard({ school, onClick }: SchoolCardProps) {
       onClick={handleClick}
     >
       {/* Accent bar on hover */}
-      <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-[var(--accent)] to-violet-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-t-2xl" />
+      <div className="absolute top-0 left-0 w-full h-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-t-2xl bg-muted" />
 
       {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-4">
@@ -88,7 +88,7 @@ function Detail({
     <div className="flex items-start gap-1.5 min-w-0">
       <Icon className="h-3.5 w-3.5 text-[var(--text-dimmed)] mt-0.5 shrink-0" />
       <div className="min-w-0">
-        <p className="text-[10px] text-[var(--text-dimmed)] uppercase tracking-wide leading-none mb-0.5">
+        <p className="text-xs text-[var(--text-dimmed)] leading-none mb-0.5 font-semibold">
           {label}
         </p>
         <p className="text-[var(--text-secondary)] font-medium truncate text-xs">

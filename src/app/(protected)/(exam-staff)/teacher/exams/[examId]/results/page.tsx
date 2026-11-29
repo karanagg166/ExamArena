@@ -154,7 +154,6 @@ export default function ExamResultsLeaderboardPage() {
     <div className="page-shell">
       <div className="max-w-6xl mx-auto space-y-8 animate-fade-in-up">
         <PageHeader
-          overline="Exam Analytics & Results"
           title={`${exam.name} — Student Leaderboard`}
           subtitle={`Scoreboard, student rankings, and performance metrics for ${exam.subject || "General"}.`}
           actions={

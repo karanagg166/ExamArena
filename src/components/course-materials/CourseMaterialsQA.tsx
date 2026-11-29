@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { BookOpen, Search, AlertCircle, FileText, Sparkles } from "lucide-react";
+import { BookOpen, Search, AlertCircle, FileText, Quote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -91,7 +91,7 @@ export function CourseMaterialsQA({
   };
 
   return (
-    <Card className="border border-border/80 shadow-md">
+    <Card className="border border-border/80">
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
           <BookOpen className="h-5 w-5 text-primary" />
@@ -228,8 +228,8 @@ export function CourseMaterialsQA({
         {!loading && answerData && !isNoEvidence && (
           <div data-testid="answer-state" className="space-y-4 pt-1">
             <div className="rounded-lg border border-border bg-card/60 p-4 space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+                <Quote className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Answer:</span>
               </div>
               <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
@@ -240,7 +240,7 @@ export function CourseMaterialsQA({
             {/* Citations List */}
             {answerData.citations.length > 0 && (
               <div data-testid="citations-state" className="space-y-2.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
                   <FileText className="h-3.5 w-3.5" />
                   <span>Sources</span>
                 </h4>
@@ -259,7 +259,7 @@ export function CourseMaterialsQA({
                           </span>
                         </p>
                         {c.pageNumber != null && (
-                          <span className="text-[11px] text-muted-foreground shrink-0 font-medium">
+                          <span className="text-xs text-muted-foreground shrink-0 font-medium">
                             Page {c.pageNumber}
                           </span>
                         )}

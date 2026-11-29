@@ -78,7 +78,7 @@ export default function CreateExamPage() {
   if (!school) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-lg rounded-2xl border border-border bg-muted p-8 shadow-xl space-y-4">
+        <div className="max-w-lg rounded-2xl border border-border bg-muted p-8 space-y-4">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 border border-amber-500/30 text-warning">
             <Building2 className="h-7 w-7" />
           </div>
@@ -88,7 +88,7 @@ export default function CreateExamPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Button onClick={() => router.push("/teacher/school/join")}>
-              Join a School →
+              Join a school
             </Button>
             <Button variant="secondary" onClick={() => router.push("/teacher/requests?tab=status")}>
               View Request Status
@@ -104,9 +104,8 @@ export default function CreateExamPage() {
       <div className="max-w-4xl mx-auto space-y-8 animate-fade-in-up">
 
         <PageHeader
-          overline="Exam Builder"
-          title="Create New Exam"
-          subtitle="Configure exam details and add your questions in one place."
+          title="Create new exam"
+          subtitle="Set the details first, then add questions section by section."
           actions={
             <div className="flex gap-3">
               <Link href="/teacher/exams">

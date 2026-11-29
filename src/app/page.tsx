@@ -126,7 +126,7 @@ export default function HomePage() {
           <p>© {new Date().getFullYear()} ExamArena</p>
           <nav aria-label="Footer" className="flex gap-5">
             <Link href="/login" className="hover:text-foreground">Sign in</Link>
-            <Link href="/signup" className="hover:text-foreground">Create an account</Link>
+            <Link href="/signup" className="hover:text-foreground">Sign up</Link>
           </nav>
         </div>
       </footer>

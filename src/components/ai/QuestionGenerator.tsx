@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -145,7 +145,7 @@ export function QuestionGenerator({ examId, existingCount, onAccepted }: Questio
         {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
         <div className="sm:col-span-2">
           <Button type="submit" variant="primary" disabled={loading}>
-            {loading ? <Loader2 className="animate-spin" /> : <Sparkles />}
+            {loading ? <Loader2 className="animate-spin" /> : <Wand2 aria-hidden="true" />}
             {loading ? "Generating…" : "Generate drafts"}
           </Button>
         </div>

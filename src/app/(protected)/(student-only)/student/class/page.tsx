@@ -58,7 +58,7 @@ export default function StudentClassPage() {
         <Card className="max-w-2xl border-red-500/30">
           <CardHeader>
             <CardTitle className="text-destructive">
-              ⚠️ Unable to load class
+              We couldn’t load your class
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -97,7 +97,7 @@ export default function StudentClassPage() {
           {/* Teachers */}
           {schoolClass.teachers && schoolClass.teachers.length > 0 ? (
             <div className="space-y-2">
-              <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+              <h3 className="text-sm font-medium text-muted-foreground">
                 Teachers ({schoolClass.teachers.length})
               </h3>
               <div className="grid gap-2 sm:grid-cols-2">
