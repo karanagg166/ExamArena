@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Atkinson_Hyperlegible_Mono,
-  Atkinson_Hyperlegible_Next,
-  Source_Serif_4,
-} from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { Providers } from "@/components/providers";
@@ -12,24 +8,28 @@ import { Providers } from "@/components/providers";
 // low vision: distinct letterforms (I l 1, O 0) matter when a student is
 // reading a question against the clock. Source Serif 4 gives titles the
 // voice of a printed paper.
-const uiFont = Atkinson_Hyperlegible_Next({
+//
+// The files are bundled from src/app/fonts (SIL OFL) so builds never depend
+// on reaching Google Fonts; CI builds failed intermittently on that download.
+const uiFont = localFont({
+  src: "./fonts/atkinson-hyperlegible-next-latin-wght.woff2",
+  weight: "200 800",
+  display: "swap",
   variable: "--font-ui",
-  subsets: ["latin"],
-  display: "swap",
 });
 
-const serifFont = Source_Serif_4({
+const serifFont = localFont({
+  src: "./fonts/source-serif-4-latin-wght.woff2",
+  weight: "200 900",
+  display: "swap",
   variable: "--font-source-serif",
-  subsets: ["latin"],
-  weight: ["600"],
-  display: "swap",
 });
 
-const codeFont = Atkinson_Hyperlegible_Mono({
-  variable: "--font-code",
-  subsets: ["latin"],
-  weight: ["400", "600"],
+const codeFont = localFont({
+  src: "./fonts/atkinson-hyperlegible-mono-latin-wght.woff2",
+  weight: "200 800",
   display: "swap",
+  variable: "--font-code",
 });
 
 export const metadata: Metadata = {
