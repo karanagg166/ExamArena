@@ -16,6 +16,7 @@ import asyncio
 import json
 import logging
 import random
+import time
 from collections.abc import Awaitable, Callable, Sequence
 from datetime import UTC, datetime
 from typing import Any, TypeVar
@@ -34,6 +35,7 @@ from app.ai.providers.base import (
     ProviderTimeout,
 )
 from app.ai.providers.circuit import CircuitBreaker
+from app.ai.providers.pricing import CallRecord
 from app.ai.providers.tracing import trace_llm_call
 
 logger = logging.getLogger(__name__)
@@ -62,6 +64,22 @@ class LLMGateway:
         self.backoff_seconds = backoff_seconds
         self._sleep = sleep
         self.mode = mode
+        # Optional per-attempt hook (evals, metrics). Receives counts only, never text.
+        self.observer: Callable[[CallRecord], None] | None = None
+
+    def _observe(self, provider: LLMProvider, request: LLMRequest, started: float,
+                 response: LLMResponse | None, *, ok: bool = True) -> None:
+        if self.observer is None:
+            return
+        elapsed = (time.perf_counter() - started) * 1000
+        if response is None:
+            record = CallRecord(provider.name, provider.model, request.purpose,
+                                request.estimated_input_tokens(), 0, elapsed, ok=False)
+        else:
+            record = CallRecord(response.provider, response.model, request.purpose,
+                                response.input_tokens or request.estimated_input_tokens(),
+                                response.output_tokens, elapsed, ok=ok)
+        self.observer(record)
 
     @property
     def provider_names(self) -> list[str]:
@@ -100,6 +118,8 @@ class LLMGateway:
             tries = 0
             while True:
                 started = datetime.now(UTC)
+                clock = time.perf_counter()
+                response = None
                 try:
                     response = await self._call_once(provider, request)
                     if validator is not None:
@@ -110,6 +130,8 @@ class LLMGateway:
                     break
                 except ProviderError as exc:
                     tries += 1
+                    # An invalid (schema-failing) response still spent the call's tokens.
+                    self._observe(provider, request, clock, response, ok=False)
                     self.breaker.record_failure(provider.name)
                     trace_llm_call(
                         purpose=request.purpose, provider=provider.name, model=provider.model,
@@ -126,6 +148,7 @@ class LLMGateway:
                     await self._sleep(self.backoff_seconds * (2 ** (tries - 1)) + random.uniform(0, 0.1))
                     continue
                 self.breaker.record_success(provider.name)
+                self._observe(provider, request, clock, response)
                 trace_llm_call(
                     purpose=request.purpose, provider=response.provider, model=response.model,
                     started=started, outcome="ok", input_tokens=response.input_tokens,

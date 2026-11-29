@@ -78,7 +78,8 @@ async def test_malformed_model_output_has_safe_error():
             **SCENARIO, student_answer="Use a composite index."
         )
     assert "PRIVATE" not in str(exc.value)
-    assert client.extract_structured_json.await_count == 1
+    # Scorer and moderator now start concurrently; the sibling read is cancelled on failure.
+    assert client.extract_structured_json.await_count <= 2
 
 
 @pytest.mark.asyncio
