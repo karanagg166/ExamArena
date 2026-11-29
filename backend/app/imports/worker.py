@@ -185,6 +185,10 @@ class WorkerSettings:
     redis_settings = get_redis_settings()
     max_jobs = 10
     job_timeout = 300
+    # Graceful shutdown: on SIGTERM stop taking jobs and let running ones
+    # finish for up to 25 s (inside Render's 30 s grace); jobs still running
+    # are cancelled and retried by ARQ on the next worker.
+    job_completion_wait = 25
     health_check_interval = 15
     health_check_key = "arq:queue:health-check"
     on_startup = startup

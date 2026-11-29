@@ -95,7 +95,9 @@ async def _eval(client, keys: list[str], args: list[str]) -> int:
     import app.core.redis as app_redis
 
     if isinstance(client, app_redis.UpstashRedisRESTClient):
-        result = await client._execute(["EVAL", _WINDOW_SCRIPT, len(keys), *keys, *args])
+        result = await client._execute(
+            ["EVAL", _WINDOW_SCRIPT, len(keys), *keys, *args]
+        )
     else:
         result = await client.eval(_WINDOW_SCRIPT, len(keys), *keys, *args)
     return int(result or 0)
