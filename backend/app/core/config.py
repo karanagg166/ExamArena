@@ -97,6 +97,23 @@ class Settings(BaseSettings):
         env_file=(".env", "../.env"), env_file_encoding="utf-8", extra="ignore"
     )
 
+    @field_validator(
+        "TRUSTED_PROXY_HOPS",
+        "LOGIN_MAX_FAILURES_PER_CLIENT",
+        "LOGIN_MAX_FAILURES_PER_ACCOUNT",
+        "SIGNUP_MAX_PER_CLIENT",
+        "EXAM_ACCESS_MAX_FAILURES",
+        "EXAM_ACCESS_WINDOW_SECONDS",
+        mode="before",
+    )
+    @classmethod
+    def tolerate_bad_int(cls, v, info):
+        """Never refuse to boot over a malformed tuning knob: use the default."""
+        try:
+            return int(v)
+        except (TypeError, ValueError):
+            return cls.model_fields[info.field_name].default
+
     @field_validator("REDIS_URL", mode="before")
     @classmethod
     def normalize_redis_url(cls, v: str | None) -> str | None:

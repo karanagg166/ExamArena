@@ -59,7 +59,7 @@ async def test_decision_query_budgets(db_session):
         lambda: legacy.resolve_staff_access(world.teacher_user, db_session)
     )
     report["resolve_staff_access(teacher) legacy"] = (q_old, ms_old)
-    assert q <= 8
+    assert q <= 4
 
     db_session.info.pop("authz_engine", None)
     ids = [e.id for e in exams]
