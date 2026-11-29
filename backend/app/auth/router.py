@@ -45,12 +45,12 @@ async def signup(user_data: UserRequest, response: Response):
     - Returns JWT in secure HttpOnly cookie
     """
     client_ip = get_current_client_ip() or "unknown"
-    raise_if_limited(
+    await raise_if_limited(
         signups_per_client,
         client_ip,
         "Too many sign-up attempts from this network. Please try again later.",
     )
-    signups_per_client.hit(client_ip)
+    await signups_per_client.hit(client_ip)
 
     # Check if user already exists
     existing_user = await get_user_by_email(user_data.email)
@@ -105,8 +105,8 @@ async def login(credentials: LoginRequest, response: Response):
     email_key = credentials.email.strip().lower()
     client_key = f"{get_current_client_ip() or 'unknown'}|{email_key}"
     limited_detail = "Too many failed login attempts. Please try again later."
-    raise_if_limited(login_failures_per_client, client_key, limited_detail)
-    raise_if_limited(login_failures_per_account, email_key, limited_detail)
+    await raise_if_limited(login_failures_per_client, client_key, limited_detail)
+    await raise_if_limited(login_failures_per_account, email_key, limited_detail)
 
     # Find user
     user = await get_user_by_email(credentials.email)
@@ -117,8 +117,8 @@ async def login(credentials: LoginRequest, response: Response):
             status="FAILURE",
             metadata={"reason": "INVALID_EMAIL", "email": credentials.email},
         )
-        login_failures_per_client.hit(client_key)
-        login_failures_per_account.hit(email_key)
+        await login_failures_per_client.hit(client_key)
+        await login_failures_per_account.hit(email_key)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
@@ -134,15 +134,15 @@ async def login(credentials: LoginRequest, response: Response):
             status="FAILURE",
             metadata={"reason": "INVALID_PASSWORD"},
         )
-        login_failures_per_client.hit(client_key)
-        login_failures_per_account.hit(email_key)
+        await login_failures_per_client.hit(client_key)
+        await login_failures_per_account.hit(email_key)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
         )
 
     # Generate token
-    login_failures_per_client.reset(client_key)
+    await login_failures_per_client.reset(client_key)
     access_token = create_access_token(user.id)
 
     # Record persistent audit event

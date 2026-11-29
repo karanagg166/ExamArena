@@ -239,13 +239,28 @@ async def start_exam_attempt(
             password_input = (
                 (attempt_data.accessPassword or attempt_data.examCode) or ""
             ).strip()
-            from app.core.security import verify_password
+            from app.core.errors import RateLimited
+            from app.core.rate_limit import exam_access_failures
+            from app.core.security import verify_password_async
 
+            # Bound access-password guessing per (student, exam), shared
+            # across workers; checked before the (slow) bcrypt comparison.
+            limit_key = f"{student.id}:{exam.id}"
+            wait = await exam_access_failures.retry_after(limit_key)
+            if wait:
+                raise RateLimited(
+                    "Too many incorrect access passwords for this exam. "
+                    "Please try again later.",
+                    retry_after=wait,
+                )
             if (
                 not password_input
                 or not exam.accessPassword
-                or not verify_password(password_input, exam.accessPassword)
+                or not await verify_password_async(
+                    password_input, exam.accessPassword
+                )
             ):
+                await exam_access_failures.hit(limit_key)
                 raise ValueError(
                     "This exam requires a valid access password. Please enter the correct password to proceed."
                 )

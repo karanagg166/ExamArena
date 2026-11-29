@@ -10,6 +10,12 @@ services:
     envVars:
       - key: PORT
         value: 8000
+      # Render puts exactly one load balancer in front of the service; honour
+      # only the X-Forwarded-For entry it appends (see app/core/client_ip.py).
+      - key: TRUSTED_PROXY_HOPS
+        value: 1
+      - key: LOG_FORMAT
+        value: json
 
   - type: worker
     name: examarena-worker

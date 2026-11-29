@@ -13,6 +13,7 @@ from app.audit.context import (
     set_current_request_id,
     set_current_user_agent,
 )
+from app.core.client_ip import client_ip_from_scope
 
 logger = logging.getLogger("exam_arena.access")
 SAFE_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
@@ -36,13 +37,10 @@ class RequestCorrelationAndLoggingMiddleware(BaseHTTPMiddleware):
         request_id = raw_id if SAFE_REQUEST_ID_RE.match(raw_id) else str(uuid.uuid4())
 
         # 2. Extract Client IP and User Agent
-        forwarded_for = request.headers.get("x-forwarded-for")
-        if forwarded_for:
-            client_ip = forwarded_for.split(",")[0].strip()
-        elif request.client:
-            client_ip = request.client.host
-        else:
-            client_ip = "unknown"
+        # X-Forwarded-For is only honoured for configured trusted proxies.
+        client_ip = client_ip_from_scope(
+            request.client.host if request.client else None, request.headers
+        )
 
         user_agent = request.headers.get("user-agent", "unknown")
 
