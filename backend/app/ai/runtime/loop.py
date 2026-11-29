@@ -50,13 +50,17 @@ class LoopOutcome:
     stopped: Literal["final", "step_limit", "budget"]
 
 
+def _compact(value: object) -> str:
+    return json.dumps(value, separators=(",", ":"), default=str)
+
+
 def _system_prompt(agent: Agent, registry: ToolRegistry, ctx: AgentContext, hints: list[dict]) -> str:
     catalog = registry.catalog(agent.tools, ctx.role)
     return (
-        f"{agent.system_prompt.strip()}\n{BASE_RULES}\n"
-        f"Available tools (JSON): {json.dumps(catalog)}\n"
-        f"Suggested first steps (JSON, may be empty): {json.dumps(hints)}\n"
-        f"Request scope ids (trusted, from the application): {json.dumps(ctx.scope)}"
+        f"{agent.system_prompt.strip()}\n{BASE_RULES.strip()}\n"
+        f"Available tools (JSON): {_compact(catalog)}\n"
+        f"Suggested first steps (JSON, may be empty): {_compact(hints)}\n"
+        f"Request scope ids (trusted, from the application): {_compact(ctx.scope)}"
     )
 
 
@@ -70,7 +74,9 @@ async def run_agent_loop(
     agent: Agent, ctx: AgentContext, message: str, registry: ToolRegistry
 ) -> LoopOutcome:
     suggestions = agent.suggest_tools(ctx, message)
-    hints = [{"name": s.name, "args": s.args} for s in suggestions]
+    prefetch = [s for s in suggestions if (tool := registry.get(s.name)) is not None
+                and tool.kind == "read" and s.name in agent.tools]
+    hints = [{"name": s.name, "args": s.args} for s in suggestions if s not in prefetch]
     messages = [
         LLMMessage("system", _system_prompt(agent, registry, ctx, hints)),
         LLMMessage("user", fence("user_message", message, limit=4000)),
@@ -78,6 +84,20 @@ async def run_agent_loop(
     called: list[str] = []
     seen: set[str] = set()
     facts: list[str] = []
+    # Early exit on the deterministic route: run the planner's read-only suggestions before
+    # the first model call, so the model answers from their results instead of spending one
+    # round trip per tool. Same registry path (allowlist, role check, argument validation);
+    # draft tools (themselves model calls) are left for the model to decide.
+    for suggestion in prefetch:
+        signature = f"{suggestion.name}:{json.dumps(suggestion.args, sort_keys=True, default=str)}"
+        seen.add(signature)
+        record, observation = await registry.invoke(ctx, suggestion.name, suggestion.args, allowed=agent.tools)
+        called.append(record.name)
+        if record.status == "ok" and record.summary:
+            facts.append(record.summary)
+        step = {"action": "call_tool", "tool": suggestion.name, "args": suggestion.args}
+        messages.append(LLMMessage("assistant", _compact(step)))
+        messages.append(LLMMessage("user", f"Tool result for {suggestion.name}:\n{observation}"))
     while True:
         try:
             ctx.budget.check()
@@ -111,5 +131,5 @@ async def run_agent_loop(
             called.append(record.name)
             if record.status == "ok" and record.summary:
                 facts.append(record.summary)
-        messages.append(LLMMessage("assistant", step.model_dump_json(exclude_none=True)))
+        messages.append(LLMMessage("assistant", _compact(step.model_dump(exclude_none=True))))
         messages.append(LLMMessage("user", f"Tool result for {step.tool}:\n{observation}"))

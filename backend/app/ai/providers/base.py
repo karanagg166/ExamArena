@@ -31,8 +31,10 @@ class LLMRequest:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def estimated_input_tokens(self) -> int:
-        # ~4 characters per token is a conservative planning estimate.
-        return sum(len(m.content) for m in self.messages) // 4 + 16
+        # ~4 characters per token is a conservative planning estimate. Providers without
+        # native schema enforcement append the schema instruction, so count it too.
+        schema = len(schema_instruction(self.json_schema)) if self.json_schema is not None else 0
+        return (sum(len(m.content) for m in self.messages) + schema) // 4 + 16
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,13 +101,28 @@ class LLMProvider(Protocol):
     async def generate(self, request: LLMRequest, *, timeout: float) -> LLMResponse: ...
 
 
+def compact_schema(node: Any, *, in_properties: bool = False) -> Any:
+    """Drop ``title``/``description`` annotations (not properties that happen to use those
+    names). Pydantic schemas carry long field descriptions the system prompts already state;
+    sending them on every structured call roughly doubles the schema's token cost."""
+    if isinstance(node, dict):
+        return {
+            key: compact_schema(value, in_properties=key == "properties" and not in_properties)
+            for key, value in node.items()
+            if in_properties or key not in ("title", "description") or not isinstance(value, str)
+        }
+    if isinstance(node, list):
+        return [compact_schema(item) for item in node]
+    return node
+
+
 def schema_instruction(schema: dict[str, Any]) -> str:
     """Appended to the system prompt for providers without native schema enforcement."""
     import json
 
     return (
         "\n\nRespond with a single JSON object only (no markdown fences, no prose) that "
-        "conforms to this JSON schema:\n" + json.dumps(schema, separators=(",", ":"))
+        "conforms to this JSON schema:\n" + json.dumps(compact_schema(schema), separators=(",", ":"))
     )
 
 
