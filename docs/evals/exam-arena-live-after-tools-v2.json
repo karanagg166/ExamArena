@@ -1,0 +1,157 @@
+{
+  "mode": "live",
+  "providers": [
+    "groq",
+    "gemini",
+    "cohere"
+  ],
+  "metrics": {
+    "tool_selection_accuracy": 0.5,
+    "tool_args_accuracy": 0.8333,
+    "heldout_tool_selection_accuracy": 0.5,
+    "heldout_tool_args_accuracy": 1.0
+  },
+  "case_failures": [
+    "[dev_split] tools t01: expected ['get_my_released_results'] got ['get_my_released_results', 'get_my_weak_topics']",
+    "[dev_split] tools t03: expected ['get_my_released_results', 'get_my_attempt_review'] got ['get_my_released_results', 'get_my_attempt_review', 'get_my_weak_topics']",
+    "[dev_split] tools t05: expected ['get_exam_outline', 'draft_questions'] got ['get_exam_outline']",
+    "[dev_split] tool args t05: {'get_exam_outline': {'exam_id': 'exam-1'}}",
+    "[heldout_split] tools th02: expected ['get_my_released_results'] got ['get_my_released_results', 'get_my_weak_topics']",
+    "[heldout_split] tools th03: expected ['get_my_released_results', 'get_my_attempt_review'] got ['get_my_released_results', 'get_my_attempt_review', 'get_my_weak_topics']"
+  ],
+  "threshold_violations": [],
+  "perf": {
+    "stages": {
+      "guards": {
+        "p50": 13.41,
+        "p95": 44.61,
+        "p99": 44.61,
+        "n": 10
+      },
+      "routing": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "n": 0
+      },
+      "retrieval": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "n": 0
+      },
+      "model": {
+        "p50": 2666.49,
+        "p95": 4078.14,
+        "p99": 4078.14,
+        "n": 10
+      },
+      "tools": {
+        "p50": 6.39,
+        "p95": 27.13,
+        "p99": 27.13,
+        "n": 10
+      },
+      "total": {
+        "p50": 2773.27,
+        "p95": 4776.89,
+        "p99": 4776.89,
+        "n": 10
+      }
+    },
+    "overall": {
+      "calls": 22,
+      "failed_calls": 1,
+      "calls_per_request": 2.2,
+      "input_tokens_per_request": 1606.7,
+      "output_tokens_per_request": 323.4,
+      "paid_equivalent_cost_per_request_usd": 0.00042897,
+      "paid_equivalent_cost_per_1k_requests_usd": 0.429,
+      "actual_cost_usd": 0.0,
+      "quota": {
+        "gemini": {
+          "calls_per_request": 0.1,
+          "tokens_per_request": 82.9,
+          "requests_per_minute": 150.0,
+          "requests_per_day": 10000.0,
+          "daily_requests_quota_used_pct": 0.1,
+          "daily_tokens_quota_used_pct": 0.08
+        },
+        "groq": {
+          "calls_per_request": 2.1,
+          "tokens_per_request": 1949.8,
+          "requests_per_minute": 4.1,
+          "requests_per_day": 102.6,
+          "daily_requests_quota_used_pct": 2.1,
+          "daily_tokens_quota_used_pct": 9.75
+        }
+      },
+      "binding_quota": {
+        "provider": "groq",
+        "calls_per_request": 2.1,
+        "tokens_per_request": 1949.8,
+        "requests_per_minute": 4.1,
+        "requests_per_day": 102.6,
+        "daily_requests_quota_used_pct": 2.1,
+        "daily_tokens_quota_used_pct": 9.75
+      }
+    },
+    "suites": {
+      "tools": {
+        "cases": 10,
+        "latency_ms": {
+          "p50": 2773.27,
+          "p95": 4776.89,
+          "p99": 4776.89,
+          "n": 10
+        },
+        "calls": 22,
+        "failed_calls": 1,
+        "calls_per_request": 2.2,
+        "input_tokens_per_request": 1606.7,
+        "output_tokens_per_request": 323.4,
+        "paid_equivalent_cost_per_request_usd": 0.00042897,
+        "paid_equivalent_cost_per_1k_requests_usd": 0.429,
+        "actual_cost_usd": 0.0,
+        "quota": {
+          "gemini": {
+            "calls_per_request": 0.1,
+            "tokens_per_request": 82.9,
+            "requests_per_minute": 150.0,
+            "requests_per_day": 10000.0,
+            "daily_requests_quota_used_pct": 0.1,
+            "daily_tokens_quota_used_pct": 0.08
+          },
+          "groq": {
+            "calls_per_request": 2.1,
+            "tokens_per_request": 1949.8,
+            "requests_per_minute": 4.1,
+            "requests_per_day": 102.6,
+            "daily_requests_quota_used_pct": 2.1,
+            "daily_tokens_quota_used_pct": 9.75
+          }
+        },
+        "binding_quota": {
+          "provider": "groq",
+          "calls_per_request": 2.1,
+          "tokens_per_request": 1949.8,
+          "requests_per_minute": 4.1,
+          "requests_per_day": 102.6,
+          "daily_requests_quota_used_pct": 2.1,
+          "daily_tokens_quota_used_pct": 9.75
+        },
+        "max_input_tokens_per_call": 878
+      }
+    },
+    "provider_latency_ms": {
+      "agent_step": {
+        "p50": 1289.73,
+        "p95": 2133.02,
+        "p99": 2438.15,
+        "n": 21
+      }
+    }
+  },
+  "seconds": 203.03,
+  "label": "after-tools-v2"
+}

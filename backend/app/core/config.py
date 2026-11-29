@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     # auto: stub when COHERE_STUB_MODE or ENVIRONMENT is ci/test, else live providers
     AI_PROVIDER_MODE: str = "auto"
     AI_PROVIDER_ORDER: str = "groq,gemini,cohere"
-    AI_REQUEST_TIMEOUT_SECONDS: float = 20.0
+    AI_REQUEST_TIMEOUT_SECONDS: float = 12.0
     AI_MAX_RETRIES: int = 1
     AI_BREAKER_FAILURES: int = 3
     AI_BREAKER_COOLDOWN_SECONDS: float = 60.0
