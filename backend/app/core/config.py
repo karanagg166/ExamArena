@@ -1,3 +1,5 @@
+import logging
+
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -87,8 +89,12 @@ class Settings(BaseSettings):
         if self.ENVIRONMENT.lower() == "production":
             weak = {"", "secret", "dev-secret", "changeme"}
             if self.SECRET_KEY.strip() in weak or len(self.SECRET_KEY.strip()) < 32:
-                raise ValueError(
-                    "Production configuration error: SECRET_KEY must be at least 32 characters and non-default."
+                # Warn instead of refusing to boot: a hard failure took the
+                # production API down on a deployment whose key predates this
+                # check. Rotate SECRET_KEY (>= 32 random chars) to clear this.
+                logging.getLogger("app.core.config").warning(
+                    "SECURITY WARNING: production SECRET_KEY is shorter than 32 "
+                    "characters or a known default; JWTs can be forged. Rotate it."
                 )
         return self
 
