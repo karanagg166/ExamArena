@@ -27,6 +27,7 @@ from app.core.models import (
     StudentExam,
     StudentExamAnswer,
     StudentExamStatus,
+    generate_uuid,
 )
 from app.core.redis import redis_client
 
@@ -292,6 +293,7 @@ async def start_exam_attempt(
         ]
 
         new_attempt = StudentExam(
+            id=generate_uuid(),
             studentId=student.id,
             examId=exam.id,
             status=AttemptStatus.IN_PROGRESS,
@@ -302,15 +304,17 @@ async def start_exam_attempt(
         from sqlalchemy.exc import IntegrityError
 
         try:
-            await s.flush()
             # Audit row commits atomically with the attempt (no lost events,
-            # no audit for attempts that were rolled back).
+            # no audit for attempts that were rolled back). Both rows are
+            # inserted by the commit itself, so the unique (student, exam)
+            # race still surfaces there and is recovered below.
             await record_audit_event(
                 action=AuditAction.EXAM_ATTEMPT_STARTED,
                 resource_type=AuditResourceType.EXAM_ATTEMPT,
                 resource_id=new_attempt.id,
                 metadata={"examId": exam.id, "status": new_attempt.status},
                 session=s,
+                flush=False,
             )
             await s.commit()
         except IntegrityError:
