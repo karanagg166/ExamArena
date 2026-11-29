@@ -121,7 +121,8 @@ async def test_loop_runs_suggested_tool_then_answers_with_facts():
     ctx = _context("TEACHER", stub_gateway(), {})
     outcome = await run_agent_loop(LoopAgent(), ctx, "go", registry_with())
     assert outcome.stopped == "final" and "found Asha Verma" in outcome.answer
-    assert [c.name for c in ctx.tool_calls] == ["probe"] and ctx.budget.steps == 2
+    # The read-only suggestion is prefetched, so the model answers in a single step.
+    assert [c.name for c in ctx.tool_calls] == ["probe"] and ctx.budget.steps == 1
 
 
 class Repeater:
@@ -165,7 +166,7 @@ async def test_loop_propagates_total_provider_failure():
 async def test_model_cannot_call_tools_outside_agent_allowlist():
     class Rogue(Repeater):
         async def generate(self, request, *, timeout):
-            if any(m.role == "assistant" for m in request.messages):
+            if any(m.role == "assistant" and "get_my_released_results" in m.content for m in request.messages):
                 return LLMResponse(text='{"action":"final","answer":"done"}', provider="r", model="r")
             text = json.dumps({"action": "call_tool", "tool": "get_my_released_results", "args": {}})
             return LLMResponse(text=text, provider="r", model="r")
@@ -173,7 +174,8 @@ async def test_model_cannot_call_tools_outside_agent_allowlist():
     ctx = _context("TEACHER", LLMGateway([Rogue()]), {"classId": "c1"})
     registry = default_registry().with_overrides({"get_my_released_results": lambda c, a: CANNED["get_results_overview"]})
     await run_agent_loop(AGENTS["analytics"], ctx, "x", registry)
-    assert ctx.tool_calls[0].status == "denied" and ctx.tool_calls[0].reason == "TOOL_NOT_ALLOWED"
+    rogue = [c for c in ctx.tool_calls if c.name == "get_my_released_results"]
+    assert rogue and rogue[0].status == "denied" and rogue[0].reason == "TOOL_NOT_ALLOWED"
 
 
 @pytest.mark.asyncio
@@ -198,7 +200,7 @@ async def test_supervisor_ignores_classifier_answers_outside_candidates():
         async def generate(self, request, *, timeout):
             return LLMResponse(text='{"agent": "grading_admin", "confidence": 1}', provider="l", model="l")
 
-    decision = await Supervisor(LLMGateway([Liar()])).route("TEACHER", "hello there", scope={})
+    decision = await Supervisor(LLMGateway([Liar()])).route("TEACHER", "tell me something useful", scope={})
     assert decision.agent.name == "analytics" and decision.method == "default"
 
 

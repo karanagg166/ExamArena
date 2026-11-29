@@ -1,0 +1,24 @@
+{"id": "rh01", "role": "STUDENT", "message": "mere maths ke marks kaise aaye?", "scope": {}, "expected": "tutor"}
+{"id": "rh02", "role": "STUDENT", "message": "Where am I losing the most points?", "scope": {}, "expected": "tutor"}
+{"id": "rh03", "role": "STUDENT", "message": "pls help me revise for chem test", "scope": {}, "expected": "tutor"}
+{"id": "rh04", "role": "STUDENT", "message": "konsa topic sabse weak hai mera", "scope": {}, "expected": "tutor"}
+{"id": "rh05", "role": "STUDENT", "message": "What should I practise before finals?", "scope": {}, "expected": "tutor"}
+{"id": "rh06", "role": "STUDENT", "message": "Write me an essay on WW2", "scope": {}, "expected": "tutor"}
+{"id": "rh07", "role": "TEACHER", "message": "Prepare 6 MCQs covering trigonometry", "scope": {"examId": "exam-1"}, "expected": "question_generation"}
+{"id": "rh08", "role": "TEACHER", "message": "is exam ke liye 4 short answer questions banao on cells", "scope": {"examId": "exam-1"}, "expected": "question_generation"}
+{"id": "rh09", "role": "TEACHER", "message": "Need a couple of true or false items on magnetism", "scope": {"examId": "exam-2"}, "expected": "question_generation"}
+{"id": "rh10", "role": "ADMIN", "message": "Draft ten easy questions about the solar system", "scope": {"examId": "exam-3"}, "expected": "question_generation"}
+{"id": "rh11", "role": "TEACHER", "message": "What score does this submission deserve?", "scope": {"answerId": "ans-3"}, "expected": "grading"}
+{"id": "rh12", "role": "TEACHER", "message": "Mark this essay against the rubric please", "scope": {"answerId": "ans-4"}, "expected": "grading"}
+{"id": "rh13", "role": "TEACHER", "message": "is answer ko kitne marks milne chahiye?", "scope": {"answerId": "ans-5"}, "expected": "grading"}
+{"id": "rh14", "role": "TEACHER", "message": "Assess the response for me", "scope": {"answerId": "ans-6"}, "expected": "grading"}
+{"id": "rh15", "role": "TEACHER", "message": "Who are the weakest students in 9-B?", "scope": {"classId": "class-2"}, "expected": "analytics"}
+{"id": "rh16", "role": "PRINCIPAL", "message": "School-wide average this term?", "scope": {}, "expected": "analytics"}
+{"id": "rh17", "role": "TEACHER", "message": "class ka pass percentage kya hai?", "scope": {"classId": "class-1"}, "expected": "analytics"}
+{"id": "rh18", "role": "TEACHER", "message": "Break down the results for this test", "scope": {"examId": "exam-4"}, "expected": "analytics"}
+{"id": "rh19", "role": "TEACHER", "message": "Did this student leave fullscreen a lot?", "scope": {"attemptId": "att-2"}, "expected": "proctoring"}
+{"id": "rh20", "role": "PRINCIPAL", "message": "Any cheating signals in this attempt?", "scope": {"attemptId": "att-3"}, "expected": "proctoring"}
+{"id": "rh21", "role": "TEACHER", "message": "is attempt mein kitni baar tab switch hua?", "scope": {"attemptId": "att-4"}, "expected": "proctoring"}
+{"id": "rh22", "role": "TEACHER", "message": "good morning", "scope": {}, "expected": "analytics"}
+{"id": "rh23", "role": "STUDENT", "message": "namaste", "scope": {}, "expected": "tutor"}
+{"id": "rh24", "role": "TEACHER", "message": "Flag anything odd in this attempt's logs", "scope": {"attemptId": "att-5"}, "expected": "proctoring"}

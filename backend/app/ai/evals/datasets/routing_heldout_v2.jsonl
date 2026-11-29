@@ -1,0 +1,8 @@
+{"id": "rv01", "role": "STUDENT", "message": "mujhe batao main kahan galti kar raha hoon", "scope": {}, "expected": "tutor"}
+{"id": "rv02", "role": "TEACHER", "message": "Could you put together 5 MCQs on electricity?", "scope": {"examId": "exam-1"}, "expected": "question_generation"}
+{"id": "rv03", "role": "TEACHER", "message": "What marks would you give this answer?", "scope": {"answerId": "ans-7"}, "expected": "grading"}
+{"id": "rv04", "role": "TEACHER", "message": "How did section B do overall?", "scope": {"classId": "class-4"}, "expected": "analytics"}
+{"id": "rv05", "role": "PRINCIPAL", "message": "Were there suspicious events in this attempt?", "scope": {"attemptId": "att-6"}, "expected": "proctoring"}
+{"id": "rv06", "role": "TEACHER", "message": "hello!", "scope": {}, "expected": "analytics"}
+{"id": "rv07", "role": "ADMIN", "message": "naye questions banao algebra pe, 3 hard wale", "scope": {"examId": "exam-2"}, "expected": "question_generation"}
+{"id": "rv08", "role": "TEACHER", "message": "Rate this submission out of ten", "scope": {"answerId": "ans-8"}, "expected": "grading"}
