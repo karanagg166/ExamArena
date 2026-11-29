@@ -1,9 +1,8 @@
-
 import Link from "next/link";
-import { GlassCard } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Clock, User as UserIcon, School } from "lucide-react";
+import { Calendar, Clock, Lock } from "lucide-react";
 import { formatDateTimeIST } from "@/lib/date";
+import { humanizeEnum } from "@/lib/format";
 import type { Exam } from "@/types";
 import { isAttemptFinished, studentExamHref } from "@/lib/attempt-status";
 
@@ -14,84 +13,56 @@ interface ExamPublicCardProps {
 
 export function ExamPublicCard({ exam, isStudent }: ExamPublicCardProps) {
   const formattedDate = formatDateTimeIST(exam.scheduledAt);
-
   const isSubmitted = isAttemptFinished(exam.studentStatus);
-
   const targetHref = isStudent ? studentExamHref(exam.id, exam.studentStatus) : `/exams/${exam.id}`;
 
   return (
-    <Link href={targetHref}>
-      <GlassCard interactive padding="lg" className="h-full flex flex-col group relative overflow-hidden">
-        {/* Top Accent Bar */}
-        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[var(--accent)] to-violet-500 opacity-50 transition-opacity group-hover:opacity-100" />
-
-        <div className="flex justify-between items-start mb-4">
-          <div className="flex flex-wrap gap-2 items-center">
-            <Badge variant="default">{exam.type}</Badge>
-            {isSubmitted && (
-              <span className="font-semibold text-[10px] uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                ✓ Attempted
-              </span>
-            )}
-            {exam.examCode && (
-              <span className="font-mono text-xs font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
-                🔍 {exam.examCode}
-              </span>
-            )}
-            {exam.isPublic === false && (
-              <span className="text-[10px] font-semibold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
-                🔒 Password
-              </span>
-            )}
-            {exam.subject && (
-              <Badge variant="neutral">{exam.subject.replace("_", " ")}</Badge>
-            )}
-          </div>
-          <div className="text-xs font-medium text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-1 rounded-full border border-[var(--accent)]/20">
-            {exam.maxMarks} Marks
-          </div>
-        </div>
-
-        <h3 className="text-xl font-bold text-[var(--text-primary)] mb-4 line-clamp-1 group-hover:text-white transition-colors">
-          {exam.name}
-        </h3>
-
-        {/* Teacher & School Info */}
-        <div className="space-y-3 mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-violet-500/20 flex items-center justify-center border border-violet-500/30">
-              <UserIcon className="w-4 h-4 text-violet-400" />
-            </div>
-            <div>
-              <p className="text-xs text-[var(--text-dimmed)] uppercase tracking-wider font-semibold">Teacher</p>
-              <p className="text-sm font-medium text-[var(--text-secondary)]">{exam.teacher?.user.name || "Unknown Teacher"}</p>
-            </div>
-          </div>
-
-          {exam.teacher?.school && (
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center border border-emerald-500/30">
-                <School className="w-4 h-4 text-emerald-400" />
-              </div>
-              <div>
-                <p className="text-xs text-[var(--text-dimmed)] uppercase tracking-wider font-semibold">School</p>
-                <p className="text-sm font-medium text-[var(--text-secondary)]">{exam.teacher.school.name}</p>
-              </div>
-            </div>
+    <Link
+      href={targetHref}
+      className="group flex h-full flex-col rounded-lg border border-border bg-card p-5 transition-colors duration-150 hover:border-input"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge variant="secondary">{humanizeEnum(exam.type)}</Badge>
+          {exam.subject && <Badge variant="neutral">{humanizeEnum(exam.subject)}</Badge>}
+          {exam.studentStatus === "IN_PROGRESS" && <Badge variant="warning">In progress</Badge>}
+          {isSubmitted && (
+            <Badge variant="success">
+              {exam.studentStatus === "GRADED" ? "Marked" : exam.studentStatus === "EXPIRED" ? "Time ran out" : "Submitted"}
+            </Badge>
           )}
         </div>
+        <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{exam.maxMarks} marks</span>
+      </div>
 
-        <div className="mt-auto pt-4 border-t border-white/5 grid grid-cols-2 gap-3 text-sm text-[var(--text-dimmed)]">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <Calendar className="w-4 h-4 text-[var(--accent)] shrink-0" />
-            <span className="truncate">{formattedDate}</span>
-          </div>
-          <div className="flex items-center gap-1.5 justify-end">
-            <Clock className="w-4 h-4 text-violet-400 shrink-0" />
-            <span>{exam.duration}m</span>
-          </div>
-        </div>
-      </GlassCard>
+      <h2 className="mt-3 line-clamp-2 text-lg font-semibold leading-snug text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
+        {exam.name}
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {exam.teacher?.user.name || "Unknown Teacher"}
+        {exam.teacher?.school ? ` · ${exam.teacher.school.name}` : ""}
+      </p>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        {exam.examCode && <span className="font-mono font-semibold text-foreground">{exam.examCode}</span>}
+        {exam.isPublic === false && (
+          <span className="inline-flex items-center gap-1 font-semibold text-warning">
+            <Lock className="h-3 w-3" aria-hidden="true" /> Password needed
+          </span>
+        )}
+      </div>
+
+      <div className="min-h-5 flex-1" aria-hidden="true" />
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{formattedDate}</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5">
+          <Clock className="h-4 w-4" aria-hidden="true" />
+          {exam.duration} min
+        </span>
+      </div>
     </Link>
   );
 }

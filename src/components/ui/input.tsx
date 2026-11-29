@@ -7,6 +7,10 @@ export interface InputProps
   containerClassName?: string;
 }
 
+/** Shared control styling, also used by Textarea and native selects. */
+export const controlClass =
+  "w-full rounded-md border border-input bg-card px-3 text-sm text-foreground placeholder:text-[var(--text-dimmed)] transition-[border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-[var(--brand-muted)] disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70";
+
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type = "text", error, containerClassName, ...props }, ref) => {
     const errorId = React.useId();
@@ -18,14 +22,16 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            "flex h-10 w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-1)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dimmed)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:border-[var(--brand)] disabled:cursor-not-allowed disabled:opacity-50 transition-[border-color,box-shadow] duration-150",
-            error && "border-red-500/80 text-red-700 dark:text-red-200 ring-1 ring-red-500/40 focus-visible:ring-red-500 focus-visible:border-red-500",
+            controlClass,
+            "flex h-10 py-2",
+            error &&
+              "border-destructive focus-visible:border-destructive focus-visible:ring-[var(--danger-soft)]",
             className,
           )}
           {...props}
         />
         {error && (
-          <p id={errorId} className="text-xs font-medium text-red-600 dark:text-red-400 mt-1 animate-in fade-in-50 duration-150">
+          <p id={errorId} className="mt-1.5 text-[0.8125rem] font-medium text-destructive">
             {error}
           </p>
         )}
@@ -35,4 +41,3 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 );
 
 Input.displayName = "Input";
-

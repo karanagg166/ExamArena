@@ -1,6 +1,6 @@
-// src/components/attempt/ProctoringWarning.tsx
 "use client"
-import { AlertTriangle } from "lucide-react"
+import { ShieldAlert } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 interface Props {
     count: number
@@ -9,33 +9,61 @@ interface Props {
     onDismiss: () => void
 }
 
+// The reason strings are also sent to the server, so they stay as they are;
+// this only changes how they read to the student.
+const humaneReason: Record<string, string> = {
+    "Exited fullscreen": "the exam left full screen",
+    "Switched tab or minimized window": "you switched tabs or minimised the window",
+    "Window lost focus": "another window came to the front",
+    "Attempted to open DevTools": "developer tools were opened",
+}
+
+/**
+ * Shown when the exam window loses focus or full screen. Firm about the rule,
+ * plain about the consequence, and never accusatory: people switch tabs by
+ * accident.
+ */
 export const ProctoringWarning = ({ count, max, reason, onDismiss }: Props) => {
+    const what = humaneReason[reason] ?? reason.toLowerCase()
+    const remaining = Math.max(0, max - count)
+    const final = count >= max
+
     return (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm">
-            <div className="bg-red-950/90 border border-red-500/50 rounded-2xl p-8 max-w-md w-full mx-4 text-center">
-
-                <AlertTriangle className="w-16 h-16 text-red-400 mx-auto mb-4" />
-
-                <h2 className="text-2xl font-bold text-white mb-2">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4">
+            <div
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="proctoring-title"
+                aria-describedby="proctoring-body"
+                className="w-full max-w-md rounded-lg border border-border bg-popover p-6"
+            >
+                <div className="flex items-center gap-2 text-sm font-semibold text-warning">
+                    <ShieldAlert className="h-5 w-5" aria-hidden="true" />
                     Warning {count}/{max}
+                </div>
+
+                <h2 id="proctoring-title" className="mt-3 font-heading text-xl font-semibold text-foreground">
+                    {final ? "Your exam is being submitted" : "Please stay on the exam screen"}
                 </h2>
 
-                <p className="text-red-300 mb-2 font-medium">{reason}</p>
+                <div id="proctoring-body" className="mt-3 space-y-2 text-[0.9375rem] leading-relaxed text-muted-foreground">
+                    <p>
+                        It looks like <span className="font-semibold text-foreground">{what}</span>. This has been
+                        recorded for your teacher.
+                    </p>
+                    <p>
+                        {final
+                            ? "That was the last warning allowed, so the exam is being submitted now with the answers you have saved."
+                            : remaining === 1
+                                ? "One more and your exam will be submitted automatically."
+                                : `${remaining} more and your exam will be submitted automatically.`}
+                    </p>
+                </div>
 
-                <p className="text-zinc-400 text-sm mb-6">
-                    {count >= max
-                        ? "Maximum violations reached. Your exam will be auto-submitted."
-                        : `${max - count} warning(s) remaining before auto-submission.`
-                    }
-                </p>
-
-                {count < max && (
-                    <button
-                        onClick={onDismiss}
-                        className="bg-red-600 hover:bg-red-500 text-white px-6 py-3 rounded-xl font-medium w-full transition"
-                    >
-                        I Understand — Return to Exam
-                    </button>
+                {!final && (
+                    <Button onClick={onDismiss} size="lg" className="mt-6 w-full" autoFocus>
+                        I Understand, return to the exam
+                    </Button>
                 )}
             </div>
         </div>

@@ -44,7 +44,7 @@ describe("RoleGuard UX Guard Component", () => {
       </RoleGuard>
     );
 
-    expect(screen.getByText("Loading authorization...")).toBeDefined();
+    expect(screen.getByText("Checking your access…")).toBeDefined();
     expect(screen.queryByText("Protected Content")).toBeNull();
   });
 
@@ -56,7 +56,7 @@ describe("RoleGuard UX Guard Component", () => {
       </RoleGuard>
     );
 
-    expect(screen.getByText("Loading authorization...")).toBeDefined();
+    expect(screen.getByText("Checking your access…")).toBeDefined();
     expect(screen.queryByText("Protected Content")).toBeNull();
   });
 

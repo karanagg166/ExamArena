@@ -67,7 +67,7 @@ export function ChangePasswordForm() {
   return (
     <div className="panel panel-padding mt-8 space-y-5">
       <div className="flex items-center gap-2 border-b border-border pb-3">
-        <Lock className="h-5 w-5 text-indigo-400" />
+        <Lock className="h-5 w-5 text-primary" />
         <h2 className="text-xl font-semibold">Change Password</h2>
       </div>
 
@@ -75,8 +75,8 @@ export function ChangePasswordForm() {
         <div
           className={`flex items-center gap-2 rounded-lg p-3 text-sm font-medium ${
             message.ok
-              ? "bg-green-500/10 text-green-400 border border-green-500/20"
-              : "bg-red-500/10 text-red-400 border border-red-500/20"
+              ? "bg-green-500/10 text-success border border-green-500/20"
+              : "bg-red-500/10 text-destructive border border-red-500/20"
           }`}
         >
           {message.ok ? (
@@ -103,7 +103,7 @@ export function ChangePasswordForm() {
             <button
               type="button"
               onClick={() => setShowCurrent(!showCurrent)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               aria-label={showCurrent ? "Hide password" : "Show password"}
             >
               {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -126,7 +126,7 @@ export function ChangePasswordForm() {
               <button
                 type="button"
                 onClick={() => setShowNew(!showNew)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 aria-label={showNew ? "Hide password" : "Show password"}
               >
                 {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -148,7 +148,7 @@ export function ChangePasswordForm() {
               <button
                 type="button"
                 onClick={() => setShowConfirm(!showConfirm)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 aria-label={showConfirm ? "Hide password" : "Show password"}
               >
                 {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

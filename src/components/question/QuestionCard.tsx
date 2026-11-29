@@ -1,4 +1,5 @@
 import React from "react";
+import { humanizeEnum } from "@/lib/format";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -60,7 +61,7 @@ export function QuestionCard({
         )}
         onClick={onToggleExpand}
       >
-        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-[var(--surface-3)] text-sm font-semibold text-[var(--accent)] shrink-0">
+        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-[var(--surface-3)] text-sm font-semibold text-primary shrink-0">
           {index + 1}
         </div>
 
@@ -75,24 +76,24 @@ export function QuestionCard({
 
           <div className="flex items-center gap-2 shrink-0">
             {currentSection && (
-              <Badge variant="neutral" className="text-[10px]">
+              <Badge variant="neutral" className="text-xs">
                 {currentSection}
               </Badge>
             )}
-            <Badge variant="neutral" className="text-[10px] hidden sm:inline-flex">
-              {currentType.replace(/_/g, " ")}
+            <Badge variant="neutral" className="text-xs hidden sm:inline-flex">
+              {humanizeEnum(currentType)}
             </Badge>
             {question.difficulty && (
-              <Badge variant={DIFFICULTY_BADGE[question.difficulty]} className="text-[10px]">
+              <Badge variant={DIFFICULTY_BADGE[question.difficulty]} className="text-xs">
                 {question.difficulty}
               </Badge>
             )}
             {question.category && (
-              <Badge variant="info" className="text-[10px] hidden md:inline-flex">
+              <Badge variant="info" className="text-xs hidden md:inline-flex">
                 {question.category}
               </Badge>
             )}
-            <Badge variant="default" className="text-[10px]">
+            <Badge variant="default" className="text-xs">
               {currentMarks} {currentMarks === 1 ? "Mark" : "Marks"}
             </Badge>
           </div>
@@ -105,8 +106,8 @@ export function QuestionCard({
               e.stopPropagation();
               onDelete();
             }}
-            className="p-1.5 text-red-400 hover:bg-red-400/10 rounded-lg transition-colors"
-            title="Delete Question"
+            className="p-1.5 text-destructive hover:bg-red-400/10 rounded-lg transition-colors"
+            title="Delete question"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -122,7 +123,7 @@ export function QuestionCard({
 
       {/* ─── Expanded Body Editor ─── */}
       {isExpanded && (
-        <div className="p-5 md:p-6 space-y-6 animate-fade-in bg-gradient-to-b from-[var(--surface-2)] to-transparent">
+        <div className="p-5 md:p-6 space-y-6 animate-fade-in">
           <div className="flex items-center justify-between bg-[var(--surface-1)] p-3 rounded-lg border border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
             <span className="font-semibold text-[var(--text-primary)]">
               {currentSection}
@@ -131,7 +132,7 @@ export function QuestionCard({
               <span>
                 Type:{" "}
                 <strong className="text-[var(--text-primary)]">
-                  {currentType.replace(/_/g, " ")}
+                  {humanizeEnum(currentType)}
                 </strong>
               </span>
               <span>•</span>
@@ -148,7 +149,7 @@ export function QuestionCard({
             {/* The Question Prompt */}
             <div className="space-y-1.5">
               <Label>
-                Question Prompt <span className="text-red-400">*</span>
+                Question Prompt <span className="text-destructive">*</span>
               </Label>
               <Textarea
                 placeholder="Type your question here..."

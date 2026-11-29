@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { GlassCard } from '@/components/ui/glass-card';
+import { Spinner } from '@/components/ui/loading';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAttemptStore } from '@/stores/useAttemptStore';
 import { api } from '@/lib/axios';
-import { CheckCircle2, Clock, ArrowRight, Award, Check, HelpCircle } from 'lucide-react';
+import { CheckCircle2, Clock, ArrowRight, Award, Check } from 'lucide-react';
 import type { Exam, StudentExam } from '@/types';
 
 export default function ExamResultPage() {
@@ -59,84 +59,71 @@ export default function ExamResultPage() {
 
     if (loading) {
         return (
-            <div className="page-shell flex items-center justify-center min-h-[60vh]">
-                <div className="w-10 h-10 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin" />
+            <div className="page-shell flex min-h-[60vh] items-center justify-center">
+                <Spinner className="h-6 w-6" label="Loading your result" />
             </div>
         );
     }
 
-    return (
-        <div className="page-shell flex items-center justify-center min-h-[80vh] py-8">
-            <div className="max-w-2xl w-full mx-4 space-y-6 animate-fade-in">
-                {/* Status Hero Card */}
-                <GlassCard className="p-8 sm:p-12 text-center space-y-6">
-                    <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto ring-4 ${
-                        isReleased ? "bg-indigo-500/10 ring-indigo-500/20 text-indigo-400" : "bg-green-500/10 ring-green-500/20 text-green-400"
-                    }`}>
-                        {isReleased ? <Award className="w-10 h-10" /> : <CheckCircle2 className="w-10 h-10" />}
-                    </div>
+    const percentage = exam && exam.maxMarks > 0 && marks !== null ? `${((marks / exam.maxMarks) * 100).toFixed(1)}%` : "N/A";
 
-                    <div className="space-y-2">
-                        <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                            {isReleased ? "Exam Results Released" : isExpired ? "Exam Time Expired" : "Exam Submitted Successfully"}
-                        </h2>
-                        <p className="text-[var(--text-muted)] text-sm sm:text-base leading-relaxed max-w-lg mx-auto">
-                            {isReleased
-                                ? "Your teacher has evaluated and released the results for this exam. See your total score and answer breakdown below."
-                                : isExpired
-                                  ? "The exam time ran out. Your answers saved before the deadline were submitted automatically and will be evaluated."
-                                  : "Your submission has been securely recorded. The teacher will evaluate and release results soon. Your score and answer key will become available automatically once released."}
-                        </p>
-                    </div>
+    return (
+        <div className="page-shell">
+            <div className="mx-auto max-w-3xl space-y-8">
+                <section className="rounded-lg border border-border bg-card p-6 sm:p-8">
+                    <p className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                        {isReleased ? <Award className="h-4 w-4" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />}
+                        {exam?.name ?? "Your exam"}
+                    </p>
+                    <h1 className="mt-2 font-heading text-2xl font-semibold text-foreground sm:text-[1.75rem]">
+                        {isReleased ? "Exam results released" : isExpired ? "Exam time expired" : "Exam submitted successfully"}
+                    </h1>
+                    <p className="mt-2 max-w-[60ch] leading-relaxed text-muted-foreground">
+                        {isReleased
+                            ? "Your teacher has marked this exam and released the results. Your score and a question-by-question breakdown are below."
+                            : isExpired
+                              ? "Time ran out. Everything you saved before the deadline was submitted automatically and will be marked."
+                              : "Your submission has been securely recorded. You’ll see your score and the answer key here once your teacher releases the results."}
+                    </p>
 
                     {isReleased && attempt && exam && (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 text-left">
-                            <div>
-                                <p className="text-xs text-zinc-400">Score Obtained</p>
-                                <p className="text-xl font-bold text-emerald-400 mt-0.5">
-                                    {marks ?? "—"} <span className="text-xs text-zinc-500 font-normal">/ {exam.maxMarks}</span>
-                                </p>
+                        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-3">
+                            <div className="bg-card px-4 py-3">
+                                <dt className="text-xs text-muted-foreground">Score Obtained</dt>
+                                <dd className="mt-0.5 text-xl font-semibold tabular-nums text-foreground">
+                                    {marks ?? "—"} <span className="text-sm font-normal text-muted-foreground">/ {exam.maxMarks}</span>
+                                </dd>
                             </div>
-                            <div>
-                                <p className="text-xs text-zinc-400">Percentage</p>
-                                <p className="text-xl font-bold text-white mt-0.5">
-                                    {exam.maxMarks > 0 && marks !== null ? `${((marks / exam.maxMarks) * 100).toFixed(1)}%` : "N/A"}
-                                </p>
+                            <div className="bg-card px-4 py-3">
+                                <dt className="text-xs text-muted-foreground">Percentage</dt>
+                                <dd className="mt-0.5 text-xl font-semibold tabular-nums text-foreground">{percentage}</dd>
                             </div>
-                            <div className="col-span-2 sm:col-span-1">
-                                <p className="text-xs text-zinc-400">Status</p>
-                                <Badge variant={attempt.status === "GRADED" ? "success" : "info"} className="mt-1 text-xs">
-                                    {statusLabel}
-                                </Badge>
+                            <div className="col-span-2 bg-card px-4 py-3 sm:col-span-1">
+                                <dt className="text-xs text-muted-foreground">Status</dt>
+                                <dd className="mt-1">
+                                    <Badge variant={attempt.status === "GRADED" ? "success" : "info"}>{statusLabel}</Badge>
+                                </dd>
                             </div>
-                        </div>
+                        </dl>
                     )}
 
                     {!isReleased && (
-                        <div className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-300 text-xs flex items-center justify-center gap-2">
-                            <Clock className="w-4 h-4 shrink-0" />
-                            <span>Results and full answer keys are currently pending teacher release.</span>
-                        </div>
+                        <p className="mt-6 flex items-center gap-2 rounded-md bg-muted px-4 py-3 text-sm text-foreground">
+                            <Clock className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                            Results and the answer key are waiting for your teacher to release them.
+                        </p>
                     )}
 
-                    <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-center gap-3">
-                        <Button 
-                            onClick={() => router.push('/student/exams')} 
-                            variant="primary" 
-                            size="lg"
-                            className="w-full sm:w-auto min-w-[200px]"
-                        >
-                            Back to Exams <ArrowRight className="w-5 h-5 ml-2" />
+                    <div className="mt-6 border-t border-border pt-6">
+                        <Button onClick={() => router.push('/student/exams')}>
+                            Back to my exams <ArrowRight aria-hidden="true" />
                         </Button>
                     </div>
-                </GlassCard>
+                </section>
 
-                {/* Answer Key Breakdown if Released */}
                 {isReleased && exam?.questions && exam.questions.length > 0 && (
-                    <div className="space-y-4">
-                        <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                            <HelpCircle className="w-5 h-5 text-indigo-400" /> Answer Key & Explanations
-                        </h3>
+                    <section aria-labelledby="breakdown-title" className="space-y-4">
+                        <h2 id="breakdown-title" className="section-title">Answer key and explanations</h2>
 
                         {exam.questions.map((q, idx) => {
                             const studentAns = (attempt?.answers || []).find((a) => a.questionId === q.id);
@@ -149,100 +136,74 @@ export default function ExamResultPage() {
                             const marksAwarded = studentAns?.marksAwarded ?? 0;
 
                             return (
-                                <GlassCard key={q.id} padding="md" className="space-y-3">
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800/80 pb-2.5">
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                            <p className="text-sm font-semibold text-white">
-                                                Q{idx + 1}. {q.text}
+                                <article key={q.id} className="rounded-lg border border-border bg-card">
+                                    <header className="flex flex-col gap-2 border-b border-border px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+                                        <div className="min-w-0">
+                                            <p className="text-xs font-semibold text-muted-foreground">
+                                                Question {idx + 1}
+                                                {q.questionType === "MULTIPLE_SELECT" && " · more than one answer, partial marks"}
                                             </p>
-                                            {q.questionType === "MULTIPLE_SELECT" && (
-                                              <span className="text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded font-medium">
-                                                Multi-Select (Partial Marking)
-                                              </span>
-                                            )}
+                                            <p className="mt-1 text-[0.9375rem] leading-relaxed text-foreground">{q.text}</p>
                                         </div>
-                                        <div className="flex items-center gap-2 shrink-0">
+                                        <div className="shrink-0">
                                             {correctness === "FULLY_CORRECT" && (
-                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-                                                <Check className="w-3 h-3" /> Fully Correct (+{marksAwarded} Marks)
-                                              </span>
+                                              <Badge variant="success"><Check aria-hidden="true" /> Correct · +{marksAwarded}</Badge>
                                             )}
                                             {correctness === "PARTIALLY_CORRECT" && (
-                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
-                                                <Award className="w-3 h-3" /> Partially Correct (+{marksAwarded} / {q.marks} Marks)
-                                              </span>
+                                              <Badge variant="warning">Partly correct · {marksAwarded} / {q.marks}</Badge>
                                             )}
                                             {correctness === "INCORRECT" && isAttempted && (
-                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-red-500/10 text-red-400 border border-red-500/20">
-                                                Incorrect ({marksAwarded < 0 ? `${marksAwarded}` : "0"} / {q.marks} Marks)
-                                              </span>
+                                              <Badge variant="danger">Incorrect · {marksAwarded < 0 ? `${marksAwarded}` : "0"} / {q.marks}</Badge>
                                             )}
                                             {!isAttempted && (
-                                              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-zinc-800 text-zinc-400">
-                                                Unattempted (0 / {q.marks} Marks)
-                                              </span>
+                                              <Badge variant="neutral">Not answered · 0 / {q.marks}</Badge>
                                             )}
                                         </div>
-                                    </div>
+                                    </header>
 
-                                    {/* Options */}
                                     {q.options && q.options.length > 0 && (
-                                        <div className="space-y-1.5 pt-1">
+                                        <ul className="space-y-1.5 px-5 py-4">
                                             {q.options.map((opt) => {
                                                 const isSelected = selectedOptIds.has(opt.id);
                                                 const isCorrect = opt.isCorrect;
-
-                                                let itemStyle = "border-zinc-800 bg-zinc-900/40 text-zinc-300";
+                                                let itemStyle = "border-border text-foreground";
+                                                let note: string | null = null;
                                                 if (isSelected && isCorrect) {
-                                                    itemStyle = "border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-medium ring-1 ring-emerald-500/20";
+                                                    itemStyle = "border-success/50 bg-success-soft text-foreground";
+                                                    note = "Your answer, correct";
                                                 } else if (isSelected && !isCorrect) {
-                                                    itemStyle = "border-red-500/50 bg-red-500/15 text-red-300 ring-1 ring-red-500/20";
+                                                    itemStyle = "border-destructive/50 bg-danger-soft text-foreground";
+                                                    note = "Your answer";
                                                 } else if (!isSelected && isCorrect) {
-                                                    itemStyle = "border-emerald-500/30 bg-emerald-950/20 text-emerald-400/90 border-dashed";
+                                                    itemStyle = "border-dashed border-success/60 text-foreground";
+                                                    note = "Correct answer";
                                                 }
 
                                                 return (
-                                                    <div
-                                                        key={opt.id}
-                                                        className={`p-2.5 rounded-lg border text-xs flex items-center justify-between ${itemStyle}`}
-                                                    >
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="font-bold opacity-75">{opt.optionNumber}.</span>
-                                                            <span>{opt.text}</span>
-                                                        </div>
-                                                        <div className="flex items-center gap-1 text-[11px]">
-                                                            {isSelected && !isCorrect && (
-                                                                <span className="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px] font-medium border border-red-500/30">
-                                                                    Your Choice (Incorrect)
-                                                                </span>
-                                                            )}
-                                                            {isSelected && isCorrect && (
-                                                                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-medium border border-emerald-500/30 flex items-center gap-0.5">
-                                                                    <Check className="w-3 h-3" /> Your Choice (Correct)
-                                                                </span>
-                                                            )}
-                                                            {!isSelected && isCorrect && (
-                                                                <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-emerald-400 text-[10px] font-medium border border-emerald-500/20 flex items-center gap-0.5">
-                                                                    <Check className="w-3 h-3" /> Correct Option (Missed)
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </div>
+                                                    <li key={opt.id} className={`flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm ${itemStyle}`}>
+                                                        <span className="flex items-center gap-2.5">
+                                                            <span className="font-semibold text-muted-foreground">{String.fromCharCode(64 + (opt.optionNumber || 1))}</span>
+                                                            {opt.text}
+                                                        </span>
+                                                        {note && (
+                                                            <span className={`shrink-0 text-xs font-semibold ${isCorrect ? "text-success" : "text-destructive"}`}>{note}</span>
+                                                        )}
+                                                    </li>
                                                 );
                                             })}
-                                        </div>
+                                        </ul>
                                     )}
 
                                     {q.explanation && (
-                                        <div className="p-2.5 rounded-lg bg-zinc-900/80 border border-zinc-800/80 text-xs text-zinc-400">
-                                            <span className="text-zinc-300 font-semibold">Explanation: </span>
+                                        <p className="border-t border-border px-5 py-3 text-sm leading-relaxed text-muted-foreground">
+                                            <span className="font-semibold text-foreground">Explanation. </span>
                                             {q.explanation}
-                                        </div>
+                                        </p>
                                     )}
-                                </GlassCard>
+                                </article>
                             );
                         })}
-                    </div>
+                    </section>
                 )}
             </div>
         </div>

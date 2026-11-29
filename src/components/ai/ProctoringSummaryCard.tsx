@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 import type { ProctoringSummary } from "@/types/ai";
 
 const RISK_STYLES: Record<ProctoringSummary["riskLevel"], string> = {
-  LOW: "bg-emerald-500/15 text-emerald-200",
-  MEDIUM: "bg-amber-500/15 text-amber-200",
-  HIGH: "bg-red-500/15 text-red-200",
+  LOW: "bg-emerald-500/15 text-success",
+  MEDIUM: "bg-amber-500/15 text-warning",
+  HIGH: "bg-red-500/15 text-destructive",
 };
 
 export function ProctoringSummaryCard({ attemptId }: { attemptId: string }) {
@@ -38,14 +38,14 @@ export function ProctoringSummaryCard({ attemptId }: { attemptId: string }) {
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-          <ShieldCheck className="size-4 text-indigo-400" aria-hidden /> Proctoring review
+          <ShieldCheck className="size-4 text-primary" aria-hidden /> Proctoring review
         </h2>
         <Button variant="outline" size="sm" onClick={load} disabled={loading}>
           {loading && <Loader2 className="animate-spin" />}
           {summary ? "Refresh summary" : "Summarise signals with AI"}
         </Button>
       </div>
-      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {summary && (
         <div className="space-y-2 text-sm">
           <p className="flex items-center gap-2">
@@ -58,7 +58,7 @@ export function ProctoringSummaryCard({ attemptId }: { attemptId: string }) {
           {summary.signals.length > 0 && (
             <ul className="flex flex-wrap gap-2 text-xs">
               {summary.signals.map((s) => (
-                <li key={s.type} className="rounded-md bg-zinc-500/20 px-2 py-0.5">{s.type}: {s.count}</li>
+                <li key={s.type} className="rounded-md bg-muted px-2 py-0.5">{s.type}: {s.count}</li>
               ))}
             </ul>
           )}
