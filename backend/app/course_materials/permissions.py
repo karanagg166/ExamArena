@@ -9,7 +9,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.core.database as database
-from app.core.models import Role, SchoolClass, Student, Subject, Teacher, User
+from app.core import authz
+from app.core.models import Role, SchoolClass, Subject, Teacher, User
 from app.core.school_access import resolve_staff_access
 from app.course_materials import crud
 from app.integrations.search_sphere.identifiers import build_collection_id
@@ -73,27 +74,24 @@ async def resolve_user_material_scope(
         return access.school_id, access.class_ids
 
     if current_user.role == Role.STUDENT:
-        stmt = (
-            select(Student)
-            .where(Student.userId == current_user.id)
-            .execution_options(populate_existing=True)
-        )
-        res = await session.execute(stmt)
-        student = res.scalar_one_or_none()
-        if not student or not student.schoolId or not student.classId:
+        # class#student / school#enrolled_student: live enrollment whose class
+        # belongs to the student's school (ReBAC engine).
+        az = authz.authorizer(session)
+        subject = authz.user(current_user.id)
+        classes = await az.lookup_resources("class", "student", subject)
+        schools = await az.lookup_resources("school", "enrolled_student", subject)
+        if not classes or not schools:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Student is not enrolled in an active school.",
             )
-
-        if requested_class_id and requested_class_id != student.classId:
+        class_id = sorted(classes)[0]
+        if requested_class_id and requested_class_id != class_id:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Students can only search course materials for their enrolled class.",
             )
-
-        await require_school_class(student.schoolId, student.classId, session)
-        return student.schoolId, (student.classId,)
+        return sorted(schools)[0], (class_id,)
 
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,

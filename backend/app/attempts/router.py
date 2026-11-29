@@ -14,10 +14,8 @@ from app.attempts.schemas import (
     StudentExamResponse,
     StudentExamSubmit,
 )
-from app.audit.actions import AuditAction, AuditResourceType
-from app.audit.service import record_audit_event
+from app.core import authz
 from app.core.models import Role
-from app.students.crud import get_student_by_user_id
 from app.users.schemas import UserResponse
 
 router = APIRouter(prefix="/api/v1/attempts", tags=["attempts"])
@@ -37,13 +35,8 @@ async def start_exam(
         "Only students can start exams",
     )
     try:
+        # The audit event is written inside the attempt's transaction.
         res = await crud.start_exam_attempt(attempt_data, current_user.id)
-        await record_audit_event(
-            action=AuditAction.EXAM_ATTEMPT_STARTED,
-            resource_type=AuditResourceType.EXAM_ATTEMPT,
-            resource_id=res.id,
-            metadata={"examId": attempt_data.examId, "status": res.status},
-        )
         return redact_attempt_for_student(
             res, is_results_released=res.isResultsReleased
         )
@@ -59,36 +52,19 @@ async def get_attempt(
     if not attempt:
         raise HTTPException(status_code=404, detail="Attempt not found")
 
+    # attempt#view = the owning student, or anyone who can manage the exam.
+    allowed = await authz.check("attempt", attempt.id, "view", current_user.id)
     if current_user.role == Role.STUDENT:
-        student = await get_student_by_user_id(current_user.id)
-        if not student or attempt.studentId != student.id:
+        if not allowed:
             raise HTTPException(status_code=404, detail="Attempt not found")
         return redact_attempt_for_student(
             attempt, is_results_released=attempt.isResultsReleased
         )
-
-    if current_user.role == Role.ADMIN:
-        return attempt
-
-    if current_user.role in (Role.TEACHER, Role.PRINCIPAL):
-        from app.exams.crud import get_exam_by_id
-        from app.exams.permissions import can_manage_exam
-        from app.teachers.crud import get_teacher_by_user_id
-
-        teacher = await get_teacher_by_user_id(current_user.id)
-        if not teacher:
-            raise HTTPException(
-                status_code=403, detail="Access denied to this attempt."
-            )
-
-        exam = await get_exam_by_id(attempt.examId)
-        if not exam or not can_manage_exam(current_user, teacher, exam):
-            raise HTTPException(
-                status_code=403, detail="Access denied to this attempt."
-            )
-        return attempt
-
-    raise HTTPException(status_code=403, detail="Only students can view attempts")
+    if current_user.role not in (Role.ADMIN, Role.TEACHER, Role.PRINCIPAL):
+        raise HTTPException(status_code=403, detail="Only students can view attempts")
+    if not allowed:
+        raise HTTPException(status_code=403, detail="Access denied to this attempt.")
+    return attempt
 
 
 @router.post("/submit", response_model=StudentExamResponse)
@@ -104,16 +80,6 @@ async def submit_exam(
     )
     try:
         res = await crud.submit_exam_attempt(submit_data, current_user.id)
-        await record_audit_event(
-            action=AuditAction.EXAM_SUBMITTED,
-            resource_type=AuditResourceType.EXAM_ATTEMPT,
-            resource_id=res.id,
-            metadata={
-                "examId": res.examId,
-                "marksObtained": res.marksObtained,
-                "status": res.status,
-            },
-        )
         return redact_attempt_for_student(
             res, is_results_released=res.isResultsReleased
         )
@@ -132,31 +98,7 @@ async def log_proctoring_violation(
     if not attempt:
         raise HTTPException(status_code=404, detail="Attempt not found")
 
-    if current_user.role == Role.STUDENT:
-        student = await get_student_by_user_id(current_user.id)
-        if not student or attempt.studentId != student.id:
-            raise HTTPException(
-                status_code=403, detail="Access denied to this attempt."
-            )
-    elif current_user.role == Role.ADMIN:
-        pass
-    elif current_user.role in (Role.TEACHER, Role.PRINCIPAL):
-        from app.exams.crud import get_exam_by_id
-        from app.exams.permissions import can_manage_exam
-        from app.teachers.crud import get_teacher_by_user_id
-
-        teacher = await get_teacher_by_user_id(current_user.id)
-        if not teacher:
-            raise HTTPException(
-                status_code=403, detail="Access denied to this attempt."
-            )
-
-        exam = await get_exam_by_id(attempt.examId)
-        if not exam or not can_manage_exam(current_user, teacher, exam):
-            raise HTTPException(
-                status_code=403, detail="Access denied to this attempt."
-            )
-    else:
+    if not await authz.check("attempt", attempt.id, "view", current_user.id):
         raise HTTPException(status_code=403, detail="Access denied to this attempt.")
 
     result = await record_violation(
