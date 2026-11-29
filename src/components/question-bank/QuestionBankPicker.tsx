@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { humanizeEnum } from "@/lib/format";
 import { Library, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -94,7 +95,7 @@ export function QuestionBankPicker({ examId, onCopied }: QuestionBankPickerProps
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm text-[var(--text-primary)]">{q.text}</p>
                   <div className="flex flex-wrap gap-1.5 text-xs">
-                    <Badge variant="neutral">{q.questionType.replace(/_/g, " ")}</Badge>
+                    <Badge variant="neutral">{humanizeEnum(q.questionType)}</Badge>
                     <Badge variant="default">{q.marks} marks</Badge>
                     {q.difficulty && <Badge variant={DIFFICULTY_BADGE[q.difficulty]}>{q.difficulty}</Badge>}
                     {q.category && <Badge variant="info">{q.category}</Badge>}

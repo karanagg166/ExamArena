@@ -155,8 +155,8 @@ export default function PrincipalDashboard() {
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold">Principal Dashboard</h1>
-            <p className="text-muted-foreground mt-1">Welcome back, {formData.name}!</p>
+            <h1 className="page-title">Profile</h1>
+            <p className="page-subtitle">Your contact details and teaching experience.</p>
           </div>
           <button
             onClick={() => setIsEditing(!isEditing)}

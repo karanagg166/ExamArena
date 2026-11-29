@@ -156,20 +156,7 @@ function StudentExamsContent() {
           ) : displayedExams.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {displayedExams.map((exam) => (
-                <div key={exam.id} className="relative">
-                  <ExamPublicCard exam={exam} isStudent={true} />
-                  {exam.studentStatus !== "NOT_ATTEMPTED" && (
-                    <div className="absolute top-4 right-4 z-10">
-                      <span className={`px-2 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full border ${
-                        exam.studentStatus === "IN_PROGRESS" 
-                          ? "bg-amber-500/10 text-warning border-amber-500/20" 
-                          : "bg-emerald-500/10 text-success border-emerald-500/20"
-                      }`}>
-                        {exam.studentStatus.replace("_", " ")}
-                      </span>
-                    </div>
-                  )}
-                </div>
+                <ExamPublicCard key={exam.id} exam={exam} isStudent={true} />
               ))}
             </div>
           ) : (

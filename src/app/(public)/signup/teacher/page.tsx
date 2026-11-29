@@ -220,16 +220,16 @@ export default function SignupTeacherPage() {
             </Button>
 
             <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
-              <Link href="/teacher/school/join">
-                <Button type="button" variant="secondary" className="w-full">
+              <Button type="button" variant="secondary" className="w-full" asChild>
+                <Link href="/teacher/school/join">
                   Join Existing School
-                </Button>
-              </Link>
-              <Link href="/signup/principal">
-                <Button type="button" variant="outline" className="w-full">
+                </Link>
+              </Button>
+              <Button type="button" variant="outline" className="w-full" asChild>
+                <Link href="/signup/principal">
                   Become Principal
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </form>
         </CardContent>

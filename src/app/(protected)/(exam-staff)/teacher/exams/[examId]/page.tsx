@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import { humanizeEnum } from "@/lib/format";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -133,11 +134,11 @@ export default function ExamViewPage() {
           subtitle={exam.description}
           actions={
             <div className="flex flex-wrap gap-2 sm:gap-3">
-              <Link href="/teacher/exams">
-                <Button variant="ghost" size="sm">
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/teacher/exams">
                   <ArrowLeft className="mr-2 h-4 w-4" /> Back
-                </Button>
-              </Link>
+                </Link>
+              </Button>
               <Link href={`/teacher/exams/${examId}/results`}>
                 <Button variant="outline" size="sm">
                   <Target className="mr-2 h-4 w-4" /> View Results
@@ -345,7 +346,7 @@ export default function ExamViewPage() {
                                 <p className="text-[var(--text-primary)] font-medium whitespace-pre-wrap">{q.text}</p>
                                 <div className="flex flex-wrap gap-2">
                                   <Badge variant="neutral" className="text-xs lowercase">
-                                    {q.questionType.replace("_", " ")}
+                                    {humanizeEnum(q.questionType)}
                                   </Badge>
                                   <Badge variant="default" className="text-xs">
                                     {q.marks} Marks

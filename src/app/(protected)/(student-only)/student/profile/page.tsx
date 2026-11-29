@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { humanizeStatus } from "@/lib/format";
 import { useRouter } from "next/navigation";
 import { isAxiosError } from "axios";
 import {
@@ -272,7 +273,7 @@ export default function StudentDashboard() {
               <div className="flex items-start gap-4">
                 <div className="rounded-xl bg-card p-3">{requestIcon}</div>
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">{latestRequest.status}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{humanizeStatus(latestRequest.status)}</p>
                   <h2 className="mt-1 text-xl font-semibold">{latestRequest.className}</h2>
                   <p className="mt-2 text-sm text-muted-foreground">
                     {latestRequest.status === "PENDING"
@@ -325,8 +326,8 @@ export default function StudentDashboard() {
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold">Student Dashboard</h1>
-            <p className="text-muted-foreground mt-1">Welcome back, {formData.name}!</p>
+            <h1 className="page-title">Profile</h1>
+            <p className="page-subtitle">Your details and your parents’ contacts. Your school sets your roll number and class.</p>
           </div>
           <button
             onClick={() => setIsEditing(!isEditing)}

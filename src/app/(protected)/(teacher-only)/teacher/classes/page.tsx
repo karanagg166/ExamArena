@@ -123,11 +123,11 @@ export default function TeacherClassesPage() {
         </Button>
       </div>
 
-      <Card className="border-border bg-muted">
+      <Card className="border-0 bg-transparent py-0 shadow-none">
         <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <CardTitle className="text-3xl font-bold tracking-tight">
-              Classes Directory
+            <CardTitle className="page-title">
+              Classes
             </CardTitle>
             <CardDescription className="text-muted-foreground">
               Overview of all classes in {school.name}. Click into a class to view

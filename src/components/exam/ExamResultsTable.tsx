@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { humanizeStatus } from "@/lib/format";
 import {
   Award,
   Search,
@@ -287,7 +288,7 @@ export function ExamResultsTable({
                         </Badge>
                       ) : (
                         <Badge variant="outline" className="text-muted-foreground">
-                          {r.status}
+                          {humanizeStatus(r.status)}
                         </Badge>
                       )}
                     </td>

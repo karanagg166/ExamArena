@@ -100,12 +100,21 @@ export const roleLabels: Record<UserRole, string> = {
   ADMIN: "Administrator",
 };
 
-/** Whether a nav item matches the current path and query string. */
-export function isNavItemActive(
-  item: NavItem,
-  pathname: string,
-  searchParams: URLSearchParams | { get(key: string): string | null },
-): boolean {
+type Params = URLSearchParams | { get(key: string): string | null };
+
+/**
+ * Whether a nav item matches the current path and query string. Pass the
+ * sibling items so that only the most specific match is active
+ * (/principal/school/classes highlights "Classes", not also "School").
+ */
+export function isNavItemActive(item: NavItem, pathname: string, searchParams: Params, siblings?: NavItem[]): boolean {
+  if (!matches(item, pathname, searchParams)) return false;
+  if (!siblings) return true;
+  const len = (i: NavItem) => (i.matchPrefix ?? i.href.split("?")[0]).length;
+  return !siblings.some((o) => o !== item && len(o) > len(item) && matches(o, pathname, searchParams));
+}
+
+function matches(item: NavItem, pathname: string, searchParams: Params): boolean {
   if (item.href.includes("?")) {
     const [itemPath, itemQuery] = item.href.split("?");
     if (pathname !== itemPath) return false;

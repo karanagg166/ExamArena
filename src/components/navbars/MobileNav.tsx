@@ -25,7 +25,7 @@ interface MobileNavProps {
 export function MobileNav({ items, pathname, searchParams, roleLabel, user, onLogout }: MobileNavProps) {
   const [open, setOpen] = React.useState(false);
   const primary = items.filter((i) => i.group === "work").slice(0, 4);
-  const moreActive = items.some((i) => !primary.includes(i) && isNavItemActive(i, pathname, searchParams));
+  const moreActive = items.some((i) => !primary.includes(i) && isNavItemActive(i, pathname, searchParams, items));
 
   return (
     <>
@@ -34,7 +34,7 @@ export function MobileNav({ items, pathname, searchParams, roleLabel, user, onLo
         className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {primary.map((item) => {
-          const active = isNavItemActive(item, pathname, searchParams);
+          const active = isNavItemActive(item, pathname, searchParams, items);
           return (
             <Link
               key={item.href}
@@ -86,7 +86,7 @@ export function MobileNav({ items, pathname, searchParams, roleLabel, user, onLo
           </div>
           <ul className="grid grid-cols-2 gap-1 px-3 py-3">
             {items.map((item) => {
-              const active = isNavItemActive(item, pathname, searchParams);
+              const active = isNavItemActive(item, pathname, searchParams, items);
               return (
                 <li key={item.href}>
                   <Link

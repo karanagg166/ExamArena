@@ -123,7 +123,7 @@ export function AppSidebar({ collapsed, setCollapsed }: AppSidebarProps) {
               <ul className="space-y-0.5">
                 {groupItems.map((item) => (
                   <li key={item.href}>
-                    <NavLink item={item} active={isNavItemActive(item, pathname, searchParams)} collapsed={collapsed} />
+                    <NavLink item={item} active={isNavItemActive(item, pathname, searchParams, items)} collapsed={collapsed} />
                   </li>
                 ))}
               </ul>
