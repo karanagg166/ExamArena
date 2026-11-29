@@ -83,13 +83,22 @@ async def test_bulkhead_rejects_when_saturated():
             await release.wait()
 
     holders = [asyncio.create_task(hold()) for _ in range(2)]
-    await asyncio.sleep(0)
-    assert bulkhead.in_use == 2
-    with pytest.raises(DependencyUnavailable):
-        async with bulkhead:
-            pass
-    assert bulkhead.rejected == 1
-    release.set()
-    await asyncio.gather(*holders)
+    try:
+        # Let both holders take their slot; how many loop turns that needs
+        # differs between Python versions, so wait for the state itself.
+        for _ in range(100):
+            if bulkhead.in_use == 2:
+                break
+            await asyncio.sleep(0)
+        assert bulkhead.in_use == 2
+        with pytest.raises(DependencyUnavailable):
+            async with bulkhead:
+                pass
+        assert bulkhead.rejected == 1
+    finally:
+        # Always release, or a failed assertion leaves the holders blocked
+        # forever and the event loop teardown hangs the whole run.
+        release.set()
+        await asyncio.wait_for(asyncio.gather(*holders), 5)
     async with bulkhead:
         assert bulkhead.in_use == 1

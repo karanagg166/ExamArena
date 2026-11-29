@@ -38,6 +38,11 @@ class Bulkhead:
         self.rejected = 0
 
     async def __aenter__(self) -> Bulkhead:
+        if not self._sem.locked():
+            # A slot is free: take it now. Going through wait_for would wrap
+            # the acquire in an extra task (Python 3.11) for no benefit.
+            await self._sem.acquire()
+            return self
         try:
             await asyncio.wait_for(self._sem.acquire(), self.acquire_timeout)
         except TimeoutError as exc:
