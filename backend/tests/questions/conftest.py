@@ -3,6 +3,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from tests.authz.mocked_rules import patch_exam_rules
+
 
 @pytest.fixture
 def mock_questions_db(mocker):
@@ -35,4 +37,5 @@ def mock_questions_db(mocker):
             return_value=exam,
         ),
     }
+    patch_exam_rules(mocker, "app.questions.router", patches["get_teacher_by_user_id"])
     return patches

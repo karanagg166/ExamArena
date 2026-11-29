@@ -10,6 +10,9 @@ from fastapi.responses import JSONResponse
 from app.api.router import api_router
 from app.core import database as db
 from app.core.config import settings
+from app.core.errors import AppError, app_error_handler
+from app.core.idempotency import IdempotencyMiddleware
+from app.core.logging_config import configure_logging
 from app.core.middleware import RequestCorrelationAndLoggingMiddleware
 from app.core.redis import connect_redis, disconnect_redis
 from app.sockets import socket_router
@@ -49,6 +52,8 @@ async def ensure_db_schema_ready() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifespan — startup and shutdown logic."""
+    configure_logging(settings.LOG_FORMAT, settings.LOG_LEVEL)
+    app.state.draining = False
     if not os.getenv("VERCEL"):
         try:
             await connect_with_retry()
@@ -64,6 +69,9 @@ async def lifespan(app: FastAPI):
 
     yield
 
+    # Uvicorn has already stopped accepting and drained in-flight requests
+    # (--timeout-graceful-shutdown); report not-ready while resources close.
+    app.state.draining = True
     if not os.getenv("VERCEL"):
         try:
             await db.close_db()
@@ -83,6 +91,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Innermost first: idempotency replays still get request ids and CORS headers.
+app.add_middleware(IdempotencyMiddleware)
 app.add_middleware(RequestCorrelationAndLoggingMiddleware)
 
 # CORS Middleware
@@ -93,6 +103,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+app.add_exception_handler(AppError, app_error_handler)
 
 
 @app.exception_handler(Exception)
@@ -197,7 +210,9 @@ async def health_ready():
         redis_status = "not_configured"
 
     # Database is the primary readiness prerequisite; Redis degraded/not_configured does not prevent core exam usage
-    is_ready = db_status == "connected"
+    if getattr(app.state, "draining", False):
+        errors.append("SHUTTING_DOWN")
+    is_ready = db_status == "connected" and not getattr(app.state, "draining", False)
     resp_code = 200 if is_ready else 503
     return JSONResponse(
         status_code=resp_code,

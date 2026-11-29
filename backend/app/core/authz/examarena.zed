@@ -1,0 +1,116 @@
+// ExamArena ReBAC schema (SpiceDB-compatible subset).
+//
+// Every relation below is DERIVED from an existing table by a relation
+// provider in app/core/authz/providers.py; there is no separate tuple store
+// that could drift from the source of truth. Comments state the source.
+// Role conditions encode the legacy precedence rules exactly.
+
+definition user {}
+
+definition platform {
+    // User.role = ADMIN
+    relation admin: user
+    // User.role = STUDENT with a Student profile
+    relation student: user
+}
+
+definition school {
+    relation platform: platform
+    // School.createdBy, User.role = PRINCIPAL
+    relation owner: user
+    // Principal row for the user's Teacher whose schoolId matches
+    // Teacher.schoolId; User.role = PRINCIPAL and owns no school
+    relation appointed_principal: user
+    // Teacher.schoolId, User.role = ADMIN
+    relation affiliated_admin: user
+    // Teacher.schoolId, User.role = PRINCIPAL
+    relation principal_teacher: user
+    // Teacher.schoolId, User.role = TEACHER
+    relation faculty: user
+    // Teacher.schoolId, User.role <> STUDENT
+    relation staff: user
+    // Student.schoolId, User.role = STUDENT
+    relation student: user
+    // Student.schoolId whose class also belongs to this school, User.role = STUDENT
+    relation enrolled_student: user
+
+    // Staff authority over every class of the school.
+    permission administer = owner + appointed_principal + affiliated_admin
+    // Edit the school itself (platform admins or its principal).
+    permission manage = platform->admin + owner + appointed_principal
+    // Manage any exam owned by a teacher of this school.
+    permission exam_admin = principal_teacher
+    // Read school-wide course materials.
+    permission material_reader = administer + faculty + enrolled_student
+}
+
+definition class {
+    // SchoolClass.schoolId
+    relation school: school
+    // SchoolClass.teacherId (same school), User.role = TEACHER
+    relation homeroom_teacher: user
+    // TeacherClass (same school), User.role = TEACHER
+    relation assigned_teacher: user
+    // Student.classId (class in the student's school), User.role = STUDENT
+    relation student: user
+
+    permission staff_access = school->administer + homeroom_teacher + assigned_teacher
+    permission material_reader = staff_access + student
+    permission review_join = staff_access
+}
+
+definition exam {
+    relation platform: platform
+    // Teacher.userId of Exam.teacherId, User.role <> STUDENT
+    relation owner: user
+    // Teacher.schoolId of the owner
+    relation school: school
+    // Same as school, only while Exam.isPublished
+    relation published_school: school
+    // Exam.isPublished and the owner has no school
+    relation published_platform: platform
+
+    permission manage = owner + school->exam_admin + platform->admin
+    permission grade = manage
+    permission view_metadata = manage + published_school->staff + published_school->student + published_platform->student
+}
+
+definition attempt {
+    // Student.userId of StudentExam.studentId, User.role = STUDENT
+    relation owner: user
+    // StudentExam.examId
+    relation exam: exam
+
+    permission manage = exam->manage
+    permission view = owner + manage
+}
+
+definition answer {
+    // StudentExamAnswer.studentExamId
+    relation attempt: attempt
+
+    permission grade = attempt->manage
+    permission view = attempt->view
+}
+
+definition course_material {
+    // CourseMaterial.schoolId
+    relation school: school
+    // CourseMaterial.classId when set
+    relation class: class
+    // CourseMaterial.schoolId when classId is NULL (shared with the school)
+    relation shared_in: school
+
+    permission view = school->administer + class->material_reader + shared_in->material_reader
+}
+
+definition join_request {
+    relation platform: platform
+    // ClassJoinRequest.studentUserId
+    relation requester: user
+    // ClassJoinRequest.classId
+    relation class: class
+
+    permission decide = platform->admin + class->review_join
+    permission view = requester + decide
+}

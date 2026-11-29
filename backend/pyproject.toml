@@ -39,6 +39,10 @@ dependencies = [
     "greenlet>=3.0",
 ]
 
+[project.optional-dependencies]
+# Optional SpiceDB backend for app.core.authz (AUTHZ_BACKEND=spicedb).
+spicedb = ["authzed>=1.1,<2"]
+
 [dependency-groups]
 dev = [
     "pytest",

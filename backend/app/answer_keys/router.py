@@ -69,7 +69,12 @@ async def dispatch_answer_key_job(
                 heartbeat = await pool.get(WORKER_HEARTBEAT_KEY)
                 worker_active = bool(health or heartbeat)
                 if worker_active:
-                    job = await pool.enqueue_job("run_answer_key_job", import_id, generation=generation)
+                    job = await pool.enqueue_job(
+                        "run_answer_key_job",
+                        import_id,
+                        generation=generation,
+                        _job_id=f"answer-key-import:{import_id}:{generation}",
+                    )
                     if job:
                         logger.info(
                             "Enqueued AnswerKeyImport %s to ARQ worker (job_id: %s, gen: %d)",
@@ -79,10 +84,14 @@ async def dispatch_answer_key_job(
                         )
                         return "arq_worker"
                     else:
-                        logger.warning(
-                            "ARQ pool returned None for job enqueue of AnswerKeyImport %s",
+                        # None == a job with this deterministic id already
+                        # exists: the import is queued, not lost.
+                        logger.info(
+                            "AnswerKeyImport %s generation %d already queued; not re-enqueued",
                             import_id,
+                            generation,
                         )
+                        return "arq_worker"
                 else:
                     logger.warning(
                         "Redis reachable, but no active ARQ worker detected for answer key %s.",

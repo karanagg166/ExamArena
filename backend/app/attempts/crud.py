@@ -15,6 +15,8 @@ from app.attempts.schemas import (
     StudentExamResponse,
     StudentExamSubmit,
 )
+from app.audit.actions import AuditAction, AuditResourceType
+from app.audit.service import record_audit_event
 from app.core.models import (
     Correctness,
     Exam,
@@ -25,6 +27,7 @@ from app.core.models import (
     StudentExam,
     StudentExamAnswer,
     StudentExamStatus,
+    generate_uuid,
 )
 from app.core.redis import redis_client
 
@@ -239,13 +242,28 @@ async def start_exam_attempt(
             password_input = (
                 (attempt_data.accessPassword or attempt_data.examCode) or ""
             ).strip()
-            from app.core.security import verify_password
+            from app.core.errors import RateLimited
+            from app.core.rate_limit import exam_access_failures
+            from app.core.security import verify_password_async
 
+            # Bound access-password guessing per (student, exam), shared
+            # across workers; checked before the (slow) bcrypt comparison.
+            limit_key = f"{student.id}:{exam.id}"
+            wait = await exam_access_failures.retry_after(limit_key)
+            if wait:
+                raise RateLimited(
+                    "Too many incorrect access passwords for this exam. "
+                    "Please try again later.",
+                    retry_after=wait,
+                )
             if (
                 not password_input
                 or not exam.accessPassword
-                or not verify_password(password_input, exam.accessPassword)
+                or not await verify_password_async(
+                    password_input, exam.accessPassword
+                )
             ):
+                await exam_access_failures.hit(limit_key)
                 raise ValueError(
                     "This exam requires a valid access password. Please enter the correct password to proceed."
                 )
@@ -275,6 +293,7 @@ async def start_exam_attempt(
         ]
 
         new_attempt = StudentExam(
+            id=generate_uuid(),
             studentId=student.id,
             examId=exam.id,
             status=AttemptStatus.IN_PROGRESS,
@@ -285,6 +304,18 @@ async def start_exam_attempt(
         from sqlalchemy.exc import IntegrityError
 
         try:
+            # Audit row commits atomically with the attempt (no lost events,
+            # no audit for attempts that were rolled back). Both rows are
+            # inserted by the commit itself, so the unique (student, exam)
+            # race still surfaces there and is recovered below.
+            await record_audit_event(
+                action=AuditAction.EXAM_ATTEMPT_STARTED,
+                resource_type=AuditResourceType.EXAM_ATTEMPT,
+                resource_id=new_attempt.id,
+                metadata={"examId": exam.id, "status": new_attempt.status},
+                session=s,
+                flush=False,
+            )
             await s.commit()
         except IntegrityError:
             await s.rollback()
@@ -378,6 +409,11 @@ async def submit_exam_attempt(
 
         if db_attempt.status in (AttemptStatus.SUBMITTED, AttemptStatus.GRADED):
             raise ValueError("This exam has already been submitted and attempted.")
+        if db_attempt.status != AttemptStatus.IN_PROGRESS:
+            # EXPIRED (or any non-active) attempts are closed: re-submitting
+            # one, e.g. after a teacher extends the duration, must not replace
+            # the scored expiry with fresh answers.
+            raise ValueError("This attempt is closed and can no longer be submitted.")
 
         db_answers_by_id = {answer.id: answer for answer in db_attempt.answers or []}
         submitted_answer_ids = {answer.id for answer in submit_data.answers}
@@ -471,6 +507,17 @@ async def submit_exam_attempt(
         db_attempt.submittedAt = datetime.now(UTC)
         db_attempt.status = (
             AttemptStatus.SUBMITTED if has_pending_subjective else AttemptStatus.GRADED
+        )
+        await record_audit_event(
+            action=AuditAction.EXAM_SUBMITTED,
+            resource_type=AuditResourceType.EXAM_ATTEMPT,
+            resource_id=db_attempt.id,
+            metadata={
+                "examId": db_attempt.examId,
+                "marksObtained": db_attempt.marksObtained,
+                "status": db_attempt.status,
+            },
+            session=s,
         )
 
         await s.commit()

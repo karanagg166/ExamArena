@@ -3,18 +3,11 @@
 from dataclasses import dataclass
 
 from fastapi import HTTPException
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.models import (
-    Principal,
-    Role,
-    School,
-    SchoolClass,
-    Teacher,
-    TeacherClass,
-    User,
-)
+from app.core import authz
+from app.core.models import Role, User
 from app.users.schemas import UserResponse
 
 
@@ -30,49 +23,42 @@ class SchoolAccess:
         )
 
 
+STAFF_ROLES = (Role.TEACHER, Role.PRINCIPAL, Role.ADMIN)
+
+
 async def resolve_staff_access(
     user: UserResponse, session: AsyncSession
 ) -> SchoolAccess:
-    """Resolve live assignments, never token claims or cached ORM relationships."""
-    row = (
-        await session.execute(
-            select(User.role, Teacher.id, Teacher.schoolId)
-            .outerjoin(Teacher, Teacher.userId == User.id)
-            .where(User.id == user.id)
-        )
-    ).one_or_none()
-    if (
-        row is None
-        or row.role != user.role
-        or row.role not in (Role.TEACHER, Role.PRINCIPAL, Role.ADMIN)
-    ):
-        raise HTTPException(403, "An active school staff affiliation is required.")
-    if row.role == Role.PRINCIPAL:
-        owned_school = await session.scalar(
-            select(School.id).where(School.createdBy == user.id)
-        )
-        if owned_school is not None:
-            return SchoolAccess(owned_school, None)
-        principal_school = await session.scalar(
-            select(Principal.schoolId).where(Principal.teacherId == row.id)
-        )
-        if not principal_school or principal_school != row.schoolId:
-            raise HTTPException(403, "Principal school authority is required.")
-    if not row.schoolId:
-        raise HTTPException(403, "An active school staff affiliation is required.")
-    if row.role in (Role.PRINCIPAL, Role.ADMIN):
-        return SchoolAccess(row.schoolId, None)
+    """Resolve live assignments, never token claims or cached ORM relationships.
 
-    assigned = select(TeacherClass.classId).where(TeacherClass.teacherId == row.id)
-    class_ids = (
-        await session.scalars(
-            select(SchoolClass.id).where(
-                SchoolClass.schoolId == row.schoolId,
-                or_(SchoolClass.teacherId == row.id, SchoolClass.id.in_(assigned)),
-            )
-        )
-    ).all()
-    return SchoolAccess(row.schoolId, tuple(class_ids))
+    Backed by the ReBAC engine: ``school#administer`` (owner principal,
+    appointed principal, school-affiliated admin) grants every class;
+    otherwise a ``school#faculty`` teacher gets ``class#staff_access`` classes.
+    """
+    role = await session.scalar(select(User.role).where(User.id == user.id))
+    if role is None or role != user.role or role not in STAFF_ROLES:
+        raise HTTPException(403, "An active school staff affiliation is required.")
+    az = authz.authorizer(session)
+    subject = authz.user(user.id)
+    # Every school#administer relation is role-gated to PRINCIPAL/ADMIN and
+    # faculty/class relations to TEACHER, so only the matching branch can
+    # grant anything; skipping the other saves its queries.
+    if role != Role.TEACHER:
+        administered = await az.lookup_resources("school", "administer", subject)
+        if administered:
+            return SchoolAccess(sorted(administered)[0], None)
+        if role == Role.PRINCIPAL:
+            raise HTTPException(403, "Principal school authority is required.")
+        raise HTTPException(403, "An active school staff affiliation is required.")
+    schools = await az.lookup_resources("school", "faculty", subject)
+    if not schools:
+        raise HTTPException(403, "An active school staff affiliation is required.")
+    # class#staff_access for a TEACHER reduces to its direct relations
+    # (school->administer is empty for this role, see above).
+    classes = await az.lookup_resources(
+        "class", "homeroom_teacher", subject
+    ) | await az.lookup_resources("class", "assigned_teacher", subject)
+    return SchoolAccess(sorted(schools)[0], tuple(sorted(classes)))
 
 
 async def require_staff_class(
@@ -91,6 +77,6 @@ async def require_school_admin(
         return
     if user.role != Role.PRINCIPAL:
         raise HTTPException(403, "Only the school's principal can manage this school.")
-    access = await resolve_staff_access(user, session)
-    if access.school_id != school_id or access.class_ids is not None:
+    await resolve_staff_access(user, session)  # role/affiliation errors first
+    if not await authz.check("school", school_id, "manage", user.id, session):
         raise HTTPException(403, "Principal authority for this school is required.")

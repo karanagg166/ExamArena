@@ -40,7 +40,7 @@ async def require_exam_manager(current_user: UserResponse, exam: ExamResponse):
     teacher = None
     if current_user.role != Role.ADMIN:
         teacher = await get_teacher_by_user_id(current_user.id)
-    if not can_manage_exam(current_user, teacher, exam):
+    if not await can_manage_exam(current_user, exam):
         raise HTTPException(
             status_code=403, detail="Not authorized to manage this exam"
         )
@@ -218,7 +218,7 @@ async def get_exam(
         )
 
     teacher = await get_teacher_by_user_id(current_user.id)
-    if can_manage_exam(current_user, teacher, exam):
+    if await can_manage_exam(current_user, exam):
         return exam
     if not await can_view_exam_metadata(current_user, exam):
         raise HTTPException(status_code=404, detail="Exam not found")

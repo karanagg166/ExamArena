@@ -110,6 +110,7 @@ jobs:
           ruff check backend/app backend/tests
 
       - name: Pytest Test Suite
+        timeout-minutes: 40
         run: |
           pytest backend/tests
 

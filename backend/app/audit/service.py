@@ -31,6 +31,7 @@ async def record_audit_event(
     user_agent: str | None = None,
     request_id: str | None = None,
     session: AsyncSession | None = None,
+    flush: bool = True,
 ) -> AuditLog:
     """
     Centralized, secure function for recording persistent audit events.
@@ -71,7 +72,8 @@ async def record_audit_event(
     try:
         if session:
             session.add(audit_entry)
-            await session.flush()
+            if flush:  # flush=False: insert with the caller's commit
+                await session.flush()
         else:
             async with db.get_session() as standalone_session:
                 standalone_session.add(audit_entry)

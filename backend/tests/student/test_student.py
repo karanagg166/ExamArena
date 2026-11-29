@@ -25,7 +25,7 @@ class TestStudentsApi:
             email="testuser@examarena.dev",
             phoneNo="9999999999",
         )
-        mock_student_db["get_students"].return_value = [student_item]
+        mock_student_db["get_students"].return_value = ([student_item], None)
 
         response = await client.get("/api/v1/students")
         assert response.status_code == 200

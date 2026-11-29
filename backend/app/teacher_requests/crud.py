@@ -326,6 +326,10 @@ async def decide_teacher_class_request(
         stmt = (
             select(TeacherClassJoinRequest)
             .where(TeacherClassJoinRequest.id == request_id)
+            # Row lock: concurrent decisions serialize, so the loser sees the
+            # decided status instead of double-applying (duplicate grants,
+            # unique violations, duplicate notifications).
+            .with_for_update(of=TeacherClassJoinRequest)
             .options(
                 selectinload(TeacherClassJoinRequest.teacher).selectinload(
                     Teacher.user
@@ -554,6 +558,10 @@ async def decide_teacher_school_request(
         stmt = (
             select(TeacherSchoolJoinRequest)
             .where(TeacherSchoolJoinRequest.id == request_id)
+            # Row lock: concurrent decisions serialize, so the loser sees the
+            # decided status instead of double-applying (duplicate grants,
+            # unique violations, duplicate notifications).
+            .with_for_update(of=TeacherSchoolJoinRequest)
             .options(
                 selectinload(TeacherSchoolJoinRequest.teacher).selectinload(
                     Teacher.user

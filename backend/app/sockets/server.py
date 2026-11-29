@@ -104,7 +104,7 @@ async def authorize_exam_access(
             and exam.teacher.schoolId != teacher.schoolId
         ):
             return False, exam, teacher
-        if not can_manage_exam(user, teacher, exam):
+        if not await can_manage_exam(user, exam):
             return False, exam, teacher
         return True, exam, teacher
 
