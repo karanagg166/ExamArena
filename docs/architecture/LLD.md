@@ -173,7 +173,27 @@ tables.
 
 ## 11. ReBAC engine cost
 
-Measured by `tests/authz/test_rebac_cost.py` (statement counter on the engine):
-see the numbers in the final report; the test enforces upper bounds
-(teacher access resolution ≤ 8 statements, `exam#manage` over 50 exams for
-the owner ≤ 2, for a denied user ≤ 6, a repeated check 0).
+Measured by `tests/authz/test_rebac_cost.py` (SQL statement counter on the
+engine, loaded CI machine, warm DB):
+
+| Decision | Legacy | ReBAC |
+|---|---|---|
+| `resolve_staff_access` for a teacher | 2 statements | 7 statements before role pruning, 4 after (bound enforced: ≤ 4) |
+| `exam#manage` over 50 exams, owner | 0 (pure function on preloaded rows) / N per-exam lookups in callers | 1 statement (union short-circuits on `owner`) |
+| `exam#manage` over 50 exams, denied student | n/a | 5 statements (every branch once for all ids) |
+| Same check again in the request | n/a | 0 (memoized until the next flush/commit) |
+
+The extra statements are indexed point lookups (sub-millisecond on the
+seeded copy); the gain is that every decision reads live assignments and
+analytics no longer loops per exam.
+
+## 12. Deploy notes
+
+* No new tables or columns. The only schema change is four additive
+  `CREATE INDEX IF NOT EXISTS` statements. On Vercel `init_db` is skipped, so
+  apply `prisma/migrations/20261130_authz_listing_indexes/migration.sql`
+  (ideally `CONCURRENTLY`) when convenient; the code does not depend on them.
+* New settings all have safe defaults and tolerate malformed values; nothing
+  added can refuse to boot. Set `TRUSTED_PROXY_HOPS` to match the platform
+  (Render: 1; Vercel: leave 0 unless verified, since the platform's
+  forwarding header semantics differ).
