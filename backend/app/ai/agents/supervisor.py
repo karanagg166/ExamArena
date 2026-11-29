@@ -10,7 +10,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
+import re
+from collections import OrderedDict
 from dataclasses import dataclass
 
 from pydantic import BaseModel, Field
@@ -41,13 +44,29 @@ AGENTS: dict[str, Agent] = {
 ROLE_DEFAULT = {"STUDENT": "tutor", "TEACHER": "analytics", "PRINCIPAL": "analytics", "ADMIN": "analytics"}
 SCOPE_BONUS = {"answerId": ("grading", 0.4), "attemptId": ("proctoring", 0.3), "classId": ("analytics", 0.2)}
 CONFIDENT = 0.5
+# Bare greetings/thanks carry no intent: route them to the role default without a model call.
+_SMALLTALK = re.compile(
+    r"\s*(?:hi|hello|hey|hii+|namaste|namaskar|good\s+(?:morning|afternoon|evening)|thanks|thank\s+you|ok(?:ay)?)"
+    r"(?:\s+there)?[\s!.?]*",
+    re.I,
+)
+# Exact-match memo of LLM routing decisions. Keys are (role, candidates, sha256 of the
+# normalised message) and values are agent names from that role's candidate list, so no
+# message text is retained and nothing user-specific can cross between users or roles.
+_ROUTE_CACHE: OrderedDict[tuple[str, tuple[str, ...], str], str] = OrderedDict()
+_ROUTE_CACHE_SIZE = 512
+
+
+def _route_key(role: str, candidates: list[Agent], message: str) -> tuple[str, tuple[str, ...], str]:
+    digest = hashlib.sha256(" ".join(message.lower().split()).encode()).hexdigest()
+    return role, tuple(a.name for a in candidates), digest
 
 
 @dataclass(frozen=True)
 class RouteDecision:
     agent: Agent | None
     confidence: float
-    method: str  # hint | rules | llm | default | single | none
+    method: str  # hint | rules | llm | cache | default | single | none
     reason: str | None = None
 
 
@@ -92,7 +111,19 @@ class Supervisor:
         ranked = sorted(scores.values(), reverse=True)
         if scores[best] >= CONFIDENT and (len(ranked) < 2 or ranked[0] - ranked[1] >= 0.2):
             return RouteDecision(AGENTS[best], min(1.0, scores[best]), "rules")
-        return await self._classify(role, message, candidates, scores)
+        if scores[best] == 0 and _SMALLTALK.fullmatch(message):
+            return RouteDecision(AGENTS[ROLE_DEFAULT.get(role, candidates[0].name)], 0.5, "rules")
+        key = _route_key(role, candidates, message)
+        cached = _ROUTE_CACHE.get(key)
+        if cached is not None:
+            _ROUTE_CACHE.move_to_end(key)
+            return RouteDecision(AGENTS[cached], 0.5, "cache")
+        decision = await self._classify(role, message, candidates, scores)
+        if decision.method == "llm" and decision.agent is not None:
+            _ROUTE_CACHE[key] = decision.agent.name
+            while len(_ROUTE_CACHE) > _ROUTE_CACHE_SIZE:
+                _ROUTE_CACHE.popitem(last=False)
+        return decision
 
     async def _classify(
         self, role: str, message: str, candidates: list[Agent], scores: dict[str, float]

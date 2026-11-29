@@ -32,6 +32,17 @@ from app.questions.rubric import normalize_rubric
 logger = logging.getLogger(__name__)
 
 MODERATION_DISAGREEMENT = "The two grading agents disagree on one or more criteria."
+# Scorer/moderator disagreement threshold per criterion: the larger of half a mark and 15% of
+# the criterion's marks. Calibrated on evals/datasets/grading_calibration.jsonl: a one-mark
+# split on a 4-mark criterion (g05) must go to a teacher, while a half-mark split on a
+# 5-mark criterion (g09) is ordinary rater noise. The old 0.05 threshold sent every
+# half-mark difference between two live model reads to manual review.
+DISAGREEMENT_MIN_MARKS = 0.5
+DISAGREEMENT_FRACTION = 0.15
+
+
+def criterion_tolerance(max_marks: float) -> float:
+    return max(DISAGREEMENT_MIN_MARKS, DISAGREEMENT_FRACTION * max_marks)
 BOUNDARY_MARKUP = re.compile(
     r"</?(?:context|student_answer|question|grading_rubric|reference_answer|teacher_explanation)\b",
     re.IGNORECASE,
@@ -204,20 +215,33 @@ class AIGradingService:
         )
 
         trusted_criteria = {item["criterion"]: item["marks"] for item in effective_rubric}
-        result = await self._run_agent(
-            SYSTEM_AI_GRADING_PROMPT, user_prompt, trusted_criteria, max_marks,
-        )
-        review = await self._run_agent(
-            SYSTEM_AI_MODERATION_PROMPT, user_prompt, trusted_criteria, max_marks,
-        )
+        # Scorer and moderator read the same prompt independently: run them concurrently.
+        reads = [
+            asyncio.create_task(self._run_agent(SYSTEM_AI_GRADING_PROMPT, user_prompt, trusted_criteria, max_marks)),
+            asyncio.create_task(self._run_agent(SYSTEM_AI_MODERATION_PROMPT, user_prompt, trusted_criteria, max_marks)),
+        ]
+        try:
+            result, review = await asyncio.gather(*reads)
+        except BaseException:
+            # One read failed: stop the other instead of paying for an unused answer.
+            for read in reads:
+                read.cancel()
+            raise
 
         reviewed_marks = {item.criterion: item.awarded_marks for item in review.rubric_breakdown}
         if any(
-            abs(item.awarded_marks - reviewed_marks[item.criterion]) > 0.05
+            abs(item.awarded_marks - reviewed_marks[item.criterion]) > criterion_tolerance(item.max_marks)
             for item in result.rubric_breakdown
         ):
             result.confidence = GradingConfidence.LOW
             context_warnings.append(MODERATION_DISAGREEMENT)
+        else:
+            # Within tolerance: report the mean of the two reads (to the nearest quarter mark),
+            # which is a lower-variance estimate than either read alone.
+            for item in result.rubric_breakdown:
+                mean = (item.awarded_marks + reviewed_marks[item.criterion]) / 2
+                item.awarded_marks = min(item.max_marks, round(mean * 4) / 4)
+            result.suggested_marks = round(sum(item.awarded_marks for item in result.rubric_breakdown), 2)
         if BOUNDARY_MARKUP.search(clean_student_answer):
             result.confidence = GradingConfidence.LOW
             context_warnings.append("The answer contains grading delimiters. Review it manually.")
