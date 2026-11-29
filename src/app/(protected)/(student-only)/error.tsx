@@ -13,8 +13,8 @@ export default function StudentError({
     <ErrorUI
       error={error}
       reset={reset}
-      title="Student Portal Error"
-      subtitle="An error occurred in the student section."
+      title="This page didn’t load"
+      subtitle="Something went wrong while loading it. If you were in an exam, your saved answers are safe. Try again."
     />
   );
 }

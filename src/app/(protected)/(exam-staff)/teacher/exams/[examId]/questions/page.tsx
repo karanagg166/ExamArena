@@ -16,7 +16,6 @@ export default function ExamQuestionBankPage() {
     <div className="page-shell">
       <div className="max-w-5xl mx-auto space-y-8">
         <PageHeader
-          overline="Question Bank"
           title="Add from question bank"
           subtitle="Reuse questions from your other exams, filtered by difficulty, category and type."
           actions={

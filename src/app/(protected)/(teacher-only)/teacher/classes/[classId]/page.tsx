@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { humanizeEnum } from "@/lib/format";
 import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/loading";
@@ -182,13 +183,13 @@ export default function ClassPage() {
 
   if (error) {
     return (
-      <div className="page-shell text-white">
+      <div className="page-shell text-foreground">
         <Card className="max-w-2xl border-red-500/30">
           <CardHeader>
-            <CardTitle className="text-red-300">Unable to load class</CardTitle>
+            <CardTitle className="text-destructive">Unable to load class</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-red-200">{error}</p>
+            <p className="text-sm text-destructive">{error}</p>
           </CardContent>
         </Card>
       </div>
@@ -198,12 +199,12 @@ export default function ClassPage() {
   if (!schoolClass) return null;
 
   return (
-    <div className="page-shell text-white">
+    <div className="page-shell text-foreground">
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <Button
             variant="ghost"
-            className="text-zinc-400 hover:text-white"
+            className="text-muted-foreground hover:text-foreground"
             onClick={() => router.back()}
           >
             <ArrowLeft className="w-4 h-4 mr-2" /> Back
@@ -225,7 +226,7 @@ export default function ClassPage() {
               variant={activeTab === "results" ? "secondary" : "ghost"}
               onClick={() => setActiveTab("results")}
             >
-              <Award className="w-4 h-4 mr-1.5 text-amber-400" />
+              <Award className="w-4 h-4 mr-1.5 text-warning" />
               Exam Results & Performance
             </Button>
             <Button
@@ -234,7 +235,7 @@ export default function ClassPage() {
               variant={activeTab === "materials" ? "secondary" : "ghost"}
               onClick={() => setActiveTab("materials")}
             >
-              <BookOpen className="w-4 h-4 mr-1.5 text-indigo-400" />
+              <BookOpen className="w-4 h-4 mr-1.5 text-primary" />
               Course Materials Q&A
             </Button>
           </div>
@@ -248,12 +249,12 @@ export default function ClassPage() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <CardTitle className="text-2xl">{schoolClass.name}</CardTitle>
                   {isTeacherTeaching && (
-                    <Badge variant="success" className="text-[10px] uppercase font-bold tracking-wider">
+                    <Badge variant="success" className="text-xs font-bold">
                       Already Teaching This Class
                     </Badge>
                   )}
                 </div>
-                <p className="text-sm text-zinc-400 mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   {schoolClass.schoolName || "School Class"} • Year: {schoolClass.year} • Section: {schoolClass.section}
                 </p>
               </div>
@@ -272,13 +273,13 @@ export default function ClassPage() {
               <div className="rounded-xl border border-indigo-400/25 bg-indigo-500/5 p-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-300">
+                    <p className="text-xs font-semibold text-primary">
                       Student enrollment code
                     </p>
-                    <p className="mt-1 font-mono text-2xl font-bold tracking-[0.2em] text-white">
+                    <p className="mt-1 font-mono text-2xl font-bold tracking-[0.2em] text-foreground">
                       {schoolClass.joinCode}
                     </p>
-                    <p className="mt-1 text-sm text-zinc-400">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       Share this code with students; requests require your approval.
                     </p>
                   </div>
@@ -304,20 +305,20 @@ export default function ClassPage() {
               </div>
 
               {/* Basic Info */}
-              <div className="grid gap-2 text-sm text-zinc-300 sm:grid-cols-2">
+              <div className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
                 <p>
-                  <span className="text-zinc-500">Class Name:</span> {schoolClass.name}
+                  <span className="text-muted-foreground">Class Name:</span> {schoolClass.name}
                 </p>
                 <p>
-                  <span className="text-zinc-500">School:</span>{" "}
+                  <span className="text-muted-foreground">School:</span>{" "}
                   {schoolClass.schoolName || "My School"}
                 </p>
                 <p>
-                  <span className="text-zinc-500">Created:</span>{" "}
+                  <span className="text-muted-foreground">Created:</span>{" "}
                   {formatDateIST(schoolClass.createdAt)}
                 </p>
                 <p>
-                  <span className="text-zinc-500">Updated:</span>{" "}
+                  <span className="text-muted-foreground">Updated:</span>{" "}
                   {formatDateIST(schoolClass.updatedAt)}
                 </p>
               </div>
@@ -325,17 +326,17 @@ export default function ClassPage() {
               {/* Teachers */}
               {schoolClass.teachers && schoolClass.teachers.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-medium text-zinc-400 uppercase tracking-wide">
+                  <h3 className="text-sm font-medium text-muted-foreground">
                     Teachers ({schoolClass.teachers.length})
                   </h3>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {schoolClass.teachers.map((teacher) => (
                       <div
                         key={teacher.id}
-                        className="rounded-lg border border-zinc-700 bg-zinc-800/50 px-4 py-3 text-sm"
+                        className="rounded-lg border border-border bg-muted px-4 py-3 text-sm"
                       >
-                        <p className="font-medium text-zinc-200">{teacher.name}</p>
-                        <p className="text-zinc-500 text-xs mt-0.5">
+                        <p className="font-medium text-foreground">{teacher.name}</p>
+                        <p className="text-muted-foreground text-xs mt-0.5">
                           {teacher.department}
                         </p>
                       </div>
@@ -346,7 +347,7 @@ export default function ClassPage() {
 
               {/* No teachers fallback */}
               {(!schoolClass.teachers || schoolClass.teachers.length === 0) && (
-                <p className="text-sm text-zinc-500">
+                <p className="text-sm text-muted-foreground">
                   No teachers assigned to this class.
                 </p>
               )}
@@ -355,7 +356,7 @@ export default function ClassPage() {
         ) : activeTab === "results" ? (
           <div className="space-y-6">
             {loadingResults ? (
-              <GlassCard padding="lg" className="text-center p-12 text-zinc-400">
+              <GlassCard padding="lg" className="text-center p-12 text-muted-foreground">
                 <div className="w-8 h-8 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-3" />
                 Loading exam results for {schoolClass.name}...
               </GlassCard>
@@ -364,28 +365,28 @@ export default function ClassPage() {
                 {/* Stats Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <GlassCard padding="md" className="space-y-1">
-                    <p className="text-xs text-zinc-400 uppercase font-semibold flex items-center gap-1.5">
-                      <Users className="w-4 h-4 text-indigo-400" /> Total Students
+                    <p className="text-xs text-muted-foreground font-semibold flex items-center gap-1.5">
+                      <Users className="w-4 h-4 text-primary" /> Total Students
                     </p>
-                    <p className="text-2xl font-bold text-white">
+                    <p className="text-2xl font-bold text-foreground">
                       {resultsData.totalStudents}
                     </p>
                   </GlassCard>
 
                   <GlassCard padding="md" className="space-y-1">
-                    <p className="text-xs text-zinc-400 uppercase font-semibold flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Total Submissions
+                    <p className="text-xs text-muted-foreground font-semibold flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-success" /> Total Submissions
                     </p>
-                    <p className="text-2xl font-bold text-emerald-400">
+                    <p className="text-2xl font-bold text-success">
                       {resultsData.totalSubmissions}
                     </p>
                   </GlassCard>
 
                   <GlassCard padding="md" className="space-y-1">
-                    <p className="text-xs text-zinc-400 uppercase font-semibold flex items-center gap-1.5">
-                      <TrendingUp className="w-4 h-4 text-amber-400" /> Class Average
+                    <p className="text-xs text-muted-foreground font-semibold flex items-center gap-1.5">
+                      <TrendingUp className="w-4 h-4 text-warning" /> Class Average
                     </p>
-                    <p className="text-2xl font-bold text-amber-400">
+                    <p className="text-2xl font-bold text-warning">
                       {resultsData.classAveragePercentage}%
                     </p>
                   </GlassCard>
@@ -394,47 +395,47 @@ export default function ClassPage() {
                 {/* Exam Breakdown */}
                 {resultsData.examsSummary.length > 0 && (
                   <GlassCard padding="lg" className="space-y-4">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                      <BookOpen className="w-5 h-5 text-indigo-400" />
+                    <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                      <BookOpen className="w-5 h-5 text-primary" />
                       Class Assessments ({resultsData.examsSummary.length})
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {resultsData.examsSummary.map((exam) => (
                         <div
                           key={exam.examId}
-                          className="p-4 rounded-xl border border-zinc-800 bg-zinc-900/60 space-y-3"
+                          className="p-4 rounded-xl border border-border bg-muted space-y-3"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <h4 className="font-bold text-white text-base">
+                              <h4 className="font-bold text-foreground text-base">
                                 {exam.examTitle}
                               </h4>
-                              <p className="text-xs text-zinc-400">
-                                {exam.subject} • Max Marks: {exam.maxMarks}
+                              <p className="text-xs text-muted-foreground">
+                                {humanizeEnum(exam.subject)} · {exam.maxMarks} marks
                               </p>
                             </div>
                             <Badge
                               variant={exam.isResultsReleased ? "success" : "neutral"}
-                              className="text-[10px]"
+                              className="text-xs"
                             >
                               {exam.isResultsReleased ? "Released" : "Pending"}
                             </Badge>
                           </div>
 
-                          <div className="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-zinc-800 text-zinc-300">
+                          <div className="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-border text-muted-foreground">
                             <div>
-                              <span className="text-zinc-500 block">Attempts:</span>
+                              <span className="text-muted-foreground block">Attempts:</span>
                               <strong>{exam.attemptsCount}</strong>
                             </div>
                             <div>
-                              <span className="text-zinc-500 block">Class Avg:</span>
-                              <strong className="text-amber-300">
+                              <span className="text-muted-foreground block">Class Avg:</span>
+                              <strong className="text-warning">
                                 {exam.averageScore} ({exam.averagePercentage}%)
                               </strong>
                             </div>
                             <div>
-                              <span className="text-zinc-500 block">Highest:</span>
-                              <strong className="text-emerald-400">{exam.highestScore}</strong>
+                              <span className="text-muted-foreground block">Highest:</span>
+                              <strong className="text-success">{exam.highestScore}</strong>
                             </div>
                           </div>
 
@@ -452,17 +453,17 @@ export default function ClassPage() {
 
                 {/* Student Scores Roster */}
                 <GlassCard padding="lg" className="space-y-4">
-                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Users className="w-5 h-5 text-indigo-400" />
+                  <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                    <Users className="w-5 h-5 text-primary" />
                     Student Roster & Scores
                   </h3>
 
                   {resultsData.students.length === 0 ? (
-                    <p className="text-sm text-zinc-500">No students enrolled in this class.</p>
+                    <p className="text-sm text-muted-foreground">No students enrolled in this class.</p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-sm text-zinc-300">
-                        <thead className="text-xs uppercase bg-zinc-800/80 text-zinc-400 border-b border-zinc-700">
+                      <table className="w-full text-left text-sm text-muted-foreground">
+                        <thead className="text-xs bg-muted text-muted-foreground border-b border-border">
                           <tr>
                             <th className="px-4 py-3">Roll No</th>
                             <th className="px-4 py-3">Student Name</th>
@@ -471,16 +472,16 @@ export default function ClassPage() {
                             <th className="px-4 py-3">Performance</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-zinc-800">
+                        <tbody className="divide-y divide-border">
                           {resultsData.students.map((student) => (
-                            <tr key={student.studentId} className="hover:bg-zinc-800/40">
-                              <td className="px-4 py-3 font-mono font-bold text-indigo-400">
+                            <tr key={student.studentId} className="hover:bg-muted">
+                              <td className="px-4 py-3 font-mono font-bold text-primary">
                                 {student.rollNo ?? "--"}
                               </td>
-                              <td className="px-4 py-3 font-medium text-white">
+                              <td className="px-4 py-3 font-medium text-foreground">
                                 {student.studentName}
                               </td>
-                              <td className="px-4 py-3 text-xs text-zinc-400">
+                              <td className="px-4 py-3 text-xs text-muted-foreground">
                                 {student.email}
                               </td>
                               <td className="px-4 py-3">
@@ -491,18 +492,18 @@ export default function ClassPage() {
                               <td className="px-4 py-3">
                                 <div className="flex flex-wrap gap-1.5">
                                   {student.attempts.length === 0 ? (
-                                    <span className="text-xs text-zinc-500 italic">No exams yet</span>
+                                    <span className="text-xs text-muted-foreground italic">No exams yet</span>
                                   ) : (
                                     student.attempts.map((att) => (
                                       <span
                                         key={att.attemptId}
-                                        className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700"
+                                        className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-muted border border-border"
                                         title={`${att.examTitle}: ${att.marksObtained}/${att.maxMarks} (${att.percentage}%)`}
                                       >
-                                        <span className="truncate max-w-[80px] text-zinc-300">
+                                        <span className="truncate max-w-[80px] text-muted-foreground">
                                           {att.examTitle}
                                         </span>
-                                        <strong className={att.percentage >= 60 ? "text-emerald-400" : "text-amber-400"}>
+                                        <strong className={att.percentage >= 60 ? "text-success" : "text-warning"}>
                                           {att.percentage}%
                                         </strong>
                                       </span>
@@ -519,7 +520,7 @@ export default function ClassPage() {
                 </GlassCard>
               </>
             ) : (
-              <GlassCard padding="lg" className="text-center p-12 text-zinc-400">
+              <GlassCard padding="lg" className="text-center p-12 text-muted-foreground">
                 No exam records found for this class yet.
               </GlassCard>
             )}
@@ -537,44 +538,44 @@ export default function ClassPage() {
 
       {/* Modal for Requesting to Teach this Class */}
       {requestModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <UserPlus size={18} className="text-indigo-400" />
+              <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                <UserPlus size={18} className="text-primary" />
                 Request to Teach {schoolClass.name}
               </h3>
               <button
                 onClick={() => setRequestModalOpen(false)}
-                className="text-zinc-400 hover:text-white"
+                className="text-muted-foreground hover:text-foreground"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-muted-foreground">
               Select your primary subject for this class. Your teaching application will be sent to the Principal for review and approval.
             </p>
 
             {requestSuccess ? (
-              <div className="rounded-xl bg-emerald-950/50 border border-emerald-500/40 p-4 text-emerald-300 text-sm flex items-center gap-3">
-                <Check className="h-5 w-5 text-emerald-400 shrink-0" />
+              <div className="rounded-xl bg-emerald-950/50 border border-emerald-500/40 p-4 text-success text-sm flex items-center gap-3">
+                <Check className="h-5 w-5 text-success shrink-0" />
                 {requestSuccess}
               </div>
             ) : (
               <div className="space-y-4 pt-2">
                 {requestError && (
-                  <div className="rounded-xl bg-red-950/50 border border-red-500/40 p-3 text-red-300 text-xs">
+                  <div className="rounded-xl bg-red-950/50 border border-red-500/40 p-3 text-destructive text-xs">
                     {requestError}
                   </div>
                 )}
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-300">Teaching Subject</label>
+                  <label className="text-xs font-semibold text-muted-foreground">Teaching Subject</label>
                   <select
                     value={selectedSubject}
                     onChange={(e) => setSelectedSubject(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="MATHS">Mathematics</option>
                     <option value="SCIENCE">Science (Physics / Chemistry / Biology)</option>
@@ -591,7 +592,7 @@ export default function ClassPage() {
                     variant="ghost"
                     onClick={() => setRequestModalOpen(false)}
                     disabled={requesting}
-                    className="text-zinc-400"
+                    className="text-muted-foreground"
                   >
                     Cancel
                   </Button>

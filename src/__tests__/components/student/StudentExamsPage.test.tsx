@@ -45,7 +45,7 @@ describe("student exams page", () => {
     params.tab = null;
     vi.mocked(api.get).mockRejectedValue({ response: { status: 500, data: { detail: "Database unavailable" } } });
     render(<StudentExamsPage />);
-    expect(await screen.findByText("Could not load your exams")).toBeInTheDocument();
+    expect(await screen.findByText("We couldn’t load your exams")).toBeInTheDocument();
     expect(screen.getByText("Database unavailable")).toBeInTheDocument();
   });
 });

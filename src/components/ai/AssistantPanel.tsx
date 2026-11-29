@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
-import { Send, Sparkles, X } from "lucide-react";
+import { MessageCircleQuestion, Send, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -76,12 +76,12 @@ export function AssistantPanel({ context }: { context?: ChatScope }) {
   if (!open) {
     return (
       <Button
-        variant="primary"
-        className="fixed right-4 bottom-20 z-40 h-11 rounded-full px-4 shadow-lg md:bottom-6"
+        variant="outline"
+        className="fixed right-4 bottom-20 z-40 h-11 w-11 bg-popover px-0 shadow-md md:bottom-6 md:w-auto md:px-4"
         onClick={() => setOpen(true)}
         aria-label="Open AI assistant"
       >
-        <Sparkles className="mr-1" /> Ask AI
+        <MessageCircleQuestion aria-hidden="true" /> <span className="hidden md:inline">Assistant</span>
       </Button>
     );
   }
@@ -90,19 +90,19 @@ export function AssistantPanel({ context }: { context?: ChatScope }) {
     <section
       role="dialog"
       aria-label="AI assistant"
-      className="fixed right-2 bottom-20 z-50 flex max-h-[75vh] w-[calc(100vw-1rem)] max-w-md flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--background)] shadow-2xl md:right-6 md:bottom-6"
+      className="fixed right-2 bottom-20 z-50 flex max-h-[75vh] w-[calc(100vw-1rem)] max-w-md flex-col rounded-lg border border-border bg-popover shadow-lg animate-scale-in md:right-6 md:bottom-6"
     >
-      <header className="flex items-center gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
-        <Sparkles className="size-4 text-indigo-400" aria-hidden />
-        <h2 className="flex-1 text-sm font-semibold text-[var(--text-primary)]">AI assistant</h2>
+      <header className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <MessageCircleQuestion className="size-4 text-muted-foreground" aria-hidden />
+        <h2 className="flex-1 text-sm font-semibold text-foreground">Assistant</h2>
         <label className="sr-only" htmlFor="ai-agent-select">Assistant</label>
         <select
           id="ai-agent-select"
           value={agent}
           onChange={(e) => setAgent(e.target.value as AgentName | "")}
-          className="rounded-md border border-[var(--border-default)] bg-transparent px-2 py-1 text-xs text-[var(--text-primary)]"
+          className="h-8 rounded-md border border-input bg-card px-2 text-xs text-foreground"
         >
-          <option value="">Auto</option>
+          <option value="">Choose for me</option>
           {agents.map((a) => (
             <option key={a.name} value={a.name} title={a.description}>{a.title}</option>
           ))}
@@ -115,7 +115,7 @@ export function AssistantPanel({ context }: { context?: ChatScope }) {
         <ChatMessageList entries={entries} pending={pending} />
         <div ref={endRef} />
       </div>
-      <form onSubmit={send} className="border-t border-[var(--border-subtle)] p-3">
+      <form onSubmit={send} className="border-t border-border p-3">
         <label htmlFor="ai-message" className="sr-only">Message</label>
         <Textarea
           id="ai-message"
@@ -128,12 +128,12 @@ export function AssistantPanel({ context }: { context?: ChatScope }) {
               void send(e as unknown as FormEvent);
             }
           }}
-          placeholder="Ask a question…"
+          placeholder="Ask about an exam, a class or a topic…"
           className="min-h-16 resize-none"
         />
         <div className="mt-2 flex items-center justify-between">
-          <span className="text-[11px] text-[var(--text-dimmed)]">
-            {message.length}/{AI_MESSAGE_LIMIT} · AI can make mistakes
+          <span className="text-xs text-muted-foreground">
+            {message.length}/{AI_MESSAGE_LIMIT} · Answers can be wrong; check before you act
           </span>
           <Button type="submit" variant="primary" size="sm" disabled={pending || !message.trim()}>
             <Send /> Send

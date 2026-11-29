@@ -1,30 +1,45 @@
 import type { Metadata } from "next";
-import { Figtree, IBM_Plex_Mono } from "next/font/google";
+import {
+  Atkinson_Hyperlegible_Mono,
+  Atkinson_Hyperlegible_Next,
+  Source_Serif_4,
+} from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { Providers } from "@/components/providers";
 
-const geistSans = Figtree({
-  variable: "--font-geist-sans",
+// Atkinson Hyperlegible was drawn by the Braille Institute for readers with
+// low vision: distinct letterforms (I l 1, O 0) matter when a student is
+// reading a question against the clock. Source Serif 4 gives titles the
+// voice of a printed paper.
+const uiFont = Atkinson_Hyperlegible_Next({
+  variable: "--font-ui",
   subsets: ["latin"],
   display: "swap",
 });
 
-const geistMono = IBM_Plex_Mono({
-  weight: ["400", "500", "600"],
-  variable: "--font-geist-mono",
+const serifFont = Source_Serif_4({
+  variable: "--font-source-serif",
   subsets: ["latin"],
+  weight: ["600"],
+  display: "swap",
+});
+
+const codeFont = Atkinson_Hyperlegible_Mono({
+  variable: "--font-code",
+  subsets: ["latin"],
+  weight: ["400", "600"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://exam-arena-mu.vercel.app"),
   title: {
-    default: "Exam Arena",
-    template: "%s | Exam Arena",
+    default: "ExamArena: online exams for schools",
+    template: "%s · ExamArena",
   },
   description:
-    "Role-based exam platform for students, teachers, and principals.",
+    "Set, sit and mark school exams online. Teachers build papers and grade with rubrics, students sit timed exams with autosave, principals see results across classes.",
   keywords: ["exam", "education", "school", "testing", "assessment"],
   icons: {
     icon: "/icon.svg",
@@ -37,9 +52,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${uiFont.variable} ${serifFont.variable} ${codeFont.variable}`}
+    >
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen`}
+        className="min-h-screen antialiased"
       >
         <Providers>
           <AuthProvider>{children}</AuthProvider>

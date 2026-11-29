@@ -143,8 +143,8 @@ export default function ProfilePage() {
     <div className="page-shell animate-fade-in-up">
       <div className="max-w-2xl mx-auto">
         <PageHeader
-          title="Account Settings"
-          subtitle="Update your personal information."
+          title="Profile"
+          subtitle="Your name, contact details and password."
         />
 
         <div className="mt-8">

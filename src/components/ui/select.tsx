@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { controlClass } from "@/components/ui/input";
 
 export const Select = React.forwardRef<
   HTMLSelectElement,
@@ -10,7 +11,8 @@ export const Select = React.forwardRef<
       <select
         ref={ref}
         className={cn(
-          "flex h-10 w-full appearance-none rounded-xl border border-[var(--border-default)] bg-[rgba(255,255,255,0.04)] px-3 py-2 pr-8 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dimmed)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50 transition-all [&>option]:bg-[#12141d] [&>option]:text-white",
+          controlClass,
+          "flex h-10 appearance-none py-2 pr-9 [&>option]:bg-popover [&>option]:text-foreground",
           className
         )}
         {...props}
@@ -18,7 +20,7 @@ export const Select = React.forwardRef<
         {children}
       </select>
       {/* Custom Chevron Icon */}
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[var(--text-muted)]">
+      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="16"

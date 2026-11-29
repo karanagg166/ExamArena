@@ -87,28 +87,28 @@ export const NewClass = ({ onClose }: Props) => {
 
   if (createdClass) {
     return (
-      <Card className="w-full max-w-xl border-emerald-500/30 bg-zinc-950/80">
+      <Card className="w-full max-w-xl border-emerald-500/30 bg-muted">
         <CardHeader className="text-center pb-2">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 mb-2">
-            <CheckCircle2 className="h-6 w-6 text-emerald-400" />
+            <CheckCircle2 className="h-6 w-6 text-success" />
           </div>
-          <CardTitle className="text-xl text-white">Class Created Successfully!</CardTitle>
-          <CardDescription className="text-zinc-400">
+          <CardTitle className="text-xl text-foreground">Class Created Successfully!</CardTitle>
+          <CardDescription className="text-muted-foreground">
             {createdClass.name} has been added to your school directory.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 pt-2">
           {/* Join Code Display Banner */}
           <div className="rounded-2xl border border-indigo-500/30 bg-indigo-950/30 p-5 text-center space-y-3">
-            <p className="text-xs font-bold uppercase tracking-widest text-indigo-300">
+            <p className="text-xs font-bold text-primary">
               Student Class Join Code
             </p>
             <div className="flex items-center justify-center gap-3">
-              <span className="font-mono text-3xl font-extrabold tracking-[0.25em] text-white">
+              <span className="font-mono text-3xl font-extrabold tracking-[0.25em] text-foreground">
                 {createdClass.joinCode}
               </span>
             </div>
-            <p className="text-xs text-zinc-400 max-w-md mx-auto">
+            <p className="text-xs text-muted-foreground max-w-md mx-auto">
               Share this code with your students. When they enter it, their request will arrive in your class approval queue.
             </p>
             <div className="pt-1">
@@ -116,7 +116,7 @@ export const NewClass = ({ onClose }: Props) => {
                 variant="outline"
                 size="sm"
                 onClick={handleCopyCode}
-                className="bg-indigo-600/20 border-indigo-500/40 text-indigo-200 hover:bg-indigo-600/30"
+                className="bg-indigo-600/20 border-indigo-500/40 text-primary hover:bg-indigo-600/30"
               >
                 <Copy className="mr-2 h-4 w-4" /> Copy Join Code
               </Button>
@@ -155,7 +155,7 @@ export const NewClass = ({ onClose }: Props) => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-zinc-400 block mb-1">
+              <label className="text-sm text-muted-foreground block mb-1">
                 Year / Grade (Numbers Only)
               </label>
               <Input
@@ -170,7 +170,7 @@ export const NewClass = ({ onClose }: Props) => {
               />
             </div>
             <div>
-              <label className="text-sm text-zinc-400 block mb-1">
+              <label className="text-sm text-muted-foreground block mb-1">
                 Section / Batch
               </label>
               <Input

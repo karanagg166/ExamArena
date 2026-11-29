@@ -81,13 +81,13 @@ export default function TeacherJoinSchoolPage() {
 
   return (
     <div className="page-shell">
-      <div className="mx-auto max-w-6xl space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl border border-border bg-card p-8 shadow-sm">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
               Request to Join a School
             </h1>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm text-muted-foreground">
               Select a school to send a faculty join request for Principal review.
             </p>
           </div>
@@ -116,17 +116,17 @@ export default function TeacherJoinSchoolPage() {
         {currentSchool && (
           <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/20 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400">
+              <div className="p-2.5 rounded-xl bg-emerald-500/15 text-success">
                 <Building2 className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold text-white">Active Institution: {currentSchool.name}</h3>
-                  <span className="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-semibold">
+                  <h3 className="text-base font-bold text-foreground">Active Institution: {currentSchool.name}</h3>
+                  <span className="rounded-full bg-emerald-500/20 text-success border border-emerald-500/30 px-2.5 py-0.5 text-xs font-semibold">
                     Currently Enrolled
                   </span>
                 </div>
-                <p className="text-xs text-zinc-400 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   You are actively enrolled in {currentSchool.name} ({currentSchool.schoolCode}). You cannot request to join another school until you leave your current school.
                 </p>
               </div>
@@ -144,26 +144,26 @@ export default function TeacherJoinSchoolPage() {
         {schools.length > 0 && (
           <div className="space-y-2">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search schools by name, code, or city..."
-                className="w-full pl-11 pr-10 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-11 pr-10 py-3 rounded-2xl bg-card border border-border text-sm text-foreground placeholder:text-[var(--text-dimmed)] focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                   aria-label="Clear search"
                 >
                   <X className="h-4 w-4" />
                 </button>
               )}
             </div>
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+            <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
               <span>
                 Showing {filteredSchools.length} of {schools.length} institutions
               </span>
@@ -171,7 +171,7 @@ export default function TeacherJoinSchoolPage() {
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
+                  className="text-primary hover:underline font-medium"
                 >
                   Clear search
                 </button>
@@ -181,34 +181,34 @@ export default function TeacherJoinSchoolPage() {
         )}
 
         {successMsg ? (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+          <div className="rounded-xl border border-emerald-500/30 bg-success-soft px-4 py-3 text-sm text-success">
             {successMsg}
           </div>
         ) : null}
 
         {error ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+          <div className="rounded-xl border border-red-500/30 bg-danger-soft px-4 py-3 text-sm text-destructive">
             {error}
           </div>
         ) : null}
 
         {loading ? (
-          <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-            <Spinner className="h-8 w-8 border-4 text-indigo-500" />
-            <p className="text-xs text-zinc-400">Loading available schools...</p>
+          <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-3xl border border-border bg-card">
+            <Spinner className="h-8 w-8 border-4 text-primary" />
+            <p className="text-xs text-muted-foreground">Loading available schools...</p>
           </div>
         ) : null}
 
         {!loading && schools.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-12 text-center space-y-4">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+          <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center space-y-4">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-primary">
               <Building2 className="h-8 w-8" />
             </div>
             <div className="space-y-1 max-w-md mx-auto">
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+              <h3 className="text-xl font-bold text-foreground">
                 No Schools Registered Yet
               </h3>
-              <p className="text-sm text-slate-500 dark:text-zinc-400">
+              <p className="text-sm text-muted-foreground">
                 There are currently no active schools in the system. You can create a new school right now by setting up a principal account, or ask your administrator to register.
               </p>
             </div>
@@ -229,8 +229,8 @@ export default function TeacherJoinSchoolPage() {
         ) : null}
 
         {!loading && schools.length > 0 && filteredSchools.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-3 dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center space-y-3">
+            <p className="text-sm text-muted-foreground">
               No schools match &quot;{searchQuery}&quot;. Try a different search term.
             </p>
             <div>
@@ -259,35 +259,35 @@ export default function TeacherJoinSchoolPage() {
               return (
                 <div
                   key={school.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-col justify-between"
+                  className="rounded-2xl border border-border bg-card p-5 shadow-sm flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                      <h2 className="text-lg font-semibold text-foreground">
                         {school.name}
                       </h2>
                       {isCurrentSchool ? (
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+                        <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success border border-emerald-500/30">
                           Active School
                         </span>
                       ) : isPending ? (
-                        <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">
+                        <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning border border-amber-500/30">
                           Pending Approval
                         </span>
                       ) : isApproved ? (
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+                        <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success border border-emerald-500/30">
                           Approved
                         </span>
                       ) : isRejected ? (
-                        <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800">
+                        <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-xs font-semibold text-destructive border border-rose-500/30">
                           Declined
                         </span>
                       ) : null}
                     </div>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <p className="text-sm text-muted-foreground">
                       {school.city}, {school.state}, {school.country}
                     </p>
-                    <p className="text-xs uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    <p className="text-xs text-muted-foreground font-semibold">
                       Code: {school.schoolCode}
                     </p>
                   </div>

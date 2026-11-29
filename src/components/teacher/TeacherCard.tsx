@@ -1,83 +1,56 @@
-"use client";
-
+import Link from "next/link";
+import { Mail, Phone } from "lucide-react";
 import type { Teacher } from "@/types/teacher";
-import { useRouter } from "next/navigation";
 
 interface TeacherCardProps {
   teacher: Teacher;
 }
 
 export default function TeacherCard({ teacher }: TeacherCardProps) {
-  const router = useRouter();
-
   return (
-    <div
-      onClick={() => router.push(`/teachers/${teacher.id}`)}
-      className="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer"
+    <Link
+      href={`/teachers/${teacher.id}`}
+      className="group block rounded-lg border border-border bg-card p-5 transition-colors duration-150 hover:border-input"
     >
-      <div className="absolute left-0 top-0 h-1 w-full bg-[var(--brand)] opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
-
-      <div className="mb-4 flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-base font-semibold text-gray-900">
+          <h2 className="truncate text-base font-semibold text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
             {teacher.name}
-          </h3>
-          <p className="mt-0.5 text-xs text-indigo-600">{teacher.department}</p>
+          </h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{teacher.department}</p>
         </div>
-        <span className="shrink-0 rounded-full border border-violet-100 bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700">
-          {teacher.experience} yr{teacher.experience !== 1 ? "s" : ""} exp
+        <span className="shrink-0 text-xs text-muted-foreground">
+          {teacher.experience} yr{teacher.experience !== 1 ? "s" : ""} teaching
         </span>
       </div>
 
-      <div className="space-y-2 text-sm">
-        <Detail icon="📧" value={teacher.email} />
-        <Detail icon="📞" value={teacher.phoneNo} />
+      <div className="mt-4 space-y-1.5 text-sm">
+        <Detail icon={Mail} value={teacher.email} />
+        <Detail icon={Phone} value={teacher.phoneNo} />
       </div>
 
       {teacher.subjects.length > 0 && (
-        <div className="mt-4">
-          <p className="mb-1.5 text-[10px] uppercase tracking-wide text-gray-400">
-            Subjects
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {teacher.subjects.map((subject) => (
-              <span
-                key={subject}
-                className="rounded-full border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700"
-              >
-                {subject}
-              </span>
-            ))}
-          </div>
+        <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Subjects">
+          {teacher.subjects.map((subject) => (
+            <span key={subject} className="rounded-sm bg-info-soft px-2 py-0.5 text-xs font-semibold text-accent-foreground">
+              {subject}
+            </span>
+          ))}
         </div>
       )}
 
       {teacher.qualifications.length > 0 && (
-        <div className="mt-3">
-          <p className="mb-1.5 text-[10px] uppercase tracking-wide text-gray-400">
-            Qualifications
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {teacher.qualifications.map((q) => (
-              <span
-                key={q}
-                className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600"
-              >
-                {q}
-              </span>
-            ))}
-          </div>
-        </div>
+        <p className="mt-3 text-xs text-muted-foreground">{teacher.qualifications.join(" · ")}</p>
       )}
-    </div>
+    </Link>
   );
 }
 
-function Detail({ icon, value }: { icon: string; value: string }) {
+function Detail({ icon: Icon, value }: { icon: typeof Mail; value: string }) {
   return (
-    <div className="flex items-center gap-2 truncate text-gray-600">
-      <span className="shrink-0">{icon}</span>
-      <span className="truncate text-xs">{value || "-"}</span>
+    <div className="flex items-center gap-2 text-muted-foreground">
+      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span className="truncate text-xs">{value || "Not given"}</span>
     </div>
   );
 }

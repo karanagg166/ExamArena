@@ -35,7 +35,7 @@ export default function CourseMaterialsPage() {
                 onClick={() => setActiveTab("qa")}
                 className={`flex items-center gap-2 pb-3 px-4 text-sm font-medium border-b-2 transition-colors ${
                   activeTab === "qa"
-                    ? "border-indigo-500 text-indigo-400"
+                    ? "border-indigo-500 text-primary"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -46,7 +46,7 @@ export default function CourseMaterialsPage() {
                 onClick={() => setActiveTab("manage")}
                 className={`flex items-center gap-2 pb-3 px-4 text-sm font-medium border-b-2 transition-colors ${
                   activeTab === "manage"
-                    ? "border-indigo-500 text-indigo-400"
+                    ? "border-indigo-500 text-primary"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >

@@ -16,8 +16,8 @@ export interface ErrorUIProps {
 export function ErrorUI({
   error,
   reset,
-  title = "Something went wrong",
-  subtitle = "An unexpected error occurred while rendering this page.",
+  title = "This page didn’t load",
+  subtitle = "Something broke while we were drawing it. Your saved work is not affected. Try again, or head back to the start.",
 }: ErrorUIProps) {
   const router = useRouter();
 
@@ -26,46 +26,33 @@ export function ErrorUI({
   }, [error]);
 
   return (
-    <div className="flex min-h-[60vh] w-full items-center justify-center p-6 text-white">
-      <GlassCard padding="lg" className="w-full max-w-lg text-center shadow-2xl border-red-500/20 bg-zinc-950/80">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400">
-          <AlertTriangle className="h-8 w-8 animate-pulse" />
-        </div>
+    <div className="flex min-h-[60vh] w-full items-center justify-center p-6">
+      <GlassCard padding="lg" role="alert" className="w-full max-w-lg">
+        <AlertTriangle className="h-6 w-6 text-destructive" aria-hidden="true" />
 
-        <h2 className="text-2xl font-bold tracking-tight text-white">{title}</h2>
-        <p className="mt-2 text-sm text-zinc-400">{subtitle}</p>
+        <h2 className="mt-4 font-heading text-xl font-semibold text-foreground">{title}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{subtitle}</p>
 
         {error?.message && (
-          <div className="mt-4 rounded-xl border border-red-900/40 bg-red-950/30 p-3 text-xs font-mono text-red-300 text-left overflow-auto max-h-32">
+          <pre className="mt-4 max-h-32 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 font-mono text-xs text-foreground">
             {error.message}
-          </div>
+          </pre>
         )}
 
         {error?.digest && (
-          <p className="mt-2 text-[11px] font-mono text-zinc-500">
-            Error ID: {error.digest}
-          </p>
+          <p className="mt-2 font-mono text-xs text-muted-foreground">Reference: {error.digest}</p>
         )}
 
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
           {reset && (
-            <Button
-              onClick={() => reset()}
-              className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white"
-            >
-              <RefreshCw className="mr-2 h-4 w-4" />
-              Try Again
+            <Button onClick={() => reset()} className="w-full sm:w-auto">
+              <RefreshCw aria-hidden="true" />
+              Try again
             </Button>
           )}
-          <Button
-            variant="secondary"
-            className="w-full sm:w-auto border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-200"
-            onClick={() => {
-              router.push("/");
-            }}
-          >
-            <Home className="mr-2 h-4 w-4" />
-            Go to Home
+          <Button variant="outline" className="w-full sm:w-auto" onClick={() => router.push("/")}>
+            <Home aria-hidden="true" />
+            Go to home page
           </Button>
         </div>
       </GlassCard>

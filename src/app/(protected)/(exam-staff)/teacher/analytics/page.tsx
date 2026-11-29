@@ -48,8 +48,7 @@ export default function TeacherAnalyticsPage() {
     <div className="page-shell">
       <div className="max-w-6xl mx-auto space-y-8">
         <PageHeader
-          overline="Analytics"
-          title="Class Performance"
+          title="Class performance"
           subtitle="Aggregate results across your exams and the classes you teach."
         />
         {loading ? (
@@ -57,7 +56,7 @@ export default function TeacherAnalyticsPage() {
             <Spinner className="h-8 w-8 border-4" />
           </div>
         ) : error || !data ? (
-          <LoadError title="Could not load analytics" message={error} onRetry={() => void reload()} />
+          <LoadError title="We couldn’t load analytics" message={error} onRetry={() => void reload()} />
         ) : (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
