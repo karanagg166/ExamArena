@@ -47,9 +47,9 @@ export default function SchoolProfileCard({ school }: { school: School }) {
 
           <div className="grid md:grid-cols-2 gap-8 mt-8 border-t border-border pt-8">
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-muted-foreground">
+              <h2 className="text-sm font-semibold text-muted-foreground">
                 Contact Information
-              </h3>
+              </h2>
               <div className="space-y-3">
                 {school.email && (
                   <div className="flex items-center gap-3 text-foreground">
@@ -103,10 +103,10 @@ export default function SchoolProfileCard({ school }: { school: School }) {
 
             <div className="space-y-6">
               <div className="space-y-4">
-                <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+                <h2 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
                   <UserCheck size={16} />
                   Administration
-                </h3>
+                </h2>
                 <div className="bg-muted p-4 rounded-xl border border-border relative">
                   <p className="text-sm text-muted-foreground mb-1">
                     Principal
@@ -118,10 +118,10 @@ export default function SchoolProfileCard({ school }: { school: School }) {
               </div>
 
               <div className="space-y-4 border-t border-border pt-6">
-                <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+                <h2 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
                   <Calendar size={16} />
                   System Information
-                </h3>
+                </h2>
                 <div className="flex items-center gap-2 text-muted-foreground text-sm">
                   <span>Registered:</span>
                   <span className="font-medium text-foreground">

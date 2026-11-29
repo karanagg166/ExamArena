@@ -33,9 +33,9 @@ export default function StudentCard({ student }: StudentCardProps) {
           {initialsOf(student.name)}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-base font-semibold text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
+          <h2 className="truncate text-base font-semibold text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
             {student.name}
-          </h3>
+          </h2>
           <p className="truncate text-sm text-muted-foreground">{student.email}</p>
           {student.schoolName && <p className="truncate text-xs text-muted-foreground">{student.schoolName}</p>}
         </div>

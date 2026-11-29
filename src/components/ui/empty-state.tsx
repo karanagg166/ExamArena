@@ -31,7 +31,7 @@ export function EmptyState({ icon, title, description, action, className }: Empt
       </span>
 
       <div className="max-w-sm space-y-1">
-        <h3 className="text-[0.9375rem] font-semibold text-foreground">{title}</h3>
+        <h2 className="text-[0.9375rem] font-semibold text-foreground">{title}</h2>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
 

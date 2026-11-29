@@ -66,7 +66,7 @@ export default function SchoolClassCard({
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               {/* The whole card is clickable through this link's stretched hit area. */}
               <Link
                 href={`${basePath}/${schoolClass.id}`}
@@ -74,7 +74,7 @@ export default function SchoolClassCard({
               >
                 {schoolClass.name}
               </Link>
-            </h3>
+            </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {schoolClass.year && schoolClass.section
                 ? `Year ${schoolClass.year} · Section ${schoolClass.section}`

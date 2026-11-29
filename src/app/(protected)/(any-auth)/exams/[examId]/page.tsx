@@ -82,7 +82,7 @@ export default function ExamDetailViewPage() {
                 variant="neutral"
                 className="px-3 py-1 text-sm border-border"
               >
-                {exam.subject.replace("_", " ")}
+                {humanizeEnum(exam.subject)}
               </Badge>
             )}
           </div>
@@ -94,7 +94,7 @@ export default function ExamDetailViewPage() {
         <div className="lg:col-span-2 space-y-8">
           <GlassCard padding="lg">
             <h2 className="text-lg font-semibold mb-6 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-[var(--accent)]" />
+              <FileText className="w-5 h-5 text-primary" />
               General Instructions
             </h2>
             <div className="text-[var(--text-secondary)] bg-muted p-6 rounded-2xl border border-border whitespace-pre-wrap leading-relaxed">
@@ -121,12 +121,12 @@ export default function ExamDetailViewPage() {
                   <GlassCard
                     key={idx}
                     padding="md"
-                    className="border-border hover:border-[var(--accent)]/30 transition-colors"
+                    className="border-border hover:border-primary/30 transition-colors"
                   >
                     <div className="flex justify-between items-start gap-4">
                       <div className="flex items-start gap-3 w-full">
-                        <div className="w-8 h-8 rounded-lg bg-[var(--accent)]/10 flex items-center justify-center shrink-0 border border-[var(--accent)]/20 mt-1">
-                          <span className="text-[var(--accent)] font-bold text-sm">
+                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20 mt-1">
+                          <span className="text-primary font-bold text-sm">
                             {q.questionNumber}
                           </span>
                         </div>
@@ -207,7 +207,7 @@ export default function ExamDetailViewPage() {
         <div className="space-y-6">
           <GlassCard
             padding="lg"
-            className="border-[var(--accent)]/20 bg-[var(--accent)]/5"
+            className="border-primary/20 bg-primary/5"
           >
             <h3 className="font-bold text-foreground mb-6 text-xs opacity-80">
               Examination Profile
@@ -215,7 +215,7 @@ export default function ExamDetailViewPage() {
 
             <div className="space-y-5">
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[var(--accent)]/10 flex items-center justify-center text-[var(--accent)] border border-[var(--accent)]/20">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20">
                   <Calendar className="w-5 h-5" />
                 </div>
                 <div>
@@ -306,7 +306,7 @@ export default function ExamDetailViewPage() {
             </Button>
           ) : (
             <>
-              <Button className="w-full py-6 rounded-2xl transition-transform shadow-[var(--accent)]/20 group">
+              <Button className="w-full py-6 rounded-2xl transition-transform shadow-[var(--primary)]/20 group">
                 View Assessment Stats
               </Button>
               <p className="text-center text-xs text-[var(--text-muted)] italic">

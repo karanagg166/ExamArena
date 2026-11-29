@@ -188,7 +188,7 @@ export default function ExamViewPage() {
             <GlassCard padding="lg" className="space-y-6">
               <div className="flex items-center gap-2 text-primary font-medium">
                 <FileText className="w-5 h-5" />
-                <h3>About this Exam</h3>
+                <h2>About this exam</h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -241,7 +241,7 @@ export default function ExamViewPage() {
 
               {exam.instructions && (
                 <div className="pt-6 border-t border-[var(--border-subtle)] space-y-3">
-                  <h4 className="text-sm font-semibold text-foreground">Student Instructions</h4>
+                  <h3 className="text-sm font-semibold text-foreground">Instructions for students</h3>
                   <div className="p-4 rounded-xl bg-[var(--surface-1)] text-[var(--text-muted)] text-sm leading-relaxed whitespace-pre-wrap">
                     {exam.instructions}
                   </div>
@@ -324,7 +324,7 @@ export default function ExamViewPage() {
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-foreground text-base">{secName}</span>
                           <Badge variant="neutral" className="text-xs">
-                            {secType.replace(/_/g, " ")}
+                            {humanizeEnum(secType)}
                           </Badge>
                           <Badge variant="default" className="text-xs">
                             {secMarksPerQ} Marks / Q

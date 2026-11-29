@@ -160,14 +160,14 @@ export default function PrincipalDashboard() {
           </div>
           <button
             onClick={() => setIsEditing(!isEditing)}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"
+            className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--brand-hover)]"
           >
             {isEditing ? (
               <X className="w-4 h-4" />
             ) : (
               <Edit2 className="w-4 h-4" />
             )}
-            {isEditing ? "Cancel" : "Edit Profile"}
+            {isEditing ? "Cancel" : "Edit profile"}
           </button>
         </div>
 

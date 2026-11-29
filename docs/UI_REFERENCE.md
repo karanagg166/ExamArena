@@ -8,7 +8,7 @@ scales). Before/after screenshots are in `docs/ui/`.
 
 ExamArena borrows from the things students and teachers already trust in an
 exam hall: the printed question paper and the school almanac. Light mode is
-**paper**: warm off-white sheets, ink text, hairline rules. Dark mode is a
+**paper**: cool off-white sheets like a photocopied question paper, ink text, hairline rules. Dark mode is a
 **blackboard**: green-black ground, chalk text. The screen should feel calm
 when someone is working against a clock.
 

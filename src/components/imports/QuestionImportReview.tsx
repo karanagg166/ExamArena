@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { humanizeEnum } from "@/lib/format";
 import {
   AlertCircle,
   AlertTriangle,
@@ -254,7 +255,7 @@ export function QuestionImportReview({
                     </Badge>
                   ) : (
                     <Badge variant="outline" className="text-xs">
-                      {q.question_type.replace(/_/g, " ")}
+                      {humanizeEnum(q.question_type)}
                     </Badge>
                   )}
 

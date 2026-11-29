@@ -1,4 +1,5 @@
 import React from "react";
+import { humanizeEnum } from "@/lib/format";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -60,7 +61,7 @@ export function QuestionCard({
         )}
         onClick={onToggleExpand}
       >
-        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-[var(--surface-3)] text-sm font-semibold text-[var(--accent)] shrink-0">
+        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-[var(--surface-3)] text-sm font-semibold text-primary shrink-0">
           {index + 1}
         </div>
 
@@ -80,7 +81,7 @@ export function QuestionCard({
               </Badge>
             )}
             <Badge variant="neutral" className="text-xs hidden sm:inline-flex">
-              {currentType.replace(/_/g, " ")}
+              {humanizeEnum(currentType)}
             </Badge>
             {question.difficulty && (
               <Badge variant={DIFFICULTY_BADGE[question.difficulty]} className="text-xs">
@@ -131,7 +132,7 @@ export function QuestionCard({
               <span>
                 Type:{" "}
                 <strong className="text-[var(--text-primary)]">
-                  {currentType.replace(/_/g, " ")}
+                  {humanizeEnum(currentType)}
                 </strong>
               </span>
               <span>•</span>

@@ -40,11 +40,11 @@ export default function SchoolCard({ school, onClick }: SchoolCardProps) {
           <h3 className="text-base font-semibold text-[var(--text-primary)] truncate leading-snug">
             {school.name}
           </h3>
-          <p className="text-xs text-[var(--accent)] font-mono mt-0.5">
+          <p className="text-xs text-primary font-mono mt-0.5">
             {school.schoolCode}
           </p>
         </div>
-        <span className="shrink-0 text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--accent-muted)] text-[var(--accent)] border border-[var(--accent)]/20">
+        <span className="shrink-0 text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--accent-muted)] text-primary border border-primary/20">
           {school.type
             ? school.type.charAt(0) + school.type.slice(1).toLowerCase()
             : "Public"}

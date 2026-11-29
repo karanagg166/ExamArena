@@ -14,9 +14,9 @@ export default function TeacherCard({ teacher }: TeacherCardProps) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-base font-semibold text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
+          <h2 className="truncate text-base font-semibold text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
             {teacher.name}
-          </h3>
+          </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">{teacher.department}</p>
         </div>
         <span className="shrink-0 text-xs text-muted-foreground">
