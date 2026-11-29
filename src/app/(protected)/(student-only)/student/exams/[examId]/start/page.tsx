@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { FormMessage } from '@/components/ui/form-message';
 import { Spinner } from '@/components/ui/loading';
+import { humanizeEnum } from '@/lib/format';
 import { useAttemptEngine } from '@/hooks/useAttemptEngine';
 import { getErrorMessage } from '@/lib/error';
 import type { Exam } from '@/types';
@@ -153,7 +154,7 @@ export default function ExamStartPage() {
     { label: "Time allowed", value: `${exam.duration} min` },
     { label: "Maximum marks", value: String(exam.maxMarks) },
     { label: "Questions", value: String(questionCount) },
-    { label: "Type", value: exam.type.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) },
+    { label: "Type", value: humanizeEnum(exam.type) || "Exam" },
   ];
 
   return (
