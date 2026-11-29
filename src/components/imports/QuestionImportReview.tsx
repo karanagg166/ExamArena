@@ -250,7 +250,7 @@ export function QuestionImportReview({
 
                   {isUnknown ? (
                     <Badge variant="destructive" className="text-xs">
-                      UNKNOWN TYPE ⚠
+                      Unknown type
                     </Badge>
                   ) : (
                     <Badge variant="outline" className="text-xs">
@@ -260,7 +260,7 @@ export function QuestionImportReview({
 
                   {hasMissingMarks ? (
                     <Badge variant="warning" className="text-xs">
-                      Missing Marks ⚠
+                      Marks missing
                     </Badge>
                   ) : (
                     <span className="text-xs font-semibold text-muted-foreground">
@@ -276,7 +276,7 @@ export function QuestionImportReview({
                         ? "warning"
                         : "neutral"
                     }
-                    className="text-[10px]"
+                    className="text-xs"
                   >
                     {q.confidence} CONFIDENCE
                   </Badge>
@@ -327,7 +327,7 @@ export function QuestionImportReview({
                   {/* Meta Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div>
-                      <label className="text-[11px] font-semibold text-[var(--text-dimmed)] uppercase">
+                      <label className="text-xs font-semibold text-[var(--text-dimmed)]">
                         Question #
                       </label>
                       <Input
@@ -341,7 +341,7 @@ export function QuestionImportReview({
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-semibold text-[var(--text-dimmed)] uppercase">
+                      <label className="text-xs font-semibold text-[var(--text-dimmed)]">
                         Type
                       </label>
                       <Select
@@ -365,7 +365,7 @@ export function QuestionImportReview({
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-semibold text-[var(--text-dimmed)] uppercase">
+                      <label className="text-xs font-semibold text-[var(--text-dimmed)]">
                         Marks
                       </label>
                       <Input
@@ -385,7 +385,7 @@ export function QuestionImportReview({
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-semibold text-[var(--text-dimmed)] uppercase">
+                      <label className="text-xs font-semibold text-[var(--text-dimmed)]">
                         Section
                       </label>
                       <Input
@@ -401,7 +401,7 @@ export function QuestionImportReview({
 
                   {/* Question Text */}
                   <div>
-                    <label className="text-[11px] font-semibold text-[var(--text-dimmed)] uppercase">
+                    <label className="text-xs font-semibold text-[var(--text-dimmed)]">
                       Question Text
                     </label>
                     <Textarea
@@ -417,7 +417,7 @@ export function QuestionImportReview({
                   {isObjective && (
                     <div className="space-y-2 pt-2">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-semibold text-[var(--text-dimmed)] uppercase">
+                        <label className="text-xs font-semibold text-[var(--text-dimmed)]">
                           Answer Options
                         </label>
                         <Button

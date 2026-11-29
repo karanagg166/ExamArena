@@ -370,7 +370,7 @@ export function AnswerKeyImportModal({
                   </div>
                   {activeImportId && (
                     <div className="flex items-center justify-between pt-2 border-t border-rose-500/30">
-                      <span className="text-[11px] text-destructive">
+                      <span className="text-xs text-destructive">
                         Uploaded answer key is preserved on server.
                       </span>
                       <Button

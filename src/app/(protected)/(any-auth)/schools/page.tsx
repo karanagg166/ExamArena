@@ -115,7 +115,7 @@ export default function SchoolsPage() {
             <SlidersHorizontal className="h-4 w-4" />
             Filters
             {activeFilterCount > 0 && (
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
                 {activeFilterCount}
               </span>
             )}
@@ -218,8 +218,8 @@ export default function SchoolsPage() {
         {!loading && !error && schools.length === 0 && (
           <EmptyState
             icon={SchoolIcon}
-            title="No schools found"
-            description="Try adjusting your filters to find what you're looking for."
+            title="No schools match"
+            description="Try fewer filters, or check the exam code with your teacher."
             action={
               activeFilterCount > 0 ? (
                 <Button variant="secondary" size="sm" onClick={handleReset}>

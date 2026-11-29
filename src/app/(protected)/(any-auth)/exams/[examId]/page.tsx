@@ -137,14 +137,14 @@ export default function ExamDetailViewPage() {
                             <div className="flex flex-wrap gap-2 pt-1">
                               <Badge
                                 variant="neutral"
-                                className="text-[10px] uppercase tracking-tighter opacity-70"
+                                className="text-xs tracking-tighter opacity-70 font-semibold"
                               >
                                 {q.questionType.replace("_", " ")}
                               </Badge>
                               {q.wordLimit && (
                                 <Badge
                                   variant="neutral"
-                                  className="text-[10px] uppercase tracking-tighter opacity-70"
+                                  className="text-xs tracking-tighter opacity-70 font-semibold"
                                 >
                                   {q.wordLimit} Word Limit
                                 </Badge>
@@ -167,7 +167,7 @@ export default function ExamDetailViewPage() {
                                     >
                                       <span>{opt.text}</span>
                                       {opt.isCorrect && (
-                                        <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-success opacity-80 shrink-0">
+                                        <span className="ml-2 text-xs font-bold text-success opacity-80 shrink-0">
                                           Correct
                                         </span>
                                       )}
@@ -208,7 +208,7 @@ export default function ExamDetailViewPage() {
             padding="lg"
             className="border-[var(--accent)]/20 bg-[var(--accent)]/5"
           >
-            <h3 className="font-bold text-foreground mb-6 uppercase text-xs tracking-widest opacity-80">
+            <h3 className="font-bold text-foreground mb-6 text-xs opacity-80">
               Examination Profile
             </h3>
 
@@ -259,7 +259,7 @@ export default function ExamDetailViewPage() {
 
           {/* Teacher Profile Card */}
           <GlassCard padding="lg">
-            <h3 className="font-bold text-foreground mb-6 uppercase text-xs tracking-widest opacity-80">
+            <h3 className="font-bold text-foreground mb-6 text-xs opacity-80">
               Conducted By
             </h3>
 
@@ -287,7 +287,7 @@ export default function ExamDetailViewPage() {
                     <p className="text-sm font-semibold text-[var(--text-secondary)]">
                       {exam.teacher.school.name}
                     </p>
-                    <p className="text-[10px] text-[var(--text-dimmed)] uppercase tracking-wider">
+                    <p className="text-xs text-[var(--text-dimmed)] font-semibold">
                       Host Institution
                     </p>
                   </div>
@@ -299,16 +299,16 @@ export default function ExamDetailViewPage() {
           {ability.can("start", "Attempt") ? (
             <Button
               onClick={() => router.push(`/student/exams/${exam.id}/start`)}
-              className="w-full py-6 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:scale-[1.02] transition-transform shadow-xl text-white font-semibold"
+              className="w-full py-6 rounded-2xl transition-transform text-primary-foreground font-semibold bg-primary"
             >
               Give the Assessment
             </Button>
           ) : (
             <>
-              <Button className="w-full py-6 rounded-2xl bg-gradient-to-r from-[var(--accent)] to-violet-600 hover:scale-[1.02] transition-transform shadow-xl shadow-[var(--accent)]/20 group">
+              <Button className="w-full py-6 rounded-2xl transition-transform shadow-[var(--accent)]/20 group">
                 View Assessment Stats
               </Button>
-              <p className="text-center text-[10px] text-[var(--text-muted)] italic">
+              <p className="text-center text-xs text-[var(--text-muted)] italic">
                 * Action available for administrators and instructors.
               </p>
             </>

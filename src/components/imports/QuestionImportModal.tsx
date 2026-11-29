@@ -384,7 +384,7 @@ export function QuestionImportModal({
               {/* Upload Tips */}
               <div className="p-4 rounded-xl bg-[var(--surface-2)]/50 border border-[var(--border-subtle)] space-y-1 text-xs text-[var(--text-muted)]">
                 <p className="font-semibold text-muted-foreground">Phase 1 AI Import Guidelines:</p>
-                <ul className="list-disc list-inside space-y-0.5 text-[11px]">
+                <ul className="list-disc list-inside space-y-0.5 text-xs">
                   <li>Digital PDFs with selectable text yield the best extraction accuracy.</li>
                   <li>Questions will be parsed into editable drafts for your explicit review.</li>
                   <li>Answer keys are not guessed; you have final editorial control.</li>

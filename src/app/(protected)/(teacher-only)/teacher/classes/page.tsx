@@ -93,14 +93,14 @@ export default function TeacherClassesPage() {
   if (!school) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-lg rounded-2xl border border-border bg-muted p-8 shadow-xl space-y-4">
+        <div className="max-w-lg rounded-2xl border border-border bg-muted p-8 space-y-4">
           <h2 className="text-2xl font-bold text-foreground">No School Associated</h2>
           <p className="text-sm text-muted-foreground">
             You must be connected to a school to view or manage classes. You can join an existing school or become a Principal to start your own school.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Button onClick={() => router.push("/teacher/school/join")}>
-              Join a School →
+              Join a school
             </Button>
             <Button variant="secondary" onClick={() => router.push("/signup/principal/create-school")}>
               Start Your Own School
@@ -155,7 +155,7 @@ export default function TeacherClassesPage() {
       {/* Modal for Requesting to Teach a Class */}
       {requestModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <UserPlus size={18} className="text-primary" />

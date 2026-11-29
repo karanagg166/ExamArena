@@ -268,11 +268,11 @@ export default function StudentDashboard() {
           </div>
 
           {latestRequest && latestRequest.status !== "REJECTED" ? (
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-xl">
+            <div className="rounded-2xl border border-border bg-card p-6">
               <div className="flex items-start gap-4">
                 <div className="rounded-xl bg-card p-3">{requestIcon}</div>
                 <div>
-                  <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground">{latestRequest.status}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{latestRequest.status}</p>
                   <h2 className="mt-1 text-xl font-semibold">{latestRequest.className}</h2>
                   <p className="mt-2 text-sm text-muted-foreground">
                     {latestRequest.status === "PENDING"
@@ -288,7 +288,7 @@ export default function StudentDashboard() {
               )}
             </div>
           ) : (
-            <form onSubmit={handleJoinClass} className="rounded-2xl border border-border bg-card p-6 shadow-xl">
+            <form onSubmit={handleJoinClass} className="rounded-2xl border border-border bg-card p-6">
               {latestRequest?.status === "REJECTED" && (
                 <div className="mb-5 flex gap-3 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm text-destructive">
                   {requestIcon}
@@ -305,7 +305,7 @@ export default function StudentDashboard() {
                   onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
                   placeholder="e.g. 8F2KQ9XA"
                   autoCapitalize="characters"
-                  className="font-mono uppercase tracking-[0.14em]"
+                  className="font-mono"
                   required
                 />
                 <Button type="submit" disabled={joinRequestLoading || !joinCode.trim()}>
@@ -432,7 +432,7 @@ export default function StudentDashboard() {
               <div>
                 <div className="flex items-center justify-between">
                   <label className="text-sm text-muted-foreground">Roll Number</label>
-                  <span className="text-[11px] font-semibold text-success bg-emerald-950/40 border border-emerald-800/60 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-semibold text-success bg-emerald-950/40 border border-emerald-800/60 px-2 py-0.5 rounded-full">
                     Locked by School
                   </span>
                 </div>
@@ -443,7 +443,7 @@ export default function StudentDashboard() {
                   readOnly
                   className="w-full mt-1 bg-muted border border-border rounded-lg px-3 py-2 text-muted-foreground font-mono cursor-not-allowed opacity-90"
                 />
-                <p className="text-[11px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Assigned by school administration upon enrollment approval. Cannot be changed.
                 </p>
               </div>
@@ -482,8 +482,8 @@ export default function StudentDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Father Details */}
               <div className="p-4 rounded-xl bg-muted border border-border space-y-3">
-                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
-                  👨 Father&apos;s Details
+                <h3 className="text-sm font-semibold text-foreground">
+                  Father&apos;s details
                 </h3>
                 <div>
                   <label className="text-xs text-muted-foreground">Father&apos;s Name</label>
@@ -539,8 +539,8 @@ export default function StudentDashboard() {
 
               {/* Mother Details */}
               <div className="p-4 rounded-xl bg-muted border border-border space-y-3">
-                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
-                  👩 Mother&apos;s Details
+                <h3 className="text-sm font-semibold text-foreground">
+                  Mother&apos;s details
                 </h3>
                 <div>
                   <label className="text-xs text-muted-foreground">Mother&apos;s Name</label>
@@ -596,8 +596,8 @@ export default function StudentDashboard() {
 
               {/* Guardian Details */}
               <div className="p-4 rounded-xl bg-muted border border-border space-y-3">
-                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
-                  🛡️ Guardian Details (Optional)
+                <h3 className="text-sm font-semibold text-foreground">
+                  Guardian details (optional)
                 </h3>
                 <div>
                   <label className="text-xs text-muted-foreground">Guardian Name</label>

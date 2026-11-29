@@ -171,9 +171,8 @@ export default function StudentsPage() {
         {/* Empty state */}
         {!loading && !error && students.length === 0 && (
           <div className="py-20 text-center text-muted-foreground">
-            <p className="mb-3 text-4xl">🎓</p>
-            <p className="text-lg font-medium text-muted-foreground">
-              No students found
+                        <p className="text-lg font-medium text-muted-foreground">
+              No students match
             </p>
             <p className="mt-1 text-sm">Try adjusting your filters</p>
           </div>
@@ -215,7 +214,7 @@ function FilterInput({
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={id}
-        className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
+        className="text-xs font-medium text-muted-foreground"
       >
         {label}
       </label>

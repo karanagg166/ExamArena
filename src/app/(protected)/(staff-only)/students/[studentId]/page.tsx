@@ -139,10 +139,10 @@ export default function StudentDetailPage() {
   if (error) {
     return (
       <div className="p-8 min-h-[80vh] flex items-center justify-center">
-        <Card className="max-w-md w-full border-red-500/30 shadow-xl">
+        <Card className="max-w-md w-full border-red-500/30">
           <CardContent className="space-y-4 pt-6">
             <h2 className="text-destructive font-bold flex items-center gap-2">
-              <span>⚠️</span> Unable to load profile
+              We couldn’t load this profile
             </h2>
             <p className="text-sm text-muted-foreground">{error}</p>
             <Button
@@ -191,16 +191,16 @@ export default function StudentDetailPage() {
         </Link>
       </div>
 
-      <div className="w-full max-w-5xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="w-full max-w-5xl mx-auto space-y-6">
         {/* Hero Banner Card */}
-        <Card className="overflow-hidden border-none shadow-xl bg-gradient-to-br from-indigo-50 to-white dark:from-slate-900 dark:to-slate-950">
-          <div className="h-28 bg-gradient-to-r from-indigo-500/20 via-violet-500/10 to-transparent w-full" />
+        <Card className="overflow-hidden">
+          <div className="h-28 w-full bg-muted" />
 
           <CardContent className="relative px-6 md:px-8 pb-6 pt-0">
             <div className="-mt-14 mb-4 relative z-10 flex flex-col md:flex-row items-center md:items-end justify-between gap-6">
               <div className="flex flex-col md:flex-row items-center md:items-end gap-5 text-center md:text-left">
                 {/* Avatar */}
-                <div className="w-28 h-28 rounded-2xl bg-card p-2 shadow-lg flex-shrink-0 border border-indigo-500/30">
+                <div className="w-28 h-28 rounded-2xl bg-card p-2 flex-shrink-0 border border-indigo-500/30">
                   <div className="w-full h-full bg-info-soft rounded-xl flex items-center justify-center text-primary">
                     <User size={44} className="opacity-60" />
                   </div>
@@ -280,7 +280,7 @@ export default function StudentDetailPage() {
           <div className="grid md:grid-cols-2 gap-6 animate-in fade-in duration-300">
             {/* Personal Details */}
             <Card className="p-6 border border-border shadow-sm space-y-4">
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+              <h3 className="text-sm font-semibold text-muted-foreground">
                 Personal Information
               </h3>
               <div className="space-y-3">
@@ -300,7 +300,7 @@ export default function StudentDetailPage() {
                 />
               </div>
 
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider pt-3">
+              <h3 className="text-sm font-semibold text-muted-foreground pt-3">
                 School & Class Enrolment
               </h3>
               <div className="p-3 rounded-xl bg-muted border border-border space-y-2">
@@ -312,14 +312,14 @@ export default function StudentDetailPage() {
 
             {/* Parent & Guardian Info */}
             <Card className="p-6 border border-border shadow-sm space-y-4">
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
                 <Users size={16} />
                 Parent & Guardian Contacts
               </h3>
               <div className="space-y-4">
                 {student.fatherName && (
                   <div className="p-3 rounded-xl bg-muted border border-border space-y-1">
-                    <p className="text-xs font-bold text-primary">👨 Father</p>
+                    <p className="text-xs font-bold text-primary">Father</p>
                     <DetailRow label="Name" value={student.fatherName} />
                     {student.fatherEmail && (
                       <DetailRow
@@ -333,7 +333,7 @@ export default function StudentDetailPage() {
 
                 {student.motherName && (
                   <div className="p-3 rounded-xl bg-muted border border-border space-y-1">
-                    <p className="text-xs font-bold text-primary">👩 Mother</p>
+                    <p className="text-xs font-bold text-primary">Mother</p>
                     <DetailRow label="Name" value={student.motherName} />
                     {student.motherEmail && (
                       <DetailRow
@@ -348,7 +348,7 @@ export default function StudentDetailPage() {
                 {student.guardianName && (
                   <div className="p-3 rounded-xl bg-muted border border-border space-y-1">
                     <p className="text-xs font-bold text-primary">
-                      🛡️ Guardian ({student.guardianRelation || "Guardian"})
+                      Guardian ({student.guardianRelation || "Guardian"})
                     </p>
                     <DetailRow label="Name" value={student.guardianName} />
                     {student.guardianEmail && (

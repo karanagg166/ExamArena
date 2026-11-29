@@ -204,9 +204,8 @@ export default function TeachersPage() {
 
         {!loading && !error && teachers.length === 0 && (
           <div className="py-20 text-center text-muted-foreground">
-            <p className="mb-3 text-4xl">👨‍🏫</p>
-            <p className="text-lg font-medium text-muted-foreground">
-              No teachers found
+                        <p className="text-lg font-medium text-muted-foreground">
+              No teachers match
             </p>
             <p className="mt-1 text-sm">Try adjusting your filters</p>
           </div>
@@ -242,7 +241,7 @@ function FilterInput({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <label className="text-xs font-medium text-muted-foreground">
         {label}
       </label>
       <input
@@ -270,7 +269,7 @@ function FilterSelect({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <label className="text-xs font-medium text-muted-foreground">
         {label}
       </label>
       <select

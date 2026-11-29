@@ -341,7 +341,7 @@ export function AnswerKeyImportReview({
                     )}
 
                     {ans.confidence && (
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary" className="text-xs">
                         {ans.confidence}
                       </Badge>
                     )}
@@ -466,7 +466,7 @@ export function AnswerKeyImportReview({
                           variant="ghost"
                           size="sm"
                           onClick={() => addRubricCriterion(idx)}
-                          className="h-6 px-2 text-[11px] text-primary"
+                          className="h-6 px-2 text-xs text-primary"
                         >
                           <Plus className="w-3 h-3 mr-1" />
                           Add Step
@@ -511,7 +511,7 @@ export function AnswerKeyImportReview({
                           ))}
                         </div>
                       ) : (
-                        <p className="text-[11px] text-muted-foreground italic">
+                        <p className="text-xs text-muted-foreground italic">
                           No criteria specified.
                         </p>
                       )}
@@ -534,7 +534,7 @@ export function AnswerKeyImportReview({
 
                     {/* Warnings */}
                     {ans.warnings && ans.warnings.length > 0 && (
-                      <div className="text-[11px] text-warning bg-amber-500/10 p-2 rounded border border-amber-500/20">
+                      <div className="text-xs text-warning bg-amber-500/10 p-2 rounded border border-amber-500/20">
                         {ans.warnings.map((w, wIdx) => (
                           <div key={wIdx}>• {w}</div>
                         ))}

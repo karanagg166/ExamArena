@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import {
-  Sparkles,
+  Wand2,
   CheckCircle2,
   Clock,
   Bot,
@@ -141,7 +141,7 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
               </>
             ) : (
               <>
-                <Sparkles size={15} />
+                <Wand2 size={15} aria-hidden="true" />
                 <span>Evaluate Pending with AI</span>
               </>
             )}
@@ -218,46 +218,46 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Total</span>
+            <span className="text-xs font-semibold">Total</span>
             <HelpCircle size={15} className="text-muted-foreground" />
           </div>
           <p className="text-xl font-bold text-foreground">
             {summary.totalSubjectiveAnswers}
           </p>
-          <p className="text-[11px] text-muted-foreground">Subjective answers</p>
+          <p className="text-xs text-muted-foreground">Subjective answers</p>
         </div>
 
         <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Pending</span>
+            <span className="text-xs font-semibold">Pending</span>
             <Clock size={15} className="text-warning" />
           </div>
           <p className="text-xl font-bold text-warning">
             {summary.pending}
           </p>
-          <p className="text-[11px] text-muted-foreground">Awaiting AI evaluation</p>
+          <p className="text-xs text-muted-foreground">Awaiting AI evaluation</p>
         </div>
 
         <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">AI Suggestions</span>
+            <span className="text-xs font-semibold">AI Suggestions</span>
             <Bot size={15} className="text-primary" />
           </div>
           <p className="text-xl font-bold text-primary">
             {summary.aiSuggestionsReady}
           </p>
-          <p className="text-[11px] text-muted-foreground">Draft suggestions ready</p>
+          <p className="text-xs text-muted-foreground">Draft suggestions ready</p>
         </div>
 
         <div className="rounded-xl border border-border bg-muted p-3.5 space-y-1">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Teacher Graded</span>
+            <span className="text-xs font-semibold">Teacher Graded</span>
             <CheckCircle2 size={15} className="text-success" />
           </div>
           <p className="text-xl font-bold text-success">
             {summary.teacherGraded}
           </p>
-          <p className="text-[11px] text-muted-foreground">Final marks approved</p>
+          <p className="text-xs text-muted-foreground">Final marks approved</p>
         </div>
       </div>
     </GlassCard>

@@ -34,7 +34,7 @@ export function ConfirmSubmitDialog({
         aria-modal="true"
         aria-labelledby="confirm-submit-title"
         aria-describedby="confirm-submit-body"
-        className="w-full max-w-md rounded-lg border border-border bg-popover p-6 shadow-lg animate-scale-in"
+        className="w-full max-w-md rounded-lg border border-border bg-popover p-6 animate-scale-in"
       >
         <h3 id="confirm-submit-title" className="font-heading text-xl font-semibold text-foreground">
           Submit with questions unanswered?

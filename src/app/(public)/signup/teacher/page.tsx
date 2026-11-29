@@ -112,9 +112,9 @@ export default function SignupTeacherPage() {
 
   return (
     <div className="page-shell flex min-h-screen items-center justify-center py-12 text-foreground">
-      <Card className="w-full max-w-xl shadow-2xl">
+      <Card className="w-full max-w-xl">
         <CardHeader>
-          <Badge className="w-fit uppercase tracking-widest">Step 2 of 2</Badge>
+          <Badge className="w-fit font-semibold">Step 2 of 2</Badge>
           <CardTitle className="text-2xl">
             Complete your Teacher profile
           </CardTitle>
@@ -216,7 +216,7 @@ export default function SignupTeacherPage() {
               className="mt-4 w-full"
               size="lg"
             >
-              {saving ? "Setting up…" : "Complete Setup →"}
+              {saving ? "Setting up…" : "Finish setup"}
             </Button>
 
             <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">

@@ -129,7 +129,7 @@ export function ClassStudentsList({ classId }: { classId: string }) {
               </div>
 
               <div className="pt-3 border-t border-border space-y-1">
-                <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
+                <p className="text-xs text-muted-foreground font-semibold">
                   Guardian Info
                 </p>
                 <p className="text-sm text-muted-foreground">{student.parentName || "—"}</p>
@@ -141,7 +141,7 @@ export function ClassStudentsList({ classId }: { classId: string }) {
               <div className="pt-2">
                 <Link href={`/students/${student.id}`}>
                   <button className="w-full text-center py-2 text-xs font-semibold rounded-lg bg-muted hover:bg-muted text-primary transition-colors">
-                    View Academic & Exam Records →
+                    View exam record
                   </button>
                 </Link>
               </div>

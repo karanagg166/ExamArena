@@ -135,7 +135,7 @@ export default function ClassRequestsPage() {
         {/* Approve & Assign Roll Number Modal */}
         {approvingReq && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-card border border-border rounded-3xl p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+            <div className="w-full max-w-md bg-card border border-border rounded-3xl p-6 space-y-5 animate-in zoom-in-95 duration-200">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="text-xl font-bold text-foreground">
@@ -162,7 +162,7 @@ export default function ClassRequestsPage() {
               </div>
 
               <div className="space-y-3">
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <label className="text-xs font-bold text-muted-foreground">
                   Roll Number Mode
                 </label>
 
@@ -177,7 +177,7 @@ export default function ClassRequestsPage() {
                     }`}
                   >
                     Automatic Next
-                    <p className="text-[10px] font-normal text-muted-foreground mt-0.5">
+                    <p className="text-xs font-normal text-muted-foreground mt-0.5">
                       Sequential roll number
                     </p>
                   </button>
@@ -192,7 +192,7 @@ export default function ClassRequestsPage() {
                     }`}
                   >
                     Custom Roll No
-                    <p className="text-[10px] font-normal text-muted-foreground mt-0.5">
+                    <p className="text-xs font-normal text-muted-foreground mt-0.5">
                       Enter manual number
                     </p>
                   </button>

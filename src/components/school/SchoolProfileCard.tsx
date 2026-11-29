@@ -15,12 +15,12 @@ import { formatDateIST } from "@/lib/date";
 
 export default function SchoolProfileCard({ school }: { school: School }) {
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <Card className="overflow-hidden border-none shadow-xl bg-gradient-to-br from-indigo-50 to-white dark:from-slate-900 dark:to-slate-950">
+    <div className="w-full max-w-4xl mx-auto space-y-6">
+      <Card className="overflow-hidden">
         <div className="h-32 bg-indigo-600/10 dark:bg-indigo-600/20 w-full" />
         <CardContent className="relative px-8 pb-8 pt-0">
           <div className="-mt-16 mb-4 relative z-10 flex flex-col md:flex-row items-center md:items-end gap-6">
-            <div className="w-32 h-32 rounded-2xl bg-card p-2 shadow-lg flex-shrink-0 border border-indigo-500/30">
+            <div className="w-32 h-32 rounded-2xl bg-card p-2 flex-shrink-0 border border-indigo-500/30">
               <div className="w-full h-full bg-info-soft rounded-xl flex items-center justify-center text-primary">
                 <Building2 size={48} className="opacity-50" />
               </div>
@@ -47,7 +47,7 @@ export default function SchoolProfileCard({ school }: { school: School }) {
 
           <div className="grid md:grid-cols-2 gap-8 mt-8 border-t border-border pt-8">
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+              <h3 className="text-sm font-semibold text-muted-foreground">
                 Contact Information
               </h3>
               <div className="space-y-3">
@@ -103,7 +103,7 @@ export default function SchoolProfileCard({ school }: { school: School }) {
 
             <div className="space-y-6">
               <div className="space-y-4">
-                <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
+                <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
                   <UserCheck size={16} />
                   Administration
                 </h3>
@@ -118,7 +118,7 @@ export default function SchoolProfileCard({ school }: { school: School }) {
               </div>
 
               <div className="space-y-4 border-t border-border pt-6">
-                <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
+                <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
                   <Calendar size={16} />
                   System Information
                 </h3>

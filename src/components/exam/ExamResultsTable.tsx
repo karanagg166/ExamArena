@@ -199,7 +199,7 @@ export function ExamResultsTable({
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border bg-muted shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-muted text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+            <thead className="border-b border-border bg-muted text-xs text-muted-foreground font-semibold">
               <tr>
                 <th className="px-5 py-3.5">Rank</th>
                 <th className="px-5 py-3.5">Student</th>

@@ -187,13 +187,12 @@ function TeacherRequestsContent() {
                 className="text-muted-foreground hover:text-foreground pl-0"
                 onClick={() => router.push("/dashboard")}
               >
-                <ArrowLeft className="w-4 h-4 mr-1.5" /> Back to Dashboard
+                <ArrowLeft className="w-4 h-4 mr-1.5" /> Back to home
               </Button>
             </div>
             <PageHeader
-              overline="Teacher Approvals & Requests"
-              title="Requests & Approvals Command Center"
-              subtitle="Approve student class enrollments, track your school join status, and review class teaching assignments."
+              title="Requests"
+              subtitle="Students asking to join your classes, and the status of your own request to join a school."
             />
           </div>
           <div className="flex items-center gap-3">
@@ -440,7 +439,7 @@ function TeacherRequestsContent() {
                   <div>
                     <div className="flex items-center gap-2">
                       <h4 className="text-base font-bold text-foreground">Currently Enrolled: {school.name}</h4>
-                      <Badge variant="success" className="text-[10px] uppercase tracking-wider">Active Faculty</Badge>
+                      <Badge variant="success" className="text-xs font-semibold">Active Faculty</Badge>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
                       School Code: <span className="text-foreground font-mono font-bold">{school.schoolCode}</span> • You are actively enrolled in this institution.
@@ -577,7 +576,7 @@ function TeacherRequestsContent() {
         {/* ─── APPROVAL MODAL WITH ROLL NUMBER ─── */}
         {approvingStudentReq && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-fade-in">
-            <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 space-y-5 shadow-2xl">
+            <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 space-y-5">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="text-lg font-bold text-foreground">Approve Student Enrollment</h3>

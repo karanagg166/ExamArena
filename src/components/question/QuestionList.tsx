@@ -310,7 +310,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
 
       {/* ── Sections Overview Strip ── */}
       <div className="flex flex-wrap items-center gap-2 bg-[var(--surface-1)] p-3 rounded-xl border border-[var(--border-subtle)]">
-        <span className="text-xs font-semibold text-[var(--text-dimmed)] uppercase tracking-wider mr-2">
+        <span className="text-xs font-semibold text-[var(--text-dimmed)] mr-2">
           Sections:
         </span>
         {visibleSections.map((sec) => {
@@ -325,15 +325,15 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
               <span className="text-[var(--text-muted)]">
                 ({sec.questionType.replace(/_/g, " ")})
               </span>
-              <Badge variant="default" className="text-[10px]">
+              <Badge variant="default" className="text-xs">
                 {sec.marksPerQuestion}M/Q
               </Badge>
               {sec.negativeMarking && (
-                <Badge variant="warning" className="text-[10px]">
+                <Badge variant="warning" className="text-xs">
                   -{sec.negativeMarks} Neg
                 </Badge>
               )}
-              <Badge variant="neutral" className="text-[10px]">
+              <Badge variant="neutral" className="text-xs">
                 {qCount} Q ({secMarks} Marks)
               </Badge>
             </div>
@@ -356,10 +356,10 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
             <GlassCard
               key={sec.name}
               padding="none"
-              className="border-2 border-indigo-500/20 bg-[var(--surface-1)]/90 overflow-hidden shadow-lg"
+              className="border-2 border-indigo-500/20 bg-[var(--surface-1)]/90 overflow-hidden"
             >
               {/* ── Section Configuration Header ── */}
-              <div className="p-5 border-b border-[var(--border-subtle)] bg-gradient-to-r from-indigo-500/10 via-[var(--surface-2)] to-transparent">
+              <div className="p-5 border-b border-[var(--border-subtle)]">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center font-bold text-foreground text-base shrink-0">
@@ -370,7 +370,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
                         <h3 className="text-lg font-bold text-foreground tracking-wide">
                           {sec.name}
                         </h3>
-                        <Badge variant={sec.negativeMarking ? "warning" : "success"} className="text-[10px]">
+                        <Badge variant={sec.negativeMarking ? "warning" : "success"} className="text-xs">
                           {sec.negativeMarking ? `Negative: -${sec.negativeMarks}` : "No Negative Penalty"}
                         </Badge>
                       </div>

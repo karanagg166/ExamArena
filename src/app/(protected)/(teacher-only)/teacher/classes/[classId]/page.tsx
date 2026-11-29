@@ -248,7 +248,7 @@ export default function ClassPage() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <CardTitle className="text-2xl">{schoolClass.name}</CardTitle>
                   {isTeacherTeaching && (
-                    <Badge variant="success" className="text-[10px] uppercase font-bold tracking-wider">
+                    <Badge variant="success" className="text-xs font-bold">
                       Already Teaching This Class
                     </Badge>
                   )}
@@ -272,7 +272,7 @@ export default function ClassPage() {
               <div className="rounded-xl border border-indigo-400/25 bg-indigo-500/5 p-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+                    <p className="text-xs font-semibold text-primary">
                       Student enrollment code
                     </p>
                     <p className="mt-1 font-mono text-2xl font-bold tracking-[0.2em] text-foreground">
@@ -325,7 +325,7 @@ export default function ClassPage() {
               {/* Teachers */}
               {schoolClass.teachers && schoolClass.teachers.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                  <h3 className="text-sm font-medium text-muted-foreground">
                     Teachers ({schoolClass.teachers.length})
                   </h3>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -415,7 +415,7 @@ export default function ClassPage() {
                             </div>
                             <Badge
                               variant={exam.isResultsReleased ? "success" : "neutral"}
-                              className="text-[10px]"
+                              className="text-xs"
                             >
                               {exam.isResultsReleased ? "Released" : "Pending"}
                             </Badge>
@@ -496,7 +496,7 @@ export default function ClassPage() {
                                     student.attempts.map((att) => (
                                       <span
                                         key={att.attemptId}
-                                        className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-muted border border-border"
+                                        className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-muted border border-border"
                                         title={`${att.examTitle}: ${att.marksObtained}/${att.maxMarks} (${att.percentage}%)`}
                                       >
                                         <span className="truncate max-w-[80px] text-muted-foreground">
@@ -538,7 +538,7 @@ export default function ClassPage() {
       {/* Modal for Requesting to Teach this Class */}
       {requestModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <UserPlus size={18} className="text-primary" />

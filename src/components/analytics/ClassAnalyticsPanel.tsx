@@ -32,7 +32,7 @@ export function ClassAnalyticsPanel({ classId }: { classId: string }) {
     );
   }
   if (error || !data) {
-    return <LoadError title="Could not load class analytics" message={error} onRetry={() => void reload()} />;
+    return <LoadError title="We couldn’t load class analytics" message={error} onRetry={() => void reload()} />;
   }
 
   const { summary, exams } = data.results;

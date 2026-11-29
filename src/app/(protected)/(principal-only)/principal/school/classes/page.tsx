@@ -131,7 +131,7 @@ export default function PrincipalSchoolClassPage() {
   if (!school) {
     return (
       <div className="page-shell flex min-h-[70vh] flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-md rounded-2xl border border-border bg-muted p-8 shadow-xl space-y-4">
+        <div className="max-w-md rounded-2xl border border-border bg-muted p-8 space-y-4">
           <h2 className="text-xl font-bold text-foreground">No School Associated</h2>
           <p className="text-sm text-muted-foreground">
             You must establish or join a school before managing classes and student rosters.
@@ -209,7 +209,7 @@ export default function PrincipalSchoolClassPage() {
       {/* Multi-Class Assignment Modal */}
       {isAssignModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-card border border-border rounded-3xl p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-lg bg-card border border-border rounded-3xl p-6 space-y-5 animate-in zoom-in-95 duration-200">
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="text-xl font-bold text-foreground">

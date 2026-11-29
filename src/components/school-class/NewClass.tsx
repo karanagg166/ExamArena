@@ -100,7 +100,7 @@ export const NewClass = ({ onClose }: Props) => {
         <CardContent className="space-y-6 pt-2">
           {/* Join Code Display Banner */}
           <div className="rounded-2xl border border-indigo-500/30 bg-indigo-950/30 p-5 text-center space-y-3">
-            <p className="text-xs font-bold uppercase tracking-widest text-primary">
+            <p className="text-xs font-bold text-primary">
               Student Class Join Code
             </p>
             <div className="flex items-center justify-center gap-3">

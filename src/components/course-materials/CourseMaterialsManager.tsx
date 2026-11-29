@@ -292,10 +292,10 @@ export function CourseMaterialsManager() {
                         <h4 className="font-semibold text-foreground text-sm truncate" title={item.title}>
                           {item.title}
                         </h4>
-                        <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-wider">
+                        <Badge variant="outline" className="text-xs font-mono">
                           {item.subject}
                         </Badge>
-                        <Badge variant="secondary" className="text-[10px]">
+                        <Badge variant="secondary" className="text-xs">
                           {item.documentType}
                         </Badge>
                       </div>
@@ -390,7 +390,7 @@ export function CourseMaterialsManager() {
       {/* Upload Modal Dialog */}
       {isUploadOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <Upload className="h-5 w-5 text-primary" />

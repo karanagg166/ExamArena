@@ -30,7 +30,7 @@ export default function SchoolPage() {
       <div className="page-shell">
         <EmptyState
           icon={AlertTriangle}
-          title="Unable to load school"
+          title="We couldn’t load this school"
           description={error}
         />
       </div>
@@ -57,7 +57,7 @@ export default function SchoolPage() {
         className="mb-6"
       />
 
-      <PageHeader title={school.name} subtitle="School details and information" />
+      <PageHeader title={school.name} subtitle="Address, contacts and the people who run it." />
 
       <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl">
         {details.map((detail, i) => {
@@ -73,7 +73,7 @@ export default function SchoolPage() {
                   <Icon className="h-4 w-4 text-[var(--accent)]" />
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--text-dimmed)] uppercase tracking-wide">
+                  <p className="text-xs text-[var(--text-dimmed)] font-semibold">
                     {detail.label}
                   </p>
                   <p className="text-sm font-medium text-[var(--text-primary)]">

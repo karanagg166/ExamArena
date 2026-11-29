@@ -129,7 +129,6 @@ export default function ExamViewPage() {
       <div className="max-w-5xl mx-auto space-y-8 animate-fade-in">
 
         <PageHeader
-          overline="Exam Overview"
           title={exam.name}
           subtitle={exam.description}
           actions={
@@ -197,7 +196,7 @@ export default function ExamViewPage() {
                     <Calendar className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-xs text-[var(--text-dimmed)] uppercase tracking-wider font-bold">Scheduled Date</p>
+                    <p className="text-xs text-[var(--text-dimmed)] font-bold">Scheduled Date</p>
                     <p className="text-[var(--text-primary)] font-medium">
                       {formatDateTimeIST(exam.scheduledAt)}
                     </p>
@@ -209,7 +208,7 @@ export default function ExamViewPage() {
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-xs text-[var(--text-dimmed)] uppercase tracking-wider font-bold">Duration</p>
+                    <p className="text-xs text-[var(--text-dimmed)] font-bold">Duration</p>
                     <p className="text-[var(--text-primary)] font-medium">{exam.duration} Minutes</p>
                   </div>
                 </div>
@@ -219,7 +218,7 @@ export default function ExamViewPage() {
                     <Target className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-xs text-[var(--text-dimmed)] uppercase tracking-wider font-bold">Total Marks</p>
+                    <p className="text-xs text-[var(--text-dimmed)] font-bold">Total Marks</p>
                     <p className="text-[var(--text-primary)] font-medium">{exam.maxMarks} Marks</p>
                   </div>
                 </div>
@@ -231,7 +230,7 @@ export default function ExamViewPage() {
                     </Badge>
                   </div>
                   <div>
-                    <p className="text-xs text-[var(--text-dimmed)] uppercase tracking-wider font-bold">Status</p>
+                    <p className="text-xs text-[var(--text-dimmed)] font-bold">Status</p>
                     <p className="text-[var(--text-primary)] font-medium">
                       {exam.isPublished ? "Visible to Students" : "Only You Can See This"}
                     </p>
@@ -323,10 +322,10 @@ export default function ExamViewPage() {
                       <div className="flex items-center justify-between bg-[var(--surface-2)] px-4 py-2.5 rounded-xl border border-[var(--border-subtle)]">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-foreground text-base">{secName}</span>
-                          <Badge variant="neutral" className="text-[10px]">
+                          <Badge variant="neutral" className="text-xs">
                             {secType.replace(/_/g, " ")}
                           </Badge>
-                          <Badge variant="default" className="text-[10px]">
+                          <Badge variant="default" className="text-xs">
                             {secMarksPerQ} Marks / Q
                           </Badge>
                         </div>
@@ -345,14 +344,14 @@ export default function ExamViewPage() {
                               <div className="flex-grow space-y-2 pe-4">
                                 <p className="text-[var(--text-primary)] font-medium whitespace-pre-wrap">{q.text}</p>
                                 <div className="flex flex-wrap gap-2">
-                                  <Badge variant="neutral" className="text-[10px] lowercase">
+                                  <Badge variant="neutral" className="text-xs lowercase">
                                     {q.questionType.replace("_", " ")}
                                   </Badge>
-                                  <Badge variant="default" className="text-[10px]">
+                                  <Badge variant="default" className="text-xs">
                                     {q.marks} Marks
                                   </Badge>
                                   {q.wordLimit && (
-                                    <span className="text-[10px] text-[var(--text-dimmed)] italic">Word Limit: {q.wordLimit}</span>
+                                    <span className="text-xs text-[var(--text-dimmed)] italic">Word Limit: {q.wordLimit}</span>
                                   )}
                                 </div>
                               </div>
@@ -370,7 +369,7 @@ export default function ExamViewPage() {
 
                             {(q.options ?? []).length > 0 && (
                               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] p-4 space-y-2">
-                                <p className="text-xs font-semibold tracking-wider uppercase text-[var(--text-dimmed)]">Options</p>
+                                <p className="text-xs font-semibold text-[var(--text-dimmed)]">Options</p>
                                 <div className="space-y-2">
                                   {(q.options ?? []).map((opt) => (
                                     <div
@@ -382,7 +381,7 @@ export default function ExamViewPage() {
                                     >
                                       <p className="text-sm text-[var(--text-primary)]">{opt.optionNumber}. {opt.text || "--"}</p>
                                       {opt.isCorrect && (
-                                        <Badge variant="success" className="text-[10px] shrink-0">Correct</Badge>
+                                        <Badge variant="success" className="text-xs shrink-0">Correct</Badge>
                                       )}
                                     </div>
                                   ))}
@@ -392,7 +391,7 @@ export default function ExamViewPage() {
 
                             {q.explanation && (
                               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] p-4 space-y-1">
-                                <p className="text-xs font-semibold tracking-wider uppercase text-[var(--text-dimmed)]">Explanation</p>
+                                <p className="text-xs font-semibold text-[var(--text-dimmed)]">Explanation</p>
                                 <p className="text-sm text-[var(--text-muted)] whitespace-pre-wrap">{q.explanation}</p>
                               </div>
                             )}
@@ -429,13 +428,13 @@ export default function ExamViewPage() {
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-[var(--text-muted)]">Visibility</span>
                     <div className="flex items-center gap-2">
-                      <Badge variant={exam.isPublic !== false ? "success" : "warning"} className="text-[10px]">
+                      <Badge variant={exam.isPublic !== false ? "success" : "warning"} className="text-xs">
                         {exam.isPublic !== false ? "Public" : "Password Protected"}
                       </Badge>
                       <button
                         type="button"
                         onClick={handleTogglePublic}
-                        className="text-[10px] text-primary hover:text-primary underline"
+                        className="text-xs text-primary hover:text-primary underline"
                       >
                         Change
                       </button>
@@ -451,7 +450,7 @@ export default function ExamViewPage() {
                   )}
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-[var(--text-muted)]">Results Status</span>
-                    <Badge variant={exam.isResultsReleased ? "success" : "neutral"} className="text-[10px]">
+                    <Badge variant={exam.isResultsReleased ? "success" : "neutral"} className="text-xs">
                       {exam.isResultsReleased ? "Released" : "Pending Release"}
                     </Badge>
                   </div>
@@ -479,7 +478,7 @@ export default function ExamViewPage() {
                 >
                   {exam.isResultsReleased ? "Results Released" : "Evaluate & Release Results"}
                 </Button>
-                <p className="text-[11px] text-[var(--text-muted)] text-center">
+                <p className="text-xs text-[var(--text-muted)] text-center">
                   {exam.isResultsReleased
                     ? "Students can now view their scores and the full answer key."
                     : "Clicking this allows all students to view their scores and answer key at the same time."}

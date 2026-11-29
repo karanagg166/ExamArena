@@ -22,7 +22,7 @@ export function LandingHeaderActions() {
             <Link href="/login">Sign in</Link>
           </Button>
           <Button asChild>
-            <Link href="/signup">Create an account</Link>
+            <Link href="/signup">Sign up</Link>
           </Button>
         </>
       )}
@@ -43,7 +43,7 @@ export function LandingHeroActions() {
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
       <Button asChild size="lg">
-        <Link href="/signup">Create an account</Link>
+        <Link href="/signup">Sign up</Link>
       </Button>
       <Button asChild size="lg" variant="outline">
         <Link href="/login">Sign in</Link>

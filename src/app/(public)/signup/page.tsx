@@ -8,13 +8,12 @@ import { api } from "@/lib/axios";
 import { SignUpForm } from "@/types/user";
 import { useAuthStore } from "@/stores";
 import { toast } from "sonner";
-import { UserPlus, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, ArrowRight } from "lucide-react";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { FormMessage } from "@/components/ui/form-message";
-import { GlassCard } from "@/components/ui/glass-card";
 import { Spinner } from "@/components/ui/loading";
 import { IndiaStateCitySelect } from "@/components/ui/IndiaStateCitySelect";
 import {
@@ -166,246 +165,225 @@ const SignUpPage = () => {
     }
   };
 
+  const passwordToggle = (shown: boolean, toggle: () => void, label: string) => (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={shown ? `Hide ${label}` : `Show ${label}`}
+      aria-pressed={shown}
+      className="absolute right-0 top-0 z-10 flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
+    >
+      {shown ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+    </button>
+  );
+
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* Background gradient */}
-      <div className="absolute inset-0 z-0 bg-[var(--background)]">
-        <div className="absolute inset-0 animated-gradient opacity-30 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-900/40 via-transparent to-transparent" />
-        <div
-          className="absolute inset-0 animated-gradient opacity-20 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-emerald-900/30 via-transparent to-transparent"
-          style={{ animationDelay: "-3s" }}
-        />
-      </div>
+    <AuthShell
+      wide
+      title="Create your account"
+      description="Step 1 of 2. Tell us who you are; you’ll set up your school or class next."
+      footer={
+        <p>
+          Already have an account?{" "}
+          <Link href="/login" className="font-semibold text-primary underline-offset-4 hover:underline">
+            Sign in
+          </Link>
+        </p>
+      }
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit();
+        }}
+        className="space-y-8"
+      >
+        <FormMessage message={error} type="error" />
+        <FormMessage message={success ? "Your account is ready. Taking you to the next step…" : ""} type="success" />
 
-      <main className="relative z-10 flex min-h-screen items-center justify-center px-4 py-12">
-        <div className="w-full max-w-2xl">
-          <GlassCard padding="lg" className="shadow-2xl">
-            {/* Header */}
-            <div className="text-center mb-8">
-              <div className="mb-4 flex justify-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-muted)] border border-[var(--brand)]/25">
-                  <UserPlus className="h-7 w-7 text-[var(--brand)]" aria-hidden="true" />
-                </div>
-              </div>
-              <Badge className="mx-auto mb-3">Step 1 of 2</Badge>
-              <h1 className="text-2xl font-bold text-[var(--text-primary)]">
-                Create your account
-              </h1>
-              <p className="text-sm text-[var(--text-muted)] mt-1">
-                Start your journey in seconds.
-              </p>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                onSubmit();
-              }}
-              className="space-y-5"
-            >
-              <FormMessage message={error} type="error" className="text-center" />
-              <FormMessage
-                message={success ? "Signup successful!" : ""}
-                type="success"
-                className="text-center"
-              />
-
-              <div className="space-y-1.5">
-                <Label htmlFor="signup-name">Full Name</Label>
-                <Input
-                  id="signup-name"
-                  name="name"
-                  placeholder="John Doe"
-                  value={form.name}
+        <fieldset className="space-y-3">
+          <legend className="mb-3 text-sm font-semibold text-foreground">I am a</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              { value: "STUDENT", title: "Student", hint: "I sit exams set by my teachers." },
+              { value: "TEACHER", title: "Teacher", hint: "I set and mark exams. Principals start here too." },
+            ].map((r) => (
+              <label
+                key={r.value}
+                className={`flex cursor-pointer items-start gap-3 rounded-md border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring ${
+                  form.role === r.value ? "border-primary bg-accent" : "border-border bg-card hover:border-input"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="role"
+                  value={r.value}
+                  checked={form.role === r.value}
                   onChange={handleChange}
-                  onKeyDown={blockNonAlpha}
-                  error={touched || form.name ? fieldErrors.name : undefined}
-                  required
+                  className="mt-1 h-4 w-4 focus-visible:outline-none"
                 />
-              </div>
+                <span>
+                  <span className="block text-[0.9375rem] font-semibold text-foreground">{r.title}</span>
+                  <span className="block text-sm text-muted-foreground">{r.hint}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="signup-email">Email</Label>
-                <Input
-                  id="signup-email"
-                  name="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={form.email}
-                  onChange={handleChange}
-                  error={touched || form.email ? fieldErrors.email : undefined}
-                  required
-                />
-              </div>
+        <fieldset className="space-y-5">
+          <legend className="mb-3 text-sm font-semibold text-foreground">About you</legend>
+          <div className="space-y-1.5">
+            <Label htmlFor="signup-name">Full name</Label>
+            <Input
+              id="signup-name"
+              name="name"
+              autoComplete="name"
+              value={form.name}
+              onChange={handleChange}
+              onKeyDown={blockNonAlpha}
+              error={touched || form.name ? fieldErrors.name : undefined}
+              required
+            />
+          </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-password">Password</Label>
-                  <div className="relative">
-                    <Input
-                      id="signup-password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="••••••••"
-                      value={form.password}
-                      onChange={handleChange}
-                      error={touched || form.password ? fieldErrors.password : undefined}
-                      className="pr-11"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-[var(--text-dimmed)] transition-colors hover:text-[var(--text-secondary)] z-10"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" aria-hidden="true" />
-                      ) : (
-                        <Eye className="h-4 w-4" aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-confirm">Confirm</Label>
-                  <div className="relative">
-                    <Input
-                      id="signup-confirm"
-                      name="confirmPassword"
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="••••••••"
-                      value={form.confirmPassword}
-                      onChange={handleChange}
-                      error={touched || form.confirmPassword ? fieldErrors.confirmPassword : undefined}
-                      className="pr-11"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowConfirmPassword(!showConfirmPassword)
-                      }
-                      aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                      className="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-[var(--text-dimmed)] transition-colors hover:text-[var(--text-secondary)] z-10"
-                    >
-                      {showConfirmPassword ? (
-                        <EyeOff className="h-4 w-4" aria-hidden="true" />
-                      ) : (
-                        <Eye className="h-4 w-4" aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-phone">Phone</Label>
-                  <Input
-                    id="signup-phone"
-                    name="phoneNo"
-                    type="tel"
-                    inputMode="tel"
-                    placeholder="+1234567890"
-                    value={form.phoneNo}
-                    onChange={handleChange}
-                    onKeyDown={blockNonPhone}
-                    error={touched || form.phoneNo ? fieldErrors.phoneNo : undefined}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-role">Role</Label>
-                  <select
-                    id="signup-role"
-                    name="role"
-                    value={form.role}
-                    onChange={handleChange}
-                    className="flex h-10 w-full appearance-none rounded-xl border px-3 py-2 text-sm outline-none transition-[border-color,box-shadow] duration-150 bg-[var(--surface-1)] border-[var(--border-default)] text-[var(--text-primary)] focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand-muted)]"
-                  >
-                    <option value="STUDENT">Student</option>
-                    <option value="TEACHER">Teacher</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-dob">Date of Birth</Label>
-                  <Input
-                    id="signup-dob"
-                    name="dateOfBirth"
-                    type="date"
-                    value={form.dateOfBirth}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-pincode">Pincode</Label>
-                  <Input
-                    id="signup-pincode"
-                    name="pincode"
-                    inputMode="numeric"
-                    maxLength={6}
-                    placeholder="100001"
-                    value={form.pincode}
-                    onChange={handleChange}
-                    onKeyDown={blockNonDigits}
-                    error={touched || form.pincode ? fieldErrors.pincode : undefined}
-                  />
-                </div>
-              </div>
-
-              <IndiaStateCitySelect
-                selectedState={form.state}
-                selectedCity={form.city}
-                onStateChange={(state) => setForm((prev) => ({ ...prev, state }))}
-                onCityChange={(city) => setForm((prev) => ({ ...prev, city }))}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="signup-email">Email</Label>
+              <Input
+                id="signup-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="name@school.edu"
+                value={form.email}
+                onChange={handleChange}
+                error={touched || form.email ? fieldErrors.email : undefined}
                 required
               />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="signup-phone">Phone <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <Input
+                id="signup-phone"
+                name="phoneNo"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="+91 98765 43210"
+                value={form.phoneNo}
+                onChange={handleChange}
+                onKeyDown={blockNonPhone}
+                error={touched || form.phoneNo ? fieldErrors.phoneNo : undefined}
+              />
+            </div>
+          </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="signup-country">Country</Label>
+          <div className="space-y-1.5 sm:max-w-[calc(50%-0.625rem)]">
+            <Label htmlFor="signup-dob">Date of birth</Label>
+            <Input
+              id="signup-dob"
+              name="dateOfBirth"
+              type="date"
+              autoComplete="bday"
+              value={form.dateOfBirth}
+              onChange={handleChange}
+            />
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-5">
+          <legend className="mb-3 text-sm font-semibold text-foreground">Password</legend>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="signup-password">Password</Label>
+              <div className="relative">
                 <Input
-                  id="signup-country"
-                  name="country"
-                  placeholder="India"
-                  value={form.country}
+                  id="signup-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={form.password}
                   onChange={handleChange}
+                  error={touched || form.password ? fieldErrors.password : undefined}
+                  className="pr-11"
+                  required
                 />
+                {passwordToggle(showPassword, () => setShowPassword(!showPassword), "password")}
               </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="signup-confirm">Type it again</Label>
+              <div className="relative">
+                <Input
+                  id="signup-confirm"
+                  name="confirmPassword"
+                  type={showConfirmPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={form.confirmPassword}
+                  onChange={handleChange}
+                  error={touched || form.confirmPassword ? fieldErrors.confirmPassword : undefined}
+                  className="pr-11"
+                  required
+                />
+                {passwordToggle(showConfirmPassword, () => setShowConfirmPassword(!showConfirmPassword), "confirm password")}
+              </div>
+            </div>
+          </div>
+        </fieldset>
 
-              <Button
-                type="submit"
-                disabled={loading}
-                className="mt-2 h-11 w-full"
-              >
-                {loading ? (
-                  <Spinner className="h-4 w-4 border-white/40 border-t-white" />
-                ) : (
-                  <>
-                    Create Account
-                    <ArrowRight className="h-4 w-4 ml-1" />
-                  </>
-                )}
-              </Button>
-            </form>
+        <fieldset className="space-y-5">
+          <legend className="mb-3 text-sm font-semibold text-foreground">Where you are</legend>
+          <IndiaStateCitySelect
+            selectedState={form.state}
+            selectedCity={form.city}
+            onStateChange={(state) => setForm((prev) => ({ ...prev, state }))}
+            onCityChange={(city) => setForm((prev) => ({ ...prev, city }))}
+            required
+          />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="signup-pincode">PIN code</Label>
+              <Input
+                id="signup-pincode"
+                name="pincode"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                maxLength={6}
+                value={form.pincode}
+                onChange={handleChange}
+                onKeyDown={blockNonDigits}
+                error={touched || form.pincode ? fieldErrors.pincode : undefined}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="signup-country">Country</Label>
+              <Input
+                id="signup-country"
+                name="country"
+                autoComplete="country-name"
+                value={form.country}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+        </fieldset>
 
-            <p className="mt-7 text-center text-sm text-[var(--text-muted)]">
-              Already have an account?{" "}
-              <Link
-                href="/login"
-                className="font-medium text-[var(--brand)] transition-colors hover:text-[var(--brand-hover)] hover:underline"
-              >
-                Sign in
-              </Link>
-            </p>
-          </GlassCard>
-        </div>
-      </main>
-    </div>
+        <Button type="submit" size="lg" disabled={loading} className="w-full sm:w-auto">
+          {loading ? (
+            <>
+              <Spinner className="h-4 w-4 border-primary-foreground/40 border-t-primary-foreground" label="Creating your account" />
+              Creating your account
+            </>
+          ) : (
+            <>
+              Create account
+              <ArrowRight aria-hidden="true" />
+            </>
+          )}
+        </Button>
+      </form>
+    </AuthShell>
   );
 };
 

@@ -17,7 +17,7 @@ export default function SignupRoleRedirect() {
   }, [router]);
   return (
     <div className="flex min-h-screen items-center justify-center">
-      <Spinner className="h-8 w-8 border-4" />
+      <Spinner className="h-6 w-6" label="Finding your next step" />
     </div>
   );
 }

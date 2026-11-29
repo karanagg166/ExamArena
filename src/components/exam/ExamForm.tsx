@@ -116,8 +116,8 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
                 Generate Code
               </Button>
             </div>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              🔍 A quick identifier for your exam. Students can search for this exam using this code or by title (case-insensitive, e.g. &quot;np008&quot; or &quot;mock-test1&quot;).
+            <p className="text-xs text-[var(--text-muted)]">
+              A short identifier for your exam. Students can search for this exam using this code or by title (case-insensitive, e.g. &quot;np008&quot; or &quot;mock-test1&quot;).
             </p>
           </div>
 
@@ -165,7 +165,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
               value={scheduledDateString}
               onChange={handleDateChange}
             />
-            <p className="text-[11px] text-[var(--text-muted)]">
+            <p className="text-xs text-[var(--text-muted)]">
               ℹ️ Time is in Indian Standard Time (IST, UTC+5:30). Students can take this exam at any time on or after this scheduled start time.
             </p>
           </div>
@@ -232,8 +232,8 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
             </div>
           </div>
 
-          <p className="text-[11px] text-[var(--text-muted)]">
-            💡 Teachers and Principals can switch an exam between Public and Password-Protected at any time in the future.
+          <p className="text-xs text-[var(--text-muted)]">
+            Teachers and principals can switch an exam between Public and Password-Protected at any time in the future.
           </p>
 
           {exam.isPublic === false && (

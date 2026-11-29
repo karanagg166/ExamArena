@@ -62,7 +62,7 @@ export default function SchoolClassCard({
   return (
     <div
       onClick={() => router.push(`${basePath}/${schoolClass.id}`)}
-      className="group relative bg-card border border-border rounded-2xl p-5 shadow-sm hover:border-indigo-500/50 hover:bg-muted hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden flex flex-col justify-between"
+      className="group relative bg-card border border-border rounded-2xl p-5 shadow-sm hover:border-indigo-500/50 hover:bg-muted transition-all duration-200 cursor-pointer overflow-hidden flex flex-col justify-between"
     >
       {/* Accent bar on hover */}
       <div className="absolute top-0 left-0 w-full h-1 bg-[var(--brand)] opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
@@ -76,7 +76,7 @@ export default function SchoolClassCard({
                 {schoolClass.name}
               </h3>
               {isAssigned && (
-                <span className="rounded-full bg-emerald-500/20 text-success border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold flex items-center gap-1">
+                <span className="rounded-full bg-emerald-500/20 text-success border border-emerald-500/30 px-2 py-0.5 text-xs font-semibold flex items-center gap-1">
                   <Check className="w-3 h-3" /> Already Teaching
                 </span>
               )}
@@ -152,7 +152,7 @@ export default function SchoolClassCard({
           Created {formatDateIST(schoolClass.createdAt)}
         </span>
         {isAssigned ? (
-          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-success border border-emerald-500/30 font-semibold text-[11px] inline-flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-success border border-emerald-500/30 font-semibold text-xs inline-flex items-center gap-1.5">
             <Check className="w-3.5 h-3.5" /> Already Teaching This Class
           </span>
         ) : onRequestJoin ? (
