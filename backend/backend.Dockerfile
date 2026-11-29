@@ -5,9 +5,12 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_NO_CACHE=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
     UV_HTTP_TIMEOUT=100 \
-    UV_HTTP_RETRIES=10
+    UV_HTTP_RETRIES=10 \
+    PATH="/app/.venv/bin:$PATH"
 
 WORKDIR /app
 
@@ -22,12 +25,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 
-COPY ./backend/requirements.txt ./requirements.txt
-RUN uv pip install --system --no-cache setuptools wheel \
-    && uv pip install --system --no-cache --no-build-isolation -r requirements.txt
+COPY ./backend/pyproject.toml ./backend/uv.lock ./
+RUN uv sync --locked --no-dev --no-install-project
 
 # ── Dev Stage ─────────────────────────────────────────────────
 FROM base AS dev
+RUN uv sync --locked --no-install-project
 COPY ./backend .
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

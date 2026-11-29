@@ -107,6 +107,21 @@ jobs:
         run: |
           pytest backend/tests
 
+      - name: AI Agent Offline Evals (deterministic stub, thresholds enforced)
+        working-directory: backend
+        env:
+          AI_PROVIDER_MODE: stub
+        run: |
+          python -m app.ai.evals --report ai-eval-report.json
+
+      - name: Upload AI Eval Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-eval-report
+          path: backend/ai-eval-report.json
+          if-no-files-found: ignore
+
   worker-integration:
     name: Worker & Queue Integration (ARQ + Redis + PostgreSQL)
     runs-on: ubuntu-24.04

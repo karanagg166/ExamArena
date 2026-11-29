@@ -51,7 +51,6 @@ DEFAULT_RBAC_POLICIES: list[tuple[str, str, str]] = [
     ("PRINCIPAL", "question_imports", "*"),
     ("PRINCIPAL", "answer_key_imports", "*"),
     ("PRINCIPAL", "join_requests", "*"),
-    ("PRINCIPAL", "audit", "read"),
     ("PRINCIPAL", "notifications", "*"),
     ("PRINCIPAL", "attempts", "read"),
     ("PRINCIPAL", "profile", "*"),
@@ -59,6 +58,7 @@ DEFAULT_RBAC_POLICIES: list[tuple[str, str, str]] = [
     ("PRINCIPAL", "grading", "*"),
     ("PRINCIPAL", "analytics", "*"),
     ("PRINCIPAL", "results", "*"),
+    ("PRINCIPAL", "ai", "*"),
     # TEACHER: Authoring exams/questions, managing assigned classes, student grading
     ("TEACHER", "dashboard", "*"),
     ("TEACHER", "exams", "*"),
@@ -80,6 +80,7 @@ DEFAULT_RBAC_POLICIES: list[tuple[str, str, str]] = [
     ("TEACHER", "notifications", "*"),
     ("TEACHER", "profile", "*"),
     ("TEACHER", "chat", "*"),
+    ("TEACHER", "ai", "*"),
     # STUDENT: Taking exams, viewing own attempts and enrolled classes
     ("STUDENT", "dashboard", "*"),
     ("STUDENT", "exams", "read"),
@@ -100,6 +101,8 @@ DEFAULT_RBAC_POLICIES: list[tuple[str, str, str]] = [
     ("STUDENT", "notifications", "*"),
     ("STUDENT", "profile", "*"),
     ("STUDENT", "chat", "*"),
+    # AI study coach only; authoring/review agents are staff-only
+    ("STUDENT", "ai", "use"),
 ]
 
 

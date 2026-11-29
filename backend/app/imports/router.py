@@ -20,7 +20,7 @@ from app.ai.extraction.document import (
 from app.ai.schemas.question_paper import (
     ExtractedQuestionPaper,
 )
-from app.api.deps import get_current_user
+from app.api.deps import enforce_rbac_permission, get_current_user
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
 from app.core.config import settings
@@ -131,6 +131,7 @@ async def get_worker_status(
     current_user: Annotated[UserResponse, Depends(get_current_user)] = None,
 ):
     """Diagnostic endpoint to inspect background worker availability and queue health."""
+    enforce_rbac_permission(current_user.role, "question_imports", "create")
     return await check_worker_availability()
 
 
@@ -141,16 +142,22 @@ async def get_worker_status(
 )
 async def upload_question_paper(
     exam_id: str,
+    background_tasks: BackgroundTasks,
+    current_user: Annotated[UserResponse, Depends(get_current_user)],
     file: UploadFile = File(...),
-    current_user: Annotated[UserResponse, Depends(get_current_user)] = None,
-    background_tasks: BackgroundTasks = BackgroundTasks(),
 ):
     """Upload a question paper (PDF, PNG, JPG, JPEG) to extract questions asynchronously."""
     teacher, exam = await require_exam_import_access(current_user, exam_id)
     teacher_id = teacher.id if teacher else exam.teacherId
 
-    # Read uploaded bytes
-    content = await file.read()
+    # Read bounded upload bytes
+    max_bytes = settings.QUESTION_IMPORT_MAX_FILE_MB * 1024 * 1024
+    content = await file.read(max_bytes + 1)
+    if len(content) > max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File exceeds maximum allowed size of {settings.QUESTION_IMPORT_MAX_FILE_MB} MB",
+        )
 
     # Strict validation of magic bytes, extension, MIME type, and size
     try:
@@ -261,8 +268,8 @@ async def get_import_status(
 )
 async def retry_question_import(
     import_id: str,
-    background_tasks: BackgroundTasks = BackgroundTasks(),
-    current_user: Annotated[UserResponse, Depends(get_current_user)] = None,
+    background_tasks: BackgroundTasks,
+    current_user: Annotated[UserResponse, Depends(get_current_user)],
 ):
     """Retry an import job that failed, timed out, or got stuck."""
     record = await crud.get_question_import_by_id(import_id)

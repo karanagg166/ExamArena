@@ -15,7 +15,7 @@ export default function TeacherCard({ teacher }: TeacherCardProps) {
       onClick={() => router.push(`/teachers/${teacher.id}`)}
       className="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer"
     >
-      <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-violet-500 to-indigo-500 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+      <div className="absolute left-0 top-0 h-1 w-full bg-[var(--brand)] opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
 
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">

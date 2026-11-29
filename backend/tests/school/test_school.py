@@ -1,4 +1,5 @@
 # backend/tests/school/test_school.py
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -213,18 +214,22 @@ class TestSchoolsApi:
         assert response.status_code == 404
 
     async def test_classes_for_school_success(
-        self, client, override_auth, mock_school_db
+        self, client, override_auth, mock_school_db, mocker
     ):
-        override_auth(role="STUDENT")
+        user = override_auth(role="STUDENT")
         fake_school = make_fake_school()
         mock_school_db["get_school_by_id"].return_value = fake_school
-        mock_school_db["get_school_classes_by_school_id"].return_value = [
-            {"id": "class_1", "name": "12th-A"}
-        ]
+        scoped = mocker.patch(
+            "app.school_class.router.get_classes_for_school",
+            new_callable=AsyncMock,
+            return_value=[{"id": "class_1", "name": "12th-A"}],
+        )
 
         response = await client.get(f"/api/v1/schools/{fake_school.id}/classes")
         assert response.status_code == 200
         assert len(response.json()) == 1
+        # Regression: join-code-bearing class rows go through class scoping.
+        scoped.assert_awaited_once_with(fake_school.id, user)
 
     async def test_classes_for_school_not_found(
         self, client, override_auth, mock_school_db

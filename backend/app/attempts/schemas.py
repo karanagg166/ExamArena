@@ -1,5 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
+from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, model_validator
 
@@ -174,8 +176,11 @@ class ExamScoreboardItem(BaseModel):
     maxMarks: int
     percentage: float
     status: str
+    warningCount: int = 0
     startedAt: datetime | None = None
     submittedAt: datetime | None = None
+    # Finished (submitted or deadline-expired) attempts with answers awaiting grading.
+    hasPendingGrading: bool = False
 
     class Config:
         from_attributes = True
@@ -184,8 +189,12 @@ class ExamScoreboardItem(BaseModel):
 class ProctoringViolationRequest(BaseModel):
     """Proctoring violation event reported by student client or exam proctor."""
 
-    violationType: str
-    details: dict | None = None
+    violationType: Literal[
+        "TAB_SWITCH", "FULLSCREEN_EXIT", "WINDOW_BLUR", "DEVTOOLS",
+        "Switched tab or minimized window", "Exited fullscreen",
+        "Window lost focus", "Attempted to open DevTools",
+    ]
+    eventId: UUID | None = None
 
 
 class StudentDraftAnswerItem(BaseModel):

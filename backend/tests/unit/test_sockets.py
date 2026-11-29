@@ -401,9 +401,8 @@ async def test_websocket_exam_endpoint_lifecycle_and_security(mocker):
     assert any("Unauthorized to synchronize timer" in str(msg) for msg in personal_messages)
     assert any("Unauthorized to terminate exam" in str(msg) for msg in personal_messages)
 
-    # Verify proctoring:warning was sanitized to student's own ID
-    warning_event = [c[0][1] for c in mock_broadcast.call_args_list if c[0][1]["event"] == "proctoring:warning"][0]
-    assert warning_event["data"]["studentId"] == "stu-prof-real"
+    assert "proctoring:warning" not in broadcast_events
+    assert any("Report warnings through the attempt API" in str(msg) for msg in personal_messages)
 
 
 @pytest.mark.asyncio

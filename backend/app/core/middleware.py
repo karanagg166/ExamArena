@@ -1,4 +1,5 @@
 import logging
+import re
 import time
 import uuid
 
@@ -14,6 +15,7 @@ from app.audit.context import (
 )
 
 logger = logging.getLogger("exam_arena.access")
+SAFE_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 
 class RequestCorrelationAndLoggingMiddleware(BaseHTTPMiddleware):
@@ -30,7 +32,8 @@ class RequestCorrelationAndLoggingMiddleware(BaseHTTPMiddleware):
         incoming_id = request.headers.get("x-request-id") or request.headers.get(
             "X-Request-ID"
         )
-        request_id = incoming_id.strip() if incoming_id else str(uuid.uuid4())
+        raw_id = incoming_id.strip() if incoming_id else ""
+        request_id = raw_id if SAFE_REQUEST_ID_RE.match(raw_id) else str(uuid.uuid4())
 
         # 2. Extract Client IP and User Agent
         forwarded_for = request.headers.get("x-forwarded-for")
@@ -54,8 +57,11 @@ class RequestCorrelationAndLoggingMiddleware(BaseHTTPMiddleware):
             response = await call_next(request)
             duration_ms = (time.perf_counter() - start_time) * 1000.0
 
-            # Attach correlation ID to response headers
+            # Attach correlation ID and security headers
             response.headers["X-Request-ID"] = request_id
+            response.headers.setdefault("X-Content-Type-Options", "nosniff")
+            response.headers.setdefault("X-Frame-Options", "DENY")
+            response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
 
             # Avoid spamming logs for health checks
             if request.url.path != "/health":

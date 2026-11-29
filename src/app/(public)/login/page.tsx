@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import {
   Mail,
   Lock,
@@ -23,6 +22,8 @@ import { FormMessage } from "@/components/ui/form-message";
 import { Spinner } from "@/components/ui/loading";
 
 import { validateEmailField } from "@/lib/utils";
+import { roleHomePath } from "@/lib/auth-routing";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 const features = [
   { icon: ShieldCheck, text: "Secure role-based access" },
@@ -32,7 +33,7 @@ const features = [
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("karan166");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [touched, setTouched] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -56,15 +57,12 @@ const LoginPage = () => {
     try {
       const response = await api.post("/api/v1/auth/login", { email, password });
 
-      if (response.status === 200) {
-        const user = response.data;
-        switch (user.role.toLowerCase()) {
-          case "student":    router.push("/student");       break;
-          case "teacher":    router.push("/teacher");       break;
-          case "principal":  router.push("/principal");     break;
-          case "admin":      router.push("/admin/profile"); break;
-          default:           router.push("/");
-        }
+      if (response.status === 200 && response.data?.role) {
+        // Hand the authenticated user to the auth store first: otherwise a
+        // store left "initialized, anonymous" (e.g. after a redirect to
+        // /login or a logout) makes the role guard bounce straight back here.
+        useAuthStore.getState().setUser(response.data);
+        router.push(roleHomePath(response.data.role));
       } else {
         setError("Invalid credentials. Please try again.");
       }
@@ -82,14 +80,9 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <main className="flex min-h-screen bg-background">
       {/* ─── Left brand panel ─── */}
-      <motion.div
-        initial={{ opacity: 0, x: -24 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="hidden lg:flex lg:w-1/2 flex-col justify-between bg-indigo-600 px-14 py-12 text-white"
-      >
+      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between bg-indigo-600 px-14 py-12 text-white">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-sm font-bold backdrop-blur-sm">
@@ -111,7 +104,7 @@ const LoginPage = () => {
             {features.map((item) => (
               <div key={item.text} className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
-                  <item.icon className="h-4 w-4" />
+                  <item.icon className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <span className="text-sm text-indigo-100">{item.text}</span>
               </div>
@@ -123,16 +116,11 @@ const LoginPage = () => {
         <p className="text-xs text-indigo-200">
           © {new Date().getFullYear()} Exam Arena · Secure · Reliable
         </p>
-      </motion.div>
+      </div>
 
       {/* ─── Right form panel ─── */}
       <div className="flex w-full lg:w-1/2 items-center justify-center px-4 py-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-md"
-        >
+        <div className="w-full max-w-md">
           {/* Mobile logo */}
           <Link href="/" className="flex items-center gap-2.5 mb-8 lg:hidden">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white text-xs font-bold">
@@ -156,7 +144,7 @@ const LoginPage = () => {
             <div className="space-y-1.5">
               <Label htmlFor="email">Email Address</Label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
+                <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground pointer-events-none z-10" aria-hidden="true" />
                 <Input
                   type="email"
                   id="email"
@@ -182,7 +170,7 @@ const LoginPage = () => {
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
+                <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground pointer-events-none z-10" aria-hidden="true" />
                 <Input
                   type={showPassword ? "text" : "password"}
                   id="password"
@@ -195,10 +183,10 @@ const LoginPage = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-3.5 text-muted-foreground hover:text-foreground transition-colors z-10"
+                  className="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors z-10"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                 </button>
               </div>
             </div>
@@ -213,7 +201,7 @@ const LoginPage = () => {
                 <Spinner className="h-4 w-4 border-white/40 border-t-white" />
               ) : (
                 <>
-                  Sign In <ArrowRight className="h-4 w-4 ml-1" />
+                  Sign In <ArrowRight className="h-4 w-4 ml-1" aria-hidden="true" />
                 </>
               )}
             </Button>
@@ -238,9 +226,9 @@ const LoginPage = () => {
               Sign up free
             </Link>
           </p>
-        </motion.div>
+        </div>
       </div>
-    </div>
+    </main>
   );
 };
 

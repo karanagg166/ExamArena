@@ -61,6 +61,133 @@ async def _set_draft_sequence(attempt_id: str, sequence: int) -> None:
         pass
 
 
+def _auto_grade_answers(db_attempt: StudentExam) -> tuple[float, bool]:
+    """Score objective answers in place and report pending subjective answers.
+
+    Shared by explicit submission and by deadline expiry so a student who runs
+    out of time is still credited for the answers they saved.
+    """
+    exam = db_attempt.exam
+    questions_by_id = {q.id: q for q in (exam.questions or [])}
+    sections_by_id = {sec.id: sec for sec in (exam.sections or [])}
+    sections_by_name = {sec.name: sec for sec in (exam.sections or [])}
+
+    total_marks_obtained = 0.0
+    has_pending_subjective = False
+
+    for db_ans in db_attempt.answers or []:
+        # Auto-grade based on question type
+        q = questions_by_id.get(db_ans.questionId)
+        if not q:
+            continue
+
+        q_marks = float(q.marks)
+
+        # Determine section-level negative marking policy
+        section_obj = (
+            q.examSection
+            or (sections_by_id.get(q.sectionId) if q.sectionId else None)
+            or (sections_by_name.get(q.section) if q.section else None)
+        )
+        if section_obj:
+            sec_has_neg = section_obj.negativeMarking
+            sec_neg_marks = float(section_obj.negativeMarks)
+        else:
+            sec_has_neg = exam.negativeMarking
+            sec_neg_marks = float(exam.negativeMarks)
+
+        q_neg = getattr(q, "negativeMarks", None)
+        if q_neg is not None:
+            neg_marks = float(q_neg)
+            has_neg = True
+        elif sec_has_neg:
+            neg_marks = sec_neg_marks
+            has_neg = sec_neg_marks > 0
+        else:
+            neg_marks = 0.0
+            has_neg = False
+
+        penalty = abs(neg_marks) if (has_neg and neg_marks > 0) else 0.0
+
+        selected_opt_ids = {so.optionId for so in (db_ans.selectedOptions or [])}
+        correct_opt_ids = {opt.id for opt in (q.options or []) if opt.isCorrect}
+
+        if db_ans.questionType in (
+            QuestionType.MULTIPLE_CHOICE,
+            QuestionType.TRUE_FALSE,
+        ):
+            if not selected_opt_ids:
+                db_ans.marksAwarded = 0.0
+                db_ans.isCorrect = Correctness.INCORRECT
+                db_ans.gradingStatus = GradingStatus.AUTO_GRADED
+            elif selected_opt_ids == correct_opt_ids:
+                db_ans.marksAwarded = q_marks
+                db_ans.isCorrect = Correctness.FULLY_CORRECT
+                db_ans.gradingStatus = GradingStatus.AUTO_GRADED
+                total_marks_obtained += q_marks
+            else:
+                db_ans.marksAwarded = -penalty
+                db_ans.isCorrect = Correctness.INCORRECT
+                db_ans.gradingStatus = GradingStatus.AUTO_GRADED
+                total_marks_obtained -= penalty
+
+        elif db_ans.questionType == QuestionType.MULTIPLE_SELECT:
+            if not selected_opt_ids:
+                db_ans.marksAwarded = 0.0
+                db_ans.isCorrect = Correctness.INCORRECT
+                db_ans.gradingStatus = GradingStatus.AUTO_GRADED
+            else:
+                wrong_selected = selected_opt_ids - correct_opt_ids
+                right_selected = selected_opt_ids & correct_opt_ids
+                c_count = len(correct_opt_ids)
+
+                if wrong_selected:
+                    # At least 1 wrong option selected
+                    db_ans.marksAwarded = -penalty
+                    db_ans.isCorrect = Correctness.INCORRECT
+                    db_ans.gradingStatus = GradingStatus.AUTO_GRADED
+                    total_marks_obtained -= penalty
+                elif selected_opt_ids == correct_opt_ids:
+                    # All correct and none wrong
+                    db_ans.marksAwarded = q_marks
+                    db_ans.isCorrect = Correctness.FULLY_CORRECT
+                    db_ans.gradingStatus = GradingStatus.AUTO_GRADED
+                    total_marks_obtained += q_marks
+                elif right_selected and c_count > 0:
+                    # Partial subset of correct options with 0 wrong options
+                    partial_marks = round(
+                        (len(right_selected) / c_count) * q_marks, 2
+                    )
+                    db_ans.marksAwarded = partial_marks
+                    db_ans.isCorrect = Correctness.PARTIALLY_CORRECT
+                    db_ans.gradingStatus = GradingStatus.AUTO_GRADED
+                    total_marks_obtained += partial_marks
+                else:
+                    db_ans.marksAwarded = 0.0
+                    db_ans.isCorrect = Correctness.INCORRECT
+                    db_ans.gradingStatus = GradingStatus.AUTO_GRADED
+
+        elif db_ans.questionType in (
+            QuestionType.SHORT_ANSWER,
+            QuestionType.ESSAY,
+        ):
+            has_pending_subjective = True
+            db_ans.gradingStatus = GradingStatus.PENDING
+
+    return total_marks_obtained, has_pending_subjective
+
+
+async def _expire_and_score_attempt(
+    db_attempt: StudentExam, s: AsyncSession, now: datetime
+) -> None:
+    """Close an overdue attempt: score saved drafts, mark EXPIRED, commit."""
+    total_marks_obtained, _ = _auto_grade_answers(db_attempt)
+    db_attempt.marksObtained = max(0.0, round(total_marks_obtained, 2))
+    db_attempt.submittedAt = db_attempt.submittedAt or now
+    db_attempt.status = StudentExamStatus.EXPIRED
+    await s.commit()
+
+
 async def start_exam_attempt(
     attempt_data: StudentExamCreate, user_id: str, session: AsyncSession | None = None
 ) -> StudentExamResponse:
@@ -307,16 +434,12 @@ async def submit_exam_attempt(
                 + timedelta(minutes=1)
             )
             if now > allowed_deadline:
+                # Late payloads are discarded, but the work saved before the
+                # deadline is still scored so the attempt can be graded.
+                await _expire_and_score_attempt(db_attempt, s, now)
                 raise ValueError(
                     "Exam submission time exceeded. The deadline for this exam has passed."
                 )
-
-        questions_by_id = {q.id: q for q in (exam.questions or [])}
-        sections_by_id = {sec.id: sec for sec in (exam.sections or [])}
-        sections_by_name = {sec.name: sec for sec in (exam.sections or [])}
-
-        total_marks_obtained = 0.0
-        has_pending_subjective = False
 
         # Build answers map from submission
         submitted_answers_map = {ans.id: ans for ans in submit_data.answers}
@@ -342,103 +465,7 @@ async def submit_exam_attempt(
                         SelectedOption(optionId=o.optionId) for o in ans.selectedOptions
                     ]
 
-            # Auto-grade based on question type
-            q = questions_by_id.get(db_ans.questionId)
-            if not q:
-                continue
-
-            q_marks = float(q.marks)
-
-            # Determine section-level negative marking policy
-            section_obj = (
-                q.examSection
-                or (sections_by_id.get(q.sectionId) if q.sectionId else None)
-                or (sections_by_name.get(q.section) if q.section else None)
-            )
-            if section_obj:
-                sec_has_neg = section_obj.negativeMarking
-                sec_neg_marks = float(section_obj.negativeMarks)
-            else:
-                sec_has_neg = exam.negativeMarking
-                sec_neg_marks = float(exam.negativeMarks)
-
-            q_neg = getattr(q, "negativeMarks", None)
-            if q_neg is not None:
-                neg_marks = float(q_neg)
-                has_neg = True
-            elif sec_has_neg:
-                neg_marks = sec_neg_marks
-                has_neg = sec_neg_marks > 0
-            else:
-                neg_marks = 0.0
-                has_neg = False
-
-            penalty = abs(neg_marks) if (has_neg and neg_marks > 0) else 0.0
-
-            selected_opt_ids = {so.optionId for so in (db_ans.selectedOptions or [])}
-            correct_opt_ids = {opt.id for opt in (q.options or []) if opt.isCorrect}
-
-            if db_ans.questionType in (
-                QuestionType.MULTIPLE_CHOICE,
-                QuestionType.TRUE_FALSE,
-            ):
-                if not selected_opt_ids:
-                    db_ans.marksAwarded = 0.0
-                    db_ans.isCorrect = Correctness.INCORRECT
-                    db_ans.gradingStatus = GradingStatus.AUTO_GRADED
-                elif selected_opt_ids == correct_opt_ids:
-                    db_ans.marksAwarded = q_marks
-                    db_ans.isCorrect = Correctness.FULLY_CORRECT
-                    db_ans.gradingStatus = GradingStatus.AUTO_GRADED
-                    total_marks_obtained += q_marks
-                else:
-                    db_ans.marksAwarded = -penalty
-                    db_ans.isCorrect = Correctness.INCORRECT
-                    db_ans.gradingStatus = GradingStatus.AUTO_GRADED
-                    total_marks_obtained -= penalty
-
-            elif db_ans.questionType == QuestionType.MULTIPLE_SELECT:
-                if not selected_opt_ids:
-                    db_ans.marksAwarded = 0.0
-                    db_ans.isCorrect = Correctness.INCORRECT
-                    db_ans.gradingStatus = GradingStatus.AUTO_GRADED
-                else:
-                    wrong_selected = selected_opt_ids - correct_opt_ids
-                    right_selected = selected_opt_ids & correct_opt_ids
-                    c_count = len(correct_opt_ids)
-
-                    if wrong_selected:
-                        # At least 1 wrong option selected
-                        db_ans.marksAwarded = -penalty
-                        db_ans.isCorrect = Correctness.INCORRECT
-                        db_ans.gradingStatus = GradingStatus.AUTO_GRADED
-                        total_marks_obtained -= penalty
-                    elif selected_opt_ids == correct_opt_ids:
-                        # All correct and none wrong
-                        db_ans.marksAwarded = q_marks
-                        db_ans.isCorrect = Correctness.FULLY_CORRECT
-                        db_ans.gradingStatus = GradingStatus.AUTO_GRADED
-                        total_marks_obtained += q_marks
-                    elif right_selected and c_count > 0:
-                        # Partial subset of correct options with 0 wrong options
-                        partial_marks = round(
-                            (len(right_selected) / c_count) * q_marks, 2
-                        )
-                        db_ans.marksAwarded = partial_marks
-                        db_ans.isCorrect = Correctness.PARTIALLY_CORRECT
-                        db_ans.gradingStatus = GradingStatus.AUTO_GRADED
-                        total_marks_obtained += partial_marks
-                    else:
-                        db_ans.marksAwarded = 0.0
-                        db_ans.isCorrect = Correctness.INCORRECT
-                        db_ans.gradingStatus = GradingStatus.AUTO_GRADED
-
-            elif db_ans.questionType in (
-                QuestionType.SHORT_ANSWER,
-                QuestionType.ESSAY,
-            ):
-                has_pending_subjective = True
-                db_ans.gradingStatus = GradingStatus.PENDING
+        total_marks_obtained, has_pending_subjective = _auto_grade_answers(db_attempt)
 
         db_attempt.marksObtained = max(0.0, round(total_marks_obtained, 2))
         db_attempt.submittedAt = datetime.now(UTC)
@@ -522,28 +549,6 @@ async def get_student_exam_history(
         return await _do_get(s)
 
 
-async def increment_attempt_warning_count(
-    attempt_id: str, session: AsyncSession | None = None
-) -> int:
-    async def _do(s: AsyncSession) -> int:
-        stmt = (
-            select(StudentExam)
-            .where(StudentExam.id == attempt_id)
-            .with_for_update()
-        )
-        att = (await s.execute(stmt)).scalar_one_or_none()
-        if att:
-            att.warningCount = (att.warningCount or 0) + 1
-            await s.commit()
-            return att.warningCount
-        return 0
-
-    if session:
-        return await _do(session)
-    async with db.get_session() as s:
-        return await _do(s)
-
-
 async def save_attempt_draft(
     attempt_id: str,
     draft_data: StudentExamDraftUpdate,
@@ -563,6 +568,10 @@ async def save_attempt_draft(
                 selectinload(StudentExam.exam)
                 .selectinload(Exam.questions)
                 .selectinload(Question.options),
+                selectinload(StudentExam.exam)
+                .selectinload(Exam.questions)
+                .selectinload(Question.examSection),
+                selectinload(StudentExam.exam).selectinload(Exam.sections),
                 selectinload(StudentExam.answers).selectinload(
                     StudentExamAnswer.selectedOptions
                 ),
@@ -609,8 +618,7 @@ async def save_attempt_draft(
                 + timedelta(minutes=1)
             )
             if now > allowed_deadline:
-                db_attempt.status = StudentExamStatus.EXPIRED
-                await s.commit()
+                await _expire_and_score_attempt(db_attempt, s, now)
                 raise ValueError(
                     "Exam submission time exceeded. The deadline for this exam has passed."
                 )

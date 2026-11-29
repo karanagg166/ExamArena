@@ -6,6 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import { QuestionOptions } from "./QuestionOptions";
+import { QuestionMetaFields } from "./QuestionMetaFields";
+import { DIFFICULTY_BADGE } from "@/lib/question-difficulty";
 import type { QuestionUpsert, QuestionType } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -80,6 +82,16 @@ export function QuestionCard({
             <Badge variant="neutral" className="text-[10px] hidden sm:inline-flex">
               {currentType.replace(/_/g, " ")}
             </Badge>
+            {question.difficulty && (
+              <Badge variant={DIFFICULTY_BADGE[question.difficulty]} className="text-[10px]">
+                {question.difficulty}
+              </Badge>
+            )}
+            {question.category && (
+              <Badge variant="info" className="text-[10px] hidden md:inline-flex">
+                {question.category}
+              </Badge>
+            )}
             <Badge variant="default" className="text-[10px]">
               {currentMarks} {currentMarks === 1 ? "Mark" : "Marks"}
             </Badge>
@@ -158,6 +170,13 @@ export function QuestionCard({
 
           {/* Advanced / Optional settings */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <QuestionMetaFields
+              idPrefix={`q-${index}`}
+              difficulty={question.difficulty}
+              category={question.category}
+              onChange={(updates) => onChange({ ...question, ...updates })}
+            />
+
             <div className="space-y-1.5">
               <Label>Image URL (Optional)</Label>
               <Input

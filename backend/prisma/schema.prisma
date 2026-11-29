@@ -272,6 +272,9 @@ model Question {
   explanation    String?
   referenceAnswer String?
   gradingRubric  Json?
+  negativeMarks  Float?
+  difficulty     String?
+  category       String?
   questionType   QuestionType        @default(MULTIPLE_CHOICE)
   examId         String
   sectionId      String?
@@ -283,6 +286,8 @@ model Question {
   answers        StudentExamAnswer[]
 
   @@unique([examId, questionNumber, section])
+  @@index([difficulty], map: "question_difficulty_idx")
+  @@index([category], map: "question_category_idx")
   @@index([sectionId])
   @@index([examId])
 }
@@ -405,6 +410,9 @@ enum ExamType {
   QUIZ
   ASSIGNMENT
   MOCK
+  JEE_MAINS
+  NEET
+  CUSTOM
 }
 
 enum Qualification {

@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, Clock, User as UserIcon, School } from "lucide-react";
 import { formatDateTimeIST } from "@/lib/date";
 import type { Exam } from "@/types";
+import { isAttemptFinished, studentExamHref } from "@/lib/attempt-status";
 
 interface ExamPublicCardProps {
   exam: Exam & { studentStatus?: string; attemptId?: string | null };
@@ -14,16 +15,9 @@ interface ExamPublicCardProps {
 export function ExamPublicCard({ exam, isStudent }: ExamPublicCardProps) {
   const formattedDate = formatDateTimeIST(exam.scheduledAt);
 
-  const isSubmitted =
-    exam.studentStatus === "SUBMITTED" ||
-    exam.studentStatus === "GRADED" ||
-    exam.studentStatus === "COMPLETED";
+  const isSubmitted = isAttemptFinished(exam.studentStatus);
 
-  const targetHref = isStudent
-    ? isSubmitted
-      ? `/student/exams/${exam.id}/result`
-      : `/student/exams/${exam.id}/start`
-    : `/exams/${exam.id}`;
+  const targetHref = isStudent ? studentExamHref(exam.id, exam.studentStatus) : `/exams/${exam.id}`;
 
   return (
     <Link href={targetHref}>

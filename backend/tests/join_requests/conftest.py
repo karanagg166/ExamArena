@@ -2,10 +2,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from app.core.school_access import SchoolAccess
+
 
 @pytest.fixture
 def mock_join_request_db(mocker):
-    return {
+    mocks = {
         "get_student_by_user_id": mocker.patch(
             "app.join_requests.router.get_student_by_user_id", new_callable=AsyncMock
         ),
@@ -33,11 +35,17 @@ def mock_join_request_db(mocker):
         "get_teacher_by_user_id": mocker.patch(
             "app.join_requests.router.get_teacher_by_user_id", new_callable=AsyncMock
         ),
-        "get_principal_by_teacher_id": mocker.patch(
-            "app.join_requests.router.get_principal_by_teacher_id",
-            new_callable=AsyncMock,
-        ),
         "decide_join_request": mocker.patch(
             "app.join_requests.router.decide_join_request", new_callable=AsyncMock
         ),
     }
+
+    async def _access_from_mocked_teacher(current_user):
+        teacher = mocks["get_teacher_by_user_id"].return_value
+        return SchoolAccess(getattr(teacher, "schoolId", None) or "", None)
+
+    mocks["staff_access"] = mocker.patch(
+        "app.join_requests.router._staff_access",
+        side_effect=_access_from_mocked_teacher,
+    )
+    return mocks

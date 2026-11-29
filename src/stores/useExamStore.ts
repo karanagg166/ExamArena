@@ -38,7 +38,7 @@ export const useExamStore = create<ExamState>((set) => ({
   fetchExams: async () => {
     set({ loading: true, error: null });
     try {
-      const res = await api.get("/api/v1/exams/");
+      const res = await api.get("/api/v1/exams");
       set({ exams: res.data });
     } catch (error: unknown) {
       console.error("Error fetching exams:", error);
@@ -64,7 +64,7 @@ export const useExamStore = create<ExamState>((set) => ({
   createExam: async (data: ExamCreate) => {
     set({ loading: true, error: null });
     try {
-      const res = await api.post("/api/v1/exams/", data);
+      const res = await api.post("/api/v1/exams", data);
       set((state) => ({
         exams: [...state.exams, res.data],
         currentExam: res.data,

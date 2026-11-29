@@ -17,7 +17,7 @@ from app.api.deps import get_current_user
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
 from app.core.database import get_db
-from app.core.models import GradingStatus, QuestionType
+from app.core.models import GradingStatus, QuestionType, StudentExamStatus
 from app.grading import crud
 from app.grading.permissions import (
     require_answer_grading_access,
@@ -59,6 +59,14 @@ async def generate_ai_grading_proposal(
     """
     answer, _ = await require_answer_grading_access(current_user, answer_id, session)
 
+    if (
+        not answer.studentExam
+        or answer.studentExam.status not in crud.GRADABLE_ATTEMPT_STATUSES
+    ):
+        raise HTTPException(status_code=409, detail="Only submitted attempts can be graded.")
+    if answer.gradingStatus == GradingStatus.MANUALLY_GRADED:
+        raise HTTPException(status_code=409, detail="This answer already has a final grade.")
+
     question = answer.question
     if not question:
         raise HTTPException(
@@ -73,7 +81,6 @@ async def generate_ai_grading_proposal(
             detail=f"AI grading is only supported for SHORT_ANSWER and ESSAY questions, received: {answer.questionType.value}",
         )
 
-    exam = answer.studentExam.exam if answer.studentExam else None
     ai_service = AIGradingService()
 
     try:
@@ -85,8 +92,6 @@ async def generate_ai_grading_proposal(
             reference_answer=question.referenceAnswer,
             grading_rubric=question.gradingRubric,
             explanation=question.explanation,
-            subject=exam.subject.value if (exam and exam.subject) else None,
-            exam_title=exam.name if exam else None,
         )
     except GradingEligibilityError as exc:
         raise HTTPException(
@@ -502,12 +507,6 @@ async def evaluate_pending_subjective_answers(
             failed_count += 1
             continue
 
-        exam_obj = (
-            answer.studentExam.exam
-            if (answer.studentExam and answer.studentExam.exam)
-            else exam
-        )
-
         try:
             proposal = await ai_service.grade_subjective_answer(
                 question_text=question.text,
@@ -517,10 +516,6 @@ async def evaluate_pending_subjective_answers(
                 reference_answer=question.referenceAnswer,
                 grading_rubric=question.gradingRubric,
                 explanation=question.explanation,
-                subject=exam_obj.subject.value
-                if (exam_obj and exam_obj.subject)
-                else None,
-                exam_title=exam_obj.name if exam_obj else None,
             )
             await crud.save_ai_grading_proposal(answer, proposal, session)
             processed_count += 1

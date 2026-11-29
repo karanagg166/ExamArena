@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 import app.attempts.crud as crud
 from app.api.deps import enforce_rbac_permission, get_current_user
+from app.attempts.proctoring import record_violation
 from app.attempts.redaction import redact_attempt_for_student
 from app.attempts.schemas import (
     ProctoringViolationRequest,
@@ -158,22 +159,17 @@ async def log_proctoring_violation(
     else:
         raise HTTPException(status_code=403, detail="Access denied to this attempt.")
 
-    await record_audit_event(
-        action=AuditAction.PROCTORING_VIOLATION,
-        resource_type=AuditResourceType.PROCTORING,
-        resource_id=attempt.id,
-        metadata={
-            "examId": attempt.examId,
-            "studentId": attempt.studentId,
-            "violationType": payload.violationType,
-            "details": payload.details,
-        },
+    result = await record_violation(
+        attempt.id,
+        current_user.id,
+        payload,
+        enforce_auto_submit=current_user.role == Role.STUDENT,
     )
-    warning_count = await crud.increment_attempt_warning_count(attempt_id)
     return {
         "message": "Proctoring violation recorded",
         "attemptId": attempt.id,
-        "warningCount": warning_count,
+        "warningCount": result.warning_count,
+        "autoSubmitted": result.auto_submitted,
     }
 
 

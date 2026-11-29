@@ -1,7 +1,7 @@
 import React from "react";
 import { expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import ExamResultsPage from "@/app/(protected)/(teacher-only)/teacher/exams/[examId]/results/page";
+import ExamResultsPage from "@/app/(protected)/(exam-staff)/teacher/exams/[examId]/results/page";
 import { api } from "@/lib/axios";
 
 vi.mock("next/navigation", () => ({

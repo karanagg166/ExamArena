@@ -99,6 +99,22 @@ class TestStudentsApi:
         data = response.json()
         assert data["parentName"] == "Updated Parent"
 
+    async def test_update_me_duplicate_email_is_conflict(
+        self, client, override_auth, mock_student_db
+    ):
+        """Regression: a taken email hit the unique index and returned 500."""
+        user = override_auth(role="STUDENT")
+        mock_student_db["get_student_by_user_id"].return_value = make_fake_student(
+            {"userId": user.id}
+        )
+        mock_student_db["update_student"].side_effect = ValueError(
+            "Email already in use"
+        )
+        response = await client.put(
+            "/api/v1/students/me", json={"user": {"email": "taken@test.dev"}}
+        )
+        assert response.status_code == 409
+
     async def test_update_me_not_found(self, client, override_auth, mock_student_db):
         override_auth(role="STUDENT")
         mock_student_db["get_student_by_user_id"].return_value = None

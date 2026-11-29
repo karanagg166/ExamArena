@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import type { ExamType, Subject } from "@/types";
+import { ExamMarkingSettings } from "./ExamMarkingSettings";
 
 interface ExamFormProps {
   exam: {
@@ -35,7 +36,13 @@ const EXAM_TYPES: { label: string; value: ExamType }[] = [
   { label: "Quiz", value: "QUIZ" },
   { label: "Assignment", value: "ASSIGNMENT" },
   { label: "Mock Exam", value: "MOCK" },
+  { label: "JEE Main", value: "JEE_MAINS" },
+  { label: "NEET", value: "NEET" },
+  { label: "Custom", value: "CUSTOM" },
 ];
+
+// Competitive formats deduct for wrong answers by default.
+const NEGATIVE_MARKING_TYPES: ExamType[] = ["JEE_MAINS", "NEET"];
 
 const SUBJECTS: { label: string; value: Subject }[] = [
   { label: "Mathematics", value: "MATHS" },
@@ -119,7 +126,15 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
             <Select
               id="examType"
               value={exam.type}
-              onChange={(e) => onChange({ type: e.target.value as ExamType })}
+              onChange={(e) => {
+                const type = e.target.value as ExamType;
+                // Pre-fill JEE/NEET marking only while the teacher has not set it.
+                if (NEGATIVE_MARKING_TYPES.includes(type) && !exam.negativeMarking) {
+                  onChange({ type, negativeMarking: true, negativeMarks: 1 });
+                } else {
+                  onChange({ type });
+                }
+              }}
             >
               <option value="" disabled>Select Type...</option>
               {EXAM_TYPES.map((t) => (
@@ -181,6 +196,12 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
             </div>
           </div>
         </div>
+
+        <ExamMarkingSettings
+          negativeMarking={exam.negativeMarking}
+          negativeMarks={exam.negativeMarks}
+          onChange={onChange}
+        />
 
         {/* Privacy, Public Exam & Access Password */}
         <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/40 space-y-4">

@@ -44,6 +44,10 @@ def mock_exams_db(mocker):
             "app.students.crud.get_student_by_user_id",
             new_callable=AsyncMock,
         ),
+        "router_get_student_by_user_id": mocker.patch(
+            "app.exams.router.get_student_by_user_id",
+            new_callable=AsyncMock,
+        ),
         "get_school_by_user_id": mocker.patch(
             "app.school.crud.get_school_by_user_id",
             new_callable=AsyncMock,
@@ -58,4 +62,12 @@ def mock_exams_db(mocker):
         ),
         "mock_session": mock_session,
     }
+    crud_student_lookup = patches["student_crud_get_student_by_user_id"]
+
+    async def _delegate_student_lookup(*args, **kwargs):
+        return await crud_student_lookup(*args, **kwargs)
+
+    # The router imports get_student_by_user_id at module level; keep a single
+    # source of truth so tests configure only the crud-level mock.
+    patches["router_get_student_by_user_id"].side_effect = _delegate_student_lookup
     return patches
