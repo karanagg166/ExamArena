@@ -1,3 +1,4 @@
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, status
@@ -278,6 +279,9 @@ async def change_password(
     return {"message": "Password changed successfully"}
 
 
+STREAM_TOKEN_TTL = timedelta(hours=1)
+
+
 @router.get("/stream-token")
 async def get_stream_token(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
@@ -291,7 +295,15 @@ async def get_stream_token(
             detail="Stream API Secret not configured in backend Settings.",
         )
 
-    payload = {"user_id": current_user.id}
+    # Short-lived: a token without ``exp`` let anyone who copied it act as this
+    # user in chat forever. The client fetches a new one through its token
+    # provider when Stream reports this one expired.
+    now = datetime.now(UTC)
+    payload = {
+        "user_id": current_user.id,
+        "iat": int(now.timestamp()),
+        "exp": int((now + STREAM_TOKEN_TTL).timestamp()),
+    }
 
     token = jwt.encode(payload, settings.STREAM_API_SECRET, algorithm="HS256")
 

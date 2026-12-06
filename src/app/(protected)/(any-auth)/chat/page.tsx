@@ -16,6 +16,7 @@ import {
 import "stream-chat-react/dist/css/index.css";
 
 import { api } from "@/lib/axios";
+import { fetchStreamCredentials, streamTokenProvider } from "@/lib/stream-token";
 import { useAuthStore } from "@/stores";
 import { Spinner } from "@/components/ui/loading";
 import {
@@ -56,8 +57,7 @@ export default function ChatPage() {
       try {
         setLoading(true);
         // Get JWT from FastAPI backend
-        const tokenRes = await api.get("/api/v1/auth/stream-token");
-        const { token, apiKey } = tokenRes.data;
+        const { token, apiKey } = await fetchStreamCredentials();
 
         const client = StreamChat.getInstance(apiKey);
         activeClient = client;
@@ -72,7 +72,7 @@ export default function ChatPage() {
                 user.name,
               )}`,
             },
-            token,
+            streamTokenProvider(token),
           );
         }
 
