@@ -74,7 +74,8 @@ class ExamUpdateRequest(BaseModel):
     instructions: str | None = None
     isPublished: bool | None = None
     isPublic: bool | None = None
-    isResultsReleased: bool | None = None
+    # isResultsReleased is deliberately absent: release goes through
+    # POST /exams/{id}/release-results, which checks pending grading.
     negativeMarking: bool | None = None
     negativeMarks: float | None = Field(default=None, ge=0)
     subject: str | None = None

@@ -282,6 +282,12 @@ async def start_exam_attempt(
             )
             return resp
 
+        # Released results publish the answer key: the exam is closed.
+        if exam.isResultsReleased:
+            raise ValueError(
+                "Results for this exam have been released, so it is closed to new attempts."
+            )
+
         # Create attempt & answers
         answers_payload = [
             StudentExamAnswer(

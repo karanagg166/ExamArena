@@ -172,7 +172,8 @@ async def create_exam(
         "isPublished": exam_data.isPublished,
         "isPublic": exam_data.isPublic,
         "accessPassword": hashed_password,
-        "isResultsReleased": exam_data.isResultsReleased,
+        # Results are only released through /release-results (pending-grading gate).
+        "isResultsReleased": False,
         "negativeMarking": exam_data.negativeMarking,
         "negativeMarks": float(exam_data.negativeMarks or 0.0),
         "type": exam_data.type,

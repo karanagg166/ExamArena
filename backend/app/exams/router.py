@@ -210,11 +210,12 @@ async def get_exam(
                 raise HTTPException(status_code=404, detail="Exam not found")
             return redact_exam_solutions(exam, include_questions=False)
 
+        in_progress = student_exam.status == StudentExamStatus.IN_PROGRESS
         return redact_exam_solutions(
             exam,
-            include_questions=student_exam.status == StudentExamStatus.IN_PROGRESS
-            or exam.isResultsReleased,
-            reveal_solutions=exam.isResultsReleased,
+            include_questions=in_progress or exam.isResultsReleased,
+            # Never hand the answer key to an attempt that can still change.
+            reveal_solutions=exam.isResultsReleased and not in_progress,
         )
 
     teacher = await get_teacher_by_user_id(current_user.id)
