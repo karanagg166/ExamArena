@@ -27,6 +27,8 @@ export interface AttemptStoreState {
   durationSeconds: number | null;
   activeQuestionId: string | null;
   timeRemainingSeconds: number | null;
+  /** Server clock minus device clock (ms), learned from draft responses. */
+  clockOffsetMs: number;
   draftRevision: number;
   warningCount: number;
   
@@ -49,6 +51,7 @@ export const useAttemptStore = create<AttemptStoreState>()(
       durationSeconds: null,
       activeQuestionId: null,
       timeRemainingSeconds: null,
+      clockOffsetMs: 0,
       draftRevision: 0,
       warningCount: 0,
 
@@ -100,6 +103,7 @@ export const useAttemptStore = create<AttemptStoreState>()(
         durationSeconds: null,
         activeQuestionId: null,
         timeRemainingSeconds: null,
+        clockOffsetMs: 0,
         draftRevision: 0,
         warningCount: 0,
       })),

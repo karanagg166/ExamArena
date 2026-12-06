@@ -4,6 +4,7 @@ import { api } from "@/lib/axios";
 import { getErrorMessage } from "@/lib/error";
 import { isAttemptClosedError } from "@/lib/attempt-status";
 import { useAttemptStore } from "@/stores/useAttemptStore";
+import { clockOffsetFromServer } from "@/lib/exam-clock";
 
 export type DraftStatus = "idle" | "unsaved" | "saving" | "saved" | "conflict" | "offline" | "error";
 
@@ -94,6 +95,7 @@ export function useDraftAutosave({
           toast.error("Draft conflict: Answers were updated in another session. Please refresh or resolve before saving.");
         } else {
           syncRevision(data?.revision ?? baseRevision + 1);
+          learnServerClock(data?.timeRemainingSeconds);
           useAttemptStore.getState().markAnswersSaved(flushStartTime);
           const remainingDirty = Object.values(useAttemptStore.getState().answers).some((a) => a.isDirty);
           if (remainingDirty) {
@@ -193,4 +195,14 @@ export function useDraftAutosave({
   );
 
   return { draftStatus, flushDraft, syncRevision, currentRevisionRef };
+}
+
+/** Correct the local countdown with the server's view of the time left. */
+function learnServerClock(serverRemainingSeconds: unknown) {
+  if (typeof serverRemainingSeconds !== "number") return;
+  const { startedAt, durationSeconds } = useAttemptStore.getState();
+  if (!startedAt || !durationSeconds) return;
+  useAttemptStore.getState().setAllState({
+    clockOffsetMs: clockOffsetFromServer(startedAt, durationSeconds, serverRemainingSeconds),
+  });
 }

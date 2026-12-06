@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useAttemptEngine } from '@/hooks/useAttemptEngine';
+import { useExamTimer } from '@/hooks/useExamTimer';
+import { useAttemptStore } from '@/stores/useAttemptStore';
 import { Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -21,7 +22,8 @@ export const TIME_UP_RETRY_MS = 5000;
  * minute. It never flashes: urgency comes from colour and a spoken notice.
  */
 export const ExamTimer = ({ durationMinutes, onTimeUp }: ExamTimerProps) => {
-  const { timeRemainingSeconds, status } = useAttemptEngine();
+  const { timeRemainingSeconds } = useExamTimer();
+  const status = useAttemptStore((state) => state.status);
   const hasCalledTimeUp = useRef(false);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [retryTick, setRetryTick] = useState(0);
