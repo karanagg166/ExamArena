@@ -121,12 +121,12 @@ async def list_published_exams(
         if not student or not student.schoolId:
             return []
         school_id = student.schoolId
-    elif (
-        current_user.role == "PRINCIPAL" or current_user.role == "TEACHER"
-    ):  # only ADMIN sees all
+    elif current_user.role in (Role.PRINCIPAL, Role.TEACHER):  # only ADMIN sees all
         teacher = await get_teacher_by_user_id(current_user.id)
-        if teacher:
-            school_id = teacher.schoolId
+        # Staff outside a school see nothing; a None school_id means "all schools".
+        if not teacher or not teacher.schoolId:
+            return []
+        school_id = teacher.schoolId
     exams = await crud.get_published_exams(
         name=name,
         exam_type=type,
