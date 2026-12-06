@@ -27,7 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { RubricEditor } from "@/components/question/RubricEditor";
 import { AnswerKeyImportModal, QuestionImportModal } from "@/components/imports";
 import { api } from "@/lib/axios";
-import { getErrorMessage } from "@/lib/error";
+import { detailFromError, getErrorMessage } from "@/lib/error";
 import { toast } from "sonner";
 import type { Exam } from "@/types";
 import { formatDateTimeIST } from "@/lib/date";
@@ -47,7 +47,7 @@ export default function ExamViewPage() {
       const response = await api.get(`/api/v1/exams/${examId}`);
       setExam(response.data);
     } catch (err: unknown) {
-      setError((err as { response?: { data?: { detail?: string } } }).response?.data?.detail || "Failed to load exam details.");
+      setError(detailFromError(err, "Failed to load exam details."));
     } finally {
       setLoading(false);
     }

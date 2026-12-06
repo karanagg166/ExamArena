@@ -56,4 +56,26 @@ describe("LoginPage", () => {
     expect(await screen.findByText("Invalid email or password")).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
   });
+
+  it("shows a readable message instead of crashing on a 422 validation list", async () => {
+    const err = Object.assign(new Error("422"), {
+      isAxiosError: true,
+      response: {
+        status: 422,
+        data: { detail: [{ loc: ["body", "email"], msg: "value is not a valid email address" }] },
+      },
+    });
+    vi.mocked(api.post).mockRejectedValueOnce(err);
+    render(<LoginPage />);
+    await login();
+    expect(await screen.findByText(/email address doesn.t look right/i)).toBeInTheDocument();
+  });
+
+  it("says the server is unreachable when there is no response", async () => {
+    const err = Object.assign(new Error("Network Error"), { isAxiosError: true });
+    vi.mocked(api.post).mockRejectedValueOnce(err);
+    render(<LoginPage />);
+    await login();
+    expect(await screen.findByText(/couldn.t reach the exam server/i)).toBeInTheDocument();
+  });
 });
