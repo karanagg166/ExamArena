@@ -99,7 +99,7 @@ export default function ExamViewPage() {
     return (
       <div className="page-shell flex items-center justify-center min-h-[60vh]">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-primary/30 border-t-indigo-500 rounded-full animate-spin" />
           <p className="text-[var(--text-muted)] animate-pulse">Loading exam details...</p>
         </div>
       </div>
@@ -110,7 +110,7 @@ export default function ExamViewPage() {
     return (
       <div className="page-shell">
         <GlassCard className="max-w-2xl mx-auto p-12 text-center space-y-6">
-          <div className="mx-auto w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center">
+          <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center">
             <AlertCircle className="w-8 h-8 text-destructive" />
           </div>
           <div className="space-y-2">
@@ -148,7 +148,6 @@ export default function ExamViewPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setIsImportModalOpen(true)}
-                className="border-indigo-500/40 text-primary hover:text-primary hover:bg-indigo-500/10"
               >
                 <FileUp className="mr-2 h-4 w-4" /> Import Question Paper
               </Button>
@@ -156,7 +155,6 @@ export default function ExamViewPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setIsAnswerKeyModalOpen(true)}
-                className="border-emerald-500/40 text-success hover:text-success hover:bg-emerald-500/10"
               >
                 <FileCheck className="mr-2 h-4 w-4" /> Import Answer Key
               </Button>
@@ -166,7 +164,7 @@ export default function ExamViewPage() {
                 </Button>
               </Link>
               <Link href={`/teacher/exams/${examId}/edit`}>
-                <Button variant="primary" size="sm" className="shadow-glow">
+                <Button variant="primary" size="sm">
                   <Edit3 className="mr-2 h-4 w-4" /> Edit Exam
                 </Button>
               </Link>
@@ -258,7 +256,6 @@ export default function ExamViewPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => setIsImportModalOpen(true)}
-                    className="border-indigo-500/40 text-primary hover:text-primary hover:bg-indigo-500/10"
                   >
                     <FileUp className="mr-2 h-4 w-4" /> Import Paper
                   </Button>
@@ -284,7 +281,7 @@ export default function ExamViewPage() {
                 if (sortedSections.length === 0) {
                   return (
                     <GlassCard padding="md" className="text-center p-10 space-y-4">
-                      <div className="w-12 h-12 mx-auto rounded-full bg-indigo-500/10 flex items-center justify-center text-primary">
+                      <div className="w-12 h-12 mx-auto rounded-full bg-primary/10 flex items-center justify-center text-primary">
                         <FileUp className="w-6 h-6" />
                       </div>
                       <div className="space-y-1">
@@ -335,7 +332,7 @@ export default function ExamViewPage() {
                         </span>
                       </div>
 
-                      <div className="space-y-3 pl-2 border-l-2 border-indigo-500/20">
+                      <div className="space-y-3 pl-2 border-l-2 border-primary/20">
                         {secQuestions.map((q, idx) => (
                           <GlassCard key={q.id} padding="md" className="space-y-4 hover:bg-[var(--surface-2)] transition-colors">
                             <div className="flex items-start gap-4">
@@ -376,7 +373,7 @@ export default function ExamViewPage() {
                                     <div
                                       key={opt.id}
                                       className={`flex items-start justify-between gap-3 rounded-lg px-3 py-2 border ${opt.isCorrect
-                                        ? "border-emerald-500/40 bg-emerald-500/10"
+                                        ? "border-success/40 bg-success/10"
                                         : "border-[var(--border-subtle)] bg-[var(--surface-2)]"
                                         }`}
                                     >
@@ -408,7 +405,7 @@ export default function ExamViewPage() {
 
           {/* Sidebar / Quick Stats */}
           <div className="space-y-6">
-            <GlassCard padding="lg" className="bg-indigo-500/5 border-indigo-500/20 space-y-6">
+            <GlassCard padding="lg" className="bg-primary/5 border-primary/20 space-y-6">
               <div>
                 <h4 className="text-sm font-semibold text-foreground mb-4">Exam Summary</h4>
                 <div className="space-y-4">

@@ -57,7 +57,7 @@ export default function SignupPrincipalPage() {
             <CardTitle className="mt-2 text-2xl">Principal Account</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="mb-6 space-y-2 rounded-xl border border-red-500/20 bg-red-500/10 p-5 text-left text-sm text-destructive">
+            <div className="mb-6 space-y-2 rounded-xl border border-destructive/20 bg-destructive/10 p-5 text-left text-sm text-destructive">
               <p className="font-semibold text-destructive">
                 Teacher Profile Required
               </p>

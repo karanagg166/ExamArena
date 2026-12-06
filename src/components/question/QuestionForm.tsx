@@ -186,7 +186,7 @@ export function QuestionForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="rounded-xl border border-red-500/30 bg-danger-soft p-4 text-sm text-destructive">
+        <div className="rounded-xl border border-destructive/30 bg-danger-soft p-4 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -250,7 +250,7 @@ export function QuestionForm({
               id="neg-marks-toggle"
               checked={hasNegativeMarks}
               onChange={(e) => setHasNegativeMarks(e.target.checked)}
-              className="h-4 w-4 rounded border-border bg-card text-primary focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-border bg-card text-primary focus:ring-ring"
             />
             <label htmlFor="neg-marks-toggle" className="text-xs text-muted-foreground cursor-pointer">
               Apply penalty for wrong answer
@@ -301,7 +301,7 @@ export function QuestionForm({
                 key={i}
                 className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
                   opt.isCorrect
-                    ? "border-emerald-500/40 bg-emerald-950/20"
+                    ? "border-success/40 bg-success/10"
                     : "border-border bg-muted"
                 }`}
               >
@@ -310,7 +310,7 @@ export function QuestionForm({
                   onClick={() => handleOptionCorrectToggle(i)}
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-bold transition-colors ${
                     opt.isCorrect
-                      ? "border-emerald-500 bg-emerald-500 text-white"
+                      ? "border-success bg-success text-success-foreground"
                       : "border-border bg-muted text-muted-foreground hover:border-input"
                   }`}
                   title="Toggle as correct answer"

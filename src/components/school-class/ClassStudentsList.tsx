@@ -47,7 +47,7 @@ export function ClassStudentsList({ classId }: { classId: string }) {
 
   if (error) {
     return (
-      <Card className="border-red-500/30">
+      <Card className="border-destructive/30">
         <CardContent className="pt-6">
           <p className="text-destructive text-center">{error}</p>
         </CardContent>
@@ -97,7 +97,7 @@ export function ClassStudentsList({ classId }: { classId: string }) {
                   <CardTitle className="text-lg text-foreground mb-1">
                     {student.user?.name ?? "Unknown Student"}
                   </CardTitle>
-                  <p className="text-xs font-mono text-primary bg-indigo-500/10 inline-block px-2 py-1 rounded">
+                  <p className="text-xs font-mono text-primary bg-primary/10 inline-block px-2 py-1 rounded">
                     Roll: {student.rollNo}
                   </p>
                 </div>
@@ -122,7 +122,7 @@ export function ClassStudentsList({ classId }: { classId: string }) {
                   <div className="flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-muted-foreground" />
                     <span>
-                      {student.user.city}, {student.user.state}
+                      {[student.user.city, student.user.state].filter(Boolean).join(", ")}
                     </span>
                   </div>
                 )}

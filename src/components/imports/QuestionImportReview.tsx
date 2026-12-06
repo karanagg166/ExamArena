@@ -192,7 +192,7 @@ export function QuestionImportReview({
 
         {/* ── Blocking Warnings Banner ── */}
         {reviewStats.hasBlockingIssues && (
-          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-2">
+          <div className="p-4 rounded-xl bg-warning/10 border border-warning/20 space-y-2">
             <div className="flex items-center gap-2 text-warning font-semibold text-sm">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               Action required before confirming import:
@@ -213,7 +213,7 @@ export function QuestionImportReview({
         )}
 
         {error && (
-          <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-destructive text-sm flex items-center gap-2">
+          <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -238,7 +238,7 @@ export function QuestionImportReview({
               padding="md"
               className={`space-y-4 border transition-all ${
                 isUnknown || hasMissingMarks
-                  ? "border-amber-500/40 bg-amber-500/5"
+                  ? "border-warning/40 bg-warning/5"
                   : "border-[var(--border-subtle)]"
               }`}
             >
@@ -307,7 +307,7 @@ export function QuestionImportReview({
                     variant="ghost"
                     size="sm"
                     onClick={() => removeQuestion(idx)}
-                    className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-red-500/10"
+                    className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
                     aria-label="Delete question"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -317,7 +317,7 @@ export function QuestionImportReview({
 
               {/* Question Warnings if any */}
               {q.warnings && q.warnings.length > 0 && (
-                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-warning">
+                <div className="p-2.5 rounded-lg bg-warning/10 border border-warning/20 text-xs text-warning">
                   {q.warnings.join("; ")}
                 </div>
               )}
@@ -379,7 +379,7 @@ export function QuestionImportReview({
                           })
                         }
                         className={`h-8 text-xs mt-1 ${
-                          hasMissingMarks ? "border-amber-500 ring-1 ring-amber-500" : ""
+                          hasMissingMarks ? "border-warning ring-1 ring-warning" : ""
                         }`}
                         placeholder="Marks (e.g. 2)"
                       />

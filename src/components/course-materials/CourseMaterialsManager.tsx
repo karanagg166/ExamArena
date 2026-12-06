@@ -198,7 +198,7 @@ export function CourseMaterialsManager() {
             id="subject-filter"
             value={filterSubject}
             onChange={(e) => setFilterSubject(e.target.value)}
-            className="rounded-lg border border-input bg-background px-3 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="rounded-lg border border-input bg-background px-3 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
           >
             <option value="ALL">All Subjects</option>
             {SUBJECTS.map((s) => (
@@ -220,7 +220,7 @@ export function CourseMaterialsManager() {
 
       {/* Notifications */}
       {actionError && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3.5 flex items-start gap-3 text-destructive text-xs sm:text-sm">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3.5 flex items-start gap-3 text-destructive text-xs sm:text-sm">
           <AlertCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-semibold text-destructive">Action Failed</p>
@@ -233,7 +233,7 @@ export function CourseMaterialsManager() {
       )}
 
       {actionSuccess && (
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3.5 flex items-start gap-3 text-success text-xs sm:text-sm">
+        <div className="rounded-lg border border-success/30 bg-success/10 p-3.5 flex items-start gap-3 text-success text-xs sm:text-sm">
           <CheckCircle2 className="h-4 w-4 text-success shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-semibold text-success">Success</p>
@@ -284,7 +284,7 @@ export function CourseMaterialsManager() {
               >
                 <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="rounded-lg bg-indigo-500/10 p-2.5 text-primary shrink-0 mt-0.5">
+                    <div className="rounded-lg bg-primary/10 p-2.5 text-primary shrink-0 mt-0.5">
                       <FileText className="h-5 w-5" />
                     </div>
                     <div className="space-y-1 min-w-0">
@@ -328,21 +328,21 @@ export function CourseMaterialsManager() {
                   {/* Status & Actions */}
                   <div className="flex items-center gap-2.5 sm:self-center shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0">
                     {isReady && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-success border border-emerald-500/20">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-success/10 text-success border border-success/20">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>Ready</span>
                       </span>
                     )}
 
                     {isProcessing && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-warning border border-amber-500/20">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-warning/10 text-warning border border-warning/20">
                         <Clock className="h-3.5 w-3.5 animate-pulse" />
                         <span>Indexing...</span>
                       </span>
                     )}
 
                     {isFailed && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/10 text-destructive border border-red-500/20">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-destructive/10 text-destructive border border-destructive/20">
                         <AlertCircle className="h-3.5 w-3.5" />
                         <span>Failed</span>
                       </span>
@@ -409,7 +409,7 @@ export function CourseMaterialsManager() {
             </p>
 
             {uploadError && (
-              <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-destructive text-xs">
+              <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-destructive text-xs">
                 {uploadError}
               </div>
             )}
@@ -434,7 +434,7 @@ export function CourseMaterialsManager() {
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     disabled={uploading}
-                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                   >
                     {SUBJECTS.map((s) => (
                       <option key={s.value} value={s.value}>
@@ -450,7 +450,7 @@ export function CourseMaterialsManager() {
                     value={docType}
                     onChange={(e) => setDocType(e.target.value as CourseMaterialDocumentType)}
                     disabled={uploading}
-                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                   >
                     {DOC_TYPES.map((d) => (
                       <option key={d.value} value={d.value}>
@@ -468,7 +468,7 @@ export function CourseMaterialsManager() {
                     value={classId}
                     onChange={(e) => setClassId(e.target.value)}
                     disabled={uploading}
-                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                   >
                     <option value="">All School Students</option>
                     {classes.map((c) => (

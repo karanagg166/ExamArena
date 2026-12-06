@@ -21,10 +21,10 @@ export default function StudentProfileCard({
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6">
       <Card className="overflow-hidden">
-        <div className="h-32 bg-emerald-600/10 dark:bg-emerald-600/20 w-full" />
+        <div className="h-32 bg-success/10 dark:bg-success/20 w-full" />
         <CardContent className="relative px-8 pb-8 pt-0">
           <div className="-mt-16 mb-4 relative z-10 flex flex-col md:flex-row items-center md:items-end gap-6">
-            <div className="w-32 h-32 rounded-2xl bg-card p-2 flex-shrink-0 border border-emerald-500/30">
+            <div className="w-32 h-32 rounded-2xl bg-card p-2 flex-shrink-0 border border-success/30">
               <div className="w-full h-full bg-success-soft rounded-xl flex items-center justify-center text-success">
                 <User size={48} className="opacity-50" />
               </div>
@@ -41,7 +41,7 @@ export default function StudentProfileCard({
               </p>
             </div>
             <div className="mb-2 hidden md:block">
-              <Badge className="px-4 py-2 text-sm bg-success-soft text-success hover:bg-emerald-200 border-none shadow-sm">
+              <Badge className="px-4 py-2 text-sm bg-success-soft text-success hover:bg-success/20 border-none shadow-sm">
                 Student
               </Badge>
             </div>

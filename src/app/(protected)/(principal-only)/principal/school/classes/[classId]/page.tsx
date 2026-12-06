@@ -139,7 +139,7 @@ export default function ClassPage() {
   if (error) {
     return (
       <div className="page-shell text-foreground">
-        <Card className="max-w-2xl border-red-500/30">
+        <Card className="max-w-2xl border-destructive/30">
           <CardHeader>
             <CardTitle className="text-destructive">Unable to load class</CardTitle>
           </CardHeader>
@@ -184,7 +184,7 @@ export default function ClassPage() {
           onClick={() => setActiveTab("overview")}
           className={`flex items-center gap-2 pb-3 font-semibold text-sm transition-colors border-b-2 ${
             activeTab === "overview"
-              ? "border-indigo-500 text-primary"
+              ? "border-primary text-primary"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -195,7 +195,7 @@ export default function ClassPage() {
           onClick={() => setActiveTab("results")}
           className={`flex items-center gap-2 pb-3 font-semibold text-sm transition-colors border-b-2 ${
             activeTab === "results"
-              ? "border-indigo-500 text-primary"
+              ? "border-primary text-primary"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -214,7 +214,7 @@ export default function ClassPage() {
                 </p>
               )}
             </div>
-            <span className="text-xs bg-info-soft text-primary font-medium px-3 py-1 rounded-full border border-indigo-500/30">
+            <span className="text-xs bg-info-soft text-primary font-medium px-3 py-1 rounded-full border border-primary/30">
               {schoolClass.teachers?.length ?? 0} Teacher{schoolClass.teachers?.length !== 1 ? "s" : ""} Assigned
             </span>
           </CardHeader>
@@ -222,7 +222,7 @@ export default function ClassPage() {
           <CardContent className="space-y-6">
             {/* Join Code Banner */}
             {schoolClass.joinCode && (
-              <div className="rounded-xl border border-indigo-400/25 bg-indigo-500/5 p-4">
+              <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-xs font-semibold text-primary">
@@ -295,7 +295,7 @@ export default function ClassPage() {
         <div className="space-y-6">
           {loadingResults ? (
             <GlassCard padding="lg" className="text-center p-12 text-muted-foreground">
-              <div className="w-8 h-8 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-3" />
+              <div className="w-8 h-8 border-4 border-primary/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-3" />
               Loading exam results for {schoolClass.name}...
             </GlassCard>
           ) : resultsData ? (

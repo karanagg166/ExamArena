@@ -115,7 +115,7 @@ export default function SchoolsPage() {
             <SlidersHorizontal className="h-4 w-4" />
             Filters
             {activeFilterCount > 0 && (
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                 {activeFilterCount}
               </span>
             )}
@@ -209,7 +209,7 @@ export default function SchoolsPage() {
 
         {/* Error */}
         {error && (
-          <div className="panel panel-padding border-red-500/30 text-sm text-destructive">
+          <div className="panel panel-padding border-destructive/30 text-sm text-destructive">
             {error}
           </div>
         )}

@@ -131,7 +131,7 @@ export default function EditExamPage() {
   if (fetching) {
     return (
       <div className="page-shell flex items-center justify-center min-h-[60vh]">
-        <div className="w-8 h-8 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-primary/30 border-t-indigo-500 rounded-full animate-spin" />
       </div>
     );
   }
@@ -150,7 +150,6 @@ export default function EditExamPage() {
                 variant="outline"
                 type="button"
                 onClick={() => setIsImportModalOpen(true)}
-                className="border-indigo-500/40 text-primary hover:text-primary hover:bg-indigo-500/10"
               >
                 <FileUp className="mr-2 h-4 w-4" /> Import Paper
               </Button>
@@ -158,7 +157,6 @@ export default function EditExamPage() {
                 variant="outline"
                 type="button"
                 onClick={() => setIsAnswerKeyModalOpen(true)}
-                className="border-emerald-500/40 text-success hover:text-success hover:bg-emerald-500/10"
               >
                 <FileCheck className="mr-2 h-4 w-4" /> Import Answer Key
               </Button>

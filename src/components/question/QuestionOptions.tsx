@@ -125,7 +125,7 @@ export function QuestionOptions({ type, options, onChange }: QuestionOptionsProp
               <button
                 type="button"
                 onClick={() => removeOption(index)}
-                className="flex-shrink-0 text-destructive hover:text-destructive hover:bg-red-400/10 p-1.5 rounded-lg transition-colors focus:outline-none"
+                className="flex-shrink-0 text-destructive hover:text-destructive hover:bg-destructive/10 p-1.5 rounded-lg transition-colors focus:outline-none"
                 title="Remove option"
               >
                 <Trash2 className="w-4 h-4" />

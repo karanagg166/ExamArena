@@ -80,7 +80,7 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
 
   if (error && !summary) {
     return (
-      <GlassCard padding="md" className="space-y-3 border-red-500/20 bg-red-500/5">
+      <GlassCard padding="md" className="space-y-3 border-destructive/20 bg-destructive/5">
         <div className="flex items-center gap-2 text-destructive text-sm">
           <AlertCircle size={16} />
           <span>{error}</span>
@@ -111,7 +111,7 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
   }
 
   return (
-    <GlassCard padding="lg" className="space-y-5 border-indigo-500/20">
+    <GlassCard padding="lg" className="space-y-5 border-primary/20">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -151,7 +151,7 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
 
       {/* Confirmation Modal / Inline Callout */}
       {showConfirm && (
-        <div className="rounded-xl border border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-950/30 p-4 space-y-3 animate-fade-in">
+        <div className="rounded-xl border border-primary/30 bg-primary/10 dark:bg-primary/10 p-4 space-y-3 animate-fade-in">
           <div className="flex items-start gap-3">
             <Info className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div className="space-y-1">
@@ -185,7 +185,7 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
 
       {/* Batch Result Notice */}
       {lastResult && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5 space-y-1.5 animate-fade-in">
+        <div className="rounded-xl border border-success/30 bg-success/10 dark:bg-success/10 p-3.5 space-y-1.5 animate-fade-in">
           <div className="flex items-center gap-2 text-xs font-semibold text-success">
             <CheckCircle2 size={15} className="text-success" />
             <span>
@@ -207,7 +207,7 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
 
       {/* Error Notice */}
       {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-50/50 dark:bg-red-950/20 p-3 flex items-center gap-2 text-xs text-destructive">
+        <div className="rounded-xl border border-destructive/30 bg-destructive/10 dark:bg-destructive/10 p-3 flex items-center gap-2 text-xs text-destructive">
           <AlertCircle size={15} className="shrink-0" />
           <span>{error}</span>
         </div>

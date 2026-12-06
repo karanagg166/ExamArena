@@ -291,7 +291,7 @@ export default function StudentDashboard() {
           ) : (
             <form onSubmit={handleJoinClass} className="rounded-2xl border border-border bg-card p-6">
               {latestRequest?.status === "REJECTED" && (
-                <div className="mb-5 flex gap-3 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm text-destructive">
+                <div className="mb-5 flex gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
                   {requestIcon}
                   Your request for {latestRequest.className} was rejected. Check the code with your teacher and submit a new request if appropriate.
                 </div>
@@ -360,7 +360,7 @@ export default function StudentDashboard() {
                     setFormData({ ...formData, name: sanitizeAlpha(e.target.value) })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.name) && fieldErrors.name ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.name) && fieldErrors.name ? "border-destructive" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.name) && fieldErrors.name && (
                   <p className="text-xs text-destructive mt-1">{fieldErrors.name}</p>
@@ -375,7 +375,7 @@ export default function StudentDashboard() {
                     setFormData({ ...formData, email: e.target.value })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.email) && fieldErrors.email ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.email) && fieldErrors.email ? "border-destructive" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.email) && fieldErrors.email && (
                   <p className="text-xs text-destructive mt-1">{fieldErrors.email}</p>
@@ -391,7 +391,7 @@ export default function StudentDashboard() {
                     setFormData({ ...formData, phoneNo: sanitizePhoneNo(e.target.value) })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo ? "border-destructive" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo && (
                   <p className="text-xs text-destructive mt-1">{fieldErrors.phoneNo}</p>
@@ -497,7 +497,7 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="e.g. John Doe"
-                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherName ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherName ? "border-destructive" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.fatherName && (
                     <p className="text-xs text-destructive mt-1">{fieldErrors.fatherName}</p>
@@ -513,7 +513,7 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="father@example.com"
-                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherEmail ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherEmail ? "border-destructive" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.fatherEmail && (
                     <p className="text-xs text-destructive mt-1">{fieldErrors.fatherEmail}</p>
@@ -530,7 +530,7 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="+1 234 567 890"
-                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherPhoneNo ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.fatherPhoneNo ? "border-destructive" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.fatherPhoneNo && (
                     <p className="text-xs text-destructive mt-1">{fieldErrors.fatherPhoneNo}</p>
@@ -554,7 +554,7 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="e.g. Jane Doe"
-                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherName ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherName ? "border-destructive" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.motherName && (
                     <p className="text-xs text-destructive mt-1">{fieldErrors.motherName}</p>
@@ -570,7 +570,7 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="mother@example.com"
-                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherEmail ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherEmail ? "border-destructive" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.motherEmail && (
                     <p className="text-xs text-destructive mt-1">{fieldErrors.motherEmail}</p>
@@ -587,7 +587,7 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="+1 234 567 890"
-                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherPhoneNo ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.motherPhoneNo ? "border-destructive" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.motherPhoneNo && (
                     <p className="text-xs text-destructive mt-1">{fieldErrors.motherPhoneNo}</p>
@@ -611,7 +611,7 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="e.g. Robert Smith"
-                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianName ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianName ? "border-destructive" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.guardianName && (
                     <p className="text-xs text-destructive mt-1">{fieldErrors.guardianName}</p>
@@ -643,7 +643,7 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="guardian@example.com"
-                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianEmail ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianEmail ? "border-destructive" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.guardianEmail && (
                     <p className="text-xs text-destructive mt-1">{fieldErrors.guardianEmail}</p>
@@ -663,7 +663,7 @@ export default function StudentDashboard() {
                     }
                     disabled={!isEditing}
                     placeholder="+1 234 567 890"
-                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianPhoneNo ? "border-red-500" : "border-zinc-800"}`}
+                    className={`w-full mt-1 bg-card border rounded-lg px-3 py-1.5 text-sm disabled:opacity-50 ${isEditing && fieldErrors.guardianPhoneNo ? "border-destructive" : "border-zinc-800"}`}
                   />
                   {isEditing && fieldErrors.guardianPhoneNo && (
                     <p className="text-xs text-destructive mt-1">{fieldErrors.guardianPhoneNo}</p>
@@ -678,7 +678,7 @@ export default function StudentDashboard() {
           <div className="mt-6 flex justify-end">
             <button
               onClick={handleSave}
-              className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 rounded-lg transition-colors"
+              className="flex items-center gap-2 px-6 py-3 bg-success text-success-foreground hover:bg-success/90 rounded-lg transition-colors"
             >
               <Save className="w-4 h-4" />
               Save Changes

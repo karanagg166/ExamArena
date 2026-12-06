@@ -256,7 +256,7 @@ export default function ChatPage() {
   if (loading) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center space-y-4">
-        <Spinner className="h-10 w-10 border-4 border-indigo-600 border-t-transparent" />
+        <Spinner className="h-10 w-10 border-4 border-primary border-t-transparent" />
         <p className="text-sm font-medium text-[var(--text-secondary)]">
           Connecting to Arena Chat Room...
         </p>
@@ -267,7 +267,7 @@ export default function ChatPage() {
   if (chatError || !chatClient) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center space-y-4 px-4 text-center">
-        <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-6 max-w-md">
+        <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-6 max-w-md">
           <MessageSquare className="h-10 w-10 text-destructive mx-auto mb-3" />
           <h3 className="text-lg font-semibold text-foreground mb-1">Chat Connection Offline</h3>
           <p className="text-xs text-muted-foreground mb-4">
@@ -275,7 +275,7 @@ export default function ChatPage() {
           </p>
           <button
             onClick={() => setRetryCount((c) => c + 1)}
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-smooth"
+            className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-smooth"
           >
             Retry Connection
           </button>
@@ -310,7 +310,7 @@ export default function ChatPage() {
 
         <button
           onClick={() => setDmModalOpen(true)}
-          className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-smooth press-scale"
+          className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-smooth press-scale"
         >
           <Plus className="h-4 w-4" />
           New Chat / DM
@@ -380,7 +380,7 @@ export default function ChatPage() {
                   placeholder="Search by name or email..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] py-2 pl-10 pr-4 text-xs outline-none text-[var(--text-primary)] focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] py-2 pl-10 pr-4 text-xs outline-none text-[var(--text-primary)] focus:border-primary focus:ring-2 focus:ring-ring/20"
                 />
               </div>
             </div>
@@ -389,7 +389,7 @@ export default function ChatPage() {
             <div className="max-h-[300px] overflow-y-auto p-2">
               {fetchingUsers ? (
                 <div className="flex flex-col items-center justify-center py-10 space-y-2">
-                  <Spinner className="h-6 w-6 border-2 border-indigo-500 border-t-transparent" />
+                  <Spinner className="h-6 w-6 border-2 border-primary border-t-transparent" />
                   <span className="text-xs text-[var(--text-secondary)]">
                     Loading school directory...
                   </span>

@@ -32,14 +32,17 @@
   --accent: oklch(0.915 0.03 195);            /* hover / selected tint     */
   --accent-foreground: oklch(0.37 0.075 195);
   --destructive: oklch(0.5 0.17 27);          /* red pen                   */
+  --destructive-foreground: oklch(0.985 0.008 85);
   --border: oklch(0.868 0.014 85);            /* hairline rule             */
   --input: oklch(0.6 0.016 80);               /* control edge, ≥3:1 on every surface */
   --ring: oklch(0.5 0.09 195);
   --radius: 0.625rem;
 
   --success: oklch(0.46 0.11 150);
+  --success-foreground: oklch(0.985 0.008 85);
   --success-soft: oklch(0.93 0.04 150);
   --warning: oklch(0.49 0.11 65);
+  --warning-foreground: oklch(0.985 0.008 85);
   --warning-soft: oklch(0.935 0.045 80);
   --danger-soft: oklch(0.935 0.035 27);
   --info-soft: oklch(0.925 0.028 195);
@@ -116,13 +119,16 @@
   --accent: oklch(0.3 0.03 192);
   --accent-foreground: oklch(0.89 0.05 192);
   --destructive: oklch(0.74 0.13 27);
+  --destructive-foreground: oklch(0.2 0.03 27);
   --border: oklch(0.31 0.006 80);
   --input: oklch(0.55 0.008 80);              /* ≥3:1 on card, popover and muted */
   --ring: oklch(0.77 0.07 192);
 
   --success: oklch(0.8 0.12 150);
+  --success-foreground: oklch(0.2 0.03 150);
   --success-soft: oklch(0.29 0.04 150);
   --warning: oklch(0.83 0.11 78);
+  --warning-foreground: oklch(0.2 0.03 75);
   --warning-soft: oklch(0.3 0.04 75);
   --danger-soft: oklch(0.3 0.05 27);
   --info-soft: oklch(0.29 0.03 192);
@@ -171,12 +177,15 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-warning-soft: var(--warning-soft);
   --color-danger-soft: var(--danger-soft);
   --color-info-soft: var(--info-soft);

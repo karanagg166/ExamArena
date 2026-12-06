@@ -48,7 +48,7 @@ export default function TeacherSchoolPage() {
       <div className="page-shell py-12">
         <div className="max-w-3xl mx-auto space-y-8 animate-fade-in-up">
           <div className="text-center space-y-3">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-primary">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary">
               <Building2 className="h-8 w-8" />
             </div>
             <h2 className="text-3xl font-bold text-foreground">
@@ -61,7 +61,7 @@ export default function TeacherSchoolPage() {
 
           <div className="grid md:grid-cols-2 gap-6">
             {/* Card 1: Join School */}
-            <GlassCard className="p-6 flex flex-col justify-between space-y-6 border-[var(--border-subtle)] hover:border-indigo-500/40 transition-all">
+            <GlassCard className="p-6 flex flex-col justify-between space-y-6 border-[var(--border-subtle)] hover:border-primary/40 transition-all">
               <div className="space-y-3">
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-muted text-muted-foreground border border-border">
                   Teacher Option
@@ -94,9 +94,9 @@ export default function TeacherSchoolPage() {
             </GlassCard>
 
             {/* Card 2: Become Principal & Start School */}
-            <GlassCard className="p-6 flex flex-col justify-between space-y-6 border-indigo-500/30 hover:border-indigo-500/60 transition-all">
+            <GlassCard className="p-6 flex flex-col justify-between space-y-6 border-primary/30 hover:border-primary/60 transition-all">
               <div className="space-y-3">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-primary border border-indigo-500/30">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/20 text-primary border border-primary/30">
                   Principal Role
                 </span>
                 <h3 className="text-xl font-bold text-foreground">

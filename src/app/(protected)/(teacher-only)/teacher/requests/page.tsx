@@ -218,12 +218,12 @@ function TeacherRequestsContent() {
             }}
             className={`flex items-center justify-between p-4 rounded-2xl border text-left transition-all ${
               category === "STUDENT_ENROLLMENT"
-                ? "bg-indigo-500/15 border-indigo-500/40 text-foreground shadow-sm"
+                ? "bg-primary/15 border-primary/40 text-foreground shadow-sm"
                 : "bg-muted border-border text-muted-foreground hover:border-border hover:text-foreground"
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-indigo-500/20 text-primary">
+              <div className="p-2 rounded-xl bg-primary/20 text-primary">
                 <GraduationCap className="h-5 w-5" />
               </div>
               <div>
@@ -246,12 +246,12 @@ function TeacherRequestsContent() {
             }}
             className={`flex items-center justify-between p-4 rounded-2xl border text-left transition-all ${
               category === "MY_SCHOOL_JOIN"
-                ? "bg-emerald-500/15 border-emerald-500/40 text-foreground shadow-sm"
+                ? "bg-success/15 border-success/40 text-foreground shadow-sm"
                 : "bg-muted border-border text-muted-foreground hover:border-border hover:text-foreground"
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-emerald-500/20 text-success">
+              <div className="p-2 rounded-xl bg-success/20 text-success">
                 <School className="h-5 w-5" />
               </div>
               <div>
@@ -274,12 +274,12 @@ function TeacherRequestsContent() {
             }}
             className={`flex items-center justify-between p-4 rounded-2xl border text-left transition-all ${
               category === "MY_CLASS_TEACHING"
-                ? "bg-violet-500/15 border-violet-500/40 text-foreground shadow-sm"
+                ? "bg-primary/15 border-primary/40 text-foreground shadow-sm"
                 : "bg-muted border-border text-muted-foreground hover:border-border hover:text-foreground"
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-violet-500/20 text-primary">
+              <div className="p-2 rounded-xl bg-primary/20 text-primary">
                 <BookOpen className="h-5 w-5" />
               </div>
               <div>
@@ -308,11 +308,11 @@ function TeacherRequestsContent() {
                     onClick={() => setStatusTab(st)}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                       statusTab === st
-                        ? "bg-indigo-600 text-white"
-                        : "bg-muted text-muted-foreground hover:text-white"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {st === "ALL" ? "All Requests" : st}
+                    {st === "ALL" ? "All" : st.charAt(0) + st.slice(1).toLowerCase()}
                     {st === "PENDING" && pendingStudentCount > 0 && ` (${pendingStudentCount})`}
                   </button>
                 ))}
@@ -325,7 +325,7 @@ function TeacherRequestsContent() {
                   placeholder="Search student or class..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-border bg-card text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-border bg-card text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
             </div>
@@ -384,7 +384,7 @@ function TeacherRequestsContent() {
                       <div className="flex items-center gap-2 pt-2 border-t border-border">
                         <Button
                           size="sm"
-                          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs"
+                          className="flex-1 text-xs"
                           onClick={() => {
                             setApprovingStudentReq(req);
                             setRollNoMode("AUTO");
@@ -397,7 +397,7 @@ function TeacherRequestsContent() {
                         <Button
                           size="sm"
                           variant="destructive"
-                          className="w-full text-xs"
+                          className="flex-1 text-xs"
                           onClick={() => {
                             setApprovingStudentReq(req);
                             handleDecideStudent("REJECTED");
@@ -423,7 +423,7 @@ function TeacherRequestsContent() {
                 <p className="text-xs text-muted-foreground">Track and manage your requests to join educational institutions.</p>
               </div>
               {!school && (
-                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs" asChild>
+                <Button size="sm" className="text-xs" asChild>
                   <Link href="/teacher/school/join">
                     <Plus className="w-3.5 h-3.5 mr-1" /> Browse Schools to Join
                   </Link>
@@ -432,9 +432,9 @@ function TeacherRequestsContent() {
             </div>
 
             {school && (
-              <div className="p-5 rounded-2xl border border-emerald-500/40 bg-emerald-950/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="p-5 rounded-2xl border border-success/40 bg-success/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-xl bg-emerald-500/15 text-success">
+                  <div className="p-2.5 rounded-xl bg-success/15 text-success">
                     <Building2 className="h-5 w-5" />
                   </div>
                   <div>
@@ -447,7 +447,7 @@ function TeacherRequestsContent() {
                     </p>
                   </div>
                 </div>
-                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs" asChild>
+                <Button size="sm" className="text-xs" asChild>
                   <Link href="/teacher/school">
                     View School Profile <ArrowRight className="w-3.5 h-3.5 ml-1" />
                   </Link>
@@ -595,7 +595,7 @@ function TeacherRequestsContent() {
               </div>
 
               {actionError && (
-                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-destructive">
+                <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/30 text-xs text-destructive">
                   {actionError}
                 </div>
               )}
@@ -608,7 +608,7 @@ function TeacherRequestsContent() {
                     onClick={() => setRollNoMode("AUTO")}
                     className={`py-2 px-3 rounded-xl text-xs font-semibold border text-center transition-colors ${
                       rollNoMode === "AUTO"
-                        ? "bg-indigo-600 border-indigo-500 text-white"
+                        ? "bg-primary border-primary text-primary-foreground"
                         : "bg-card border-border text-muted-foreground hover:border-border"
                     }`}
                   >
@@ -619,7 +619,7 @@ function TeacherRequestsContent() {
                     onClick={() => setRollNoMode("CUSTOM")}
                     className={`py-2 px-3 rounded-xl text-xs font-semibold border text-center transition-colors ${
                       rollNoMode === "CUSTOM"
-                        ? "bg-indigo-600 border-indigo-500 text-white"
+                        ? "bg-primary border-primary text-primary-foreground"
                         : "bg-card border-border text-muted-foreground hover:border-border"
                     }`}
                   >
@@ -636,7 +636,7 @@ function TeacherRequestsContent() {
                       placeholder="e.g. 101, 102, 103 (numbers only)"
                       value={customRollNo}
                       onChange={(e) => setCustomRollNo(e.target.value.replace(/\D/g, ""))}
-                      className="w-full px-3.5 py-2 rounded-xl border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3.5 py-2 rounded-xl border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                   </div>
                 )}
@@ -644,7 +644,7 @@ function TeacherRequestsContent() {
 
               <div className="flex items-center gap-3 pt-3">
                 <Button
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                  className="w-full"
                   disabled={processingId !== null || (rollNoMode === "CUSTOM" && !customRollNo.trim())}
                   onClick={() => handleDecideStudent("APPROVED")}
                 >

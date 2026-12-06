@@ -106,7 +106,7 @@ export function QuestionCard({
               e.stopPropagation();
               onDelete();
             }}
-            className="p-1.5 text-destructive hover:bg-red-400/10 rounded-lg transition-colors"
+            className="p-1.5 text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
             title="Delete question"
           >
             <Trash2 className="w-4 h-4" />

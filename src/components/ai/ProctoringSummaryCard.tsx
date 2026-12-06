@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 import type { ProctoringSummary } from "@/types/ai";
 
 const RISK_STYLES: Record<ProctoringSummary["riskLevel"], string> = {
-  LOW: "bg-emerald-500/15 text-success",
-  MEDIUM: "bg-amber-500/15 text-warning",
-  HIGH: "bg-red-500/15 text-destructive",
+  LOW: "bg-success/15 text-success",
+  MEDIUM: "bg-warning/15 text-warning",
+  HIGH: "bg-destructive/15 text-destructive",
 };
 
 export function ProctoringSummaryCard({ attemptId }: { attemptId: string }) {

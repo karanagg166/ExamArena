@@ -224,14 +224,14 @@ export function AnswerKeyImportReview({
           <div className="flex flex-wrap items-center gap-2">
             <Badge
               variant="outline"
-              className="bg-emerald-500/10 text-success border-emerald-500/20"
+              className="bg-success/10 text-success border-success/20"
             >
               {matchStats.matched} Matched
             </Badge>
             {matchStats.ambiguous > 0 && (
               <Badge
                 variant="outline"
-                className="bg-amber-500/10 text-warning border-amber-500/20"
+                className="bg-warning/10 text-warning border-warning/20"
               >
                 {matchStats.ambiguous} Ambiguous
               </Badge>
@@ -239,7 +239,7 @@ export function AnswerKeyImportReview({
             {matchStats.unmatched > 0 && (
               <Badge
                 variant="outline"
-                className="bg-rose-500/10 text-destructive border-rose-500/20"
+                className="bg-destructive/10 text-destructive border-destructive/20"
               >
                 {matchStats.unmatched} Unmatched
               </Badge>
@@ -257,7 +257,7 @@ export function AnswerKeyImportReview({
               type="checkbox"
               checked={overwriteExisting}
               onChange={(e) => setOverwriteExisting(e.target.checked)}
-              className="h-4 w-4 rounded border-border text-primary focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-border text-primary focus:ring-ring"
             />
             <span className="font-medium">
               Overwrite existing question answers & rubrics
@@ -273,7 +273,7 @@ export function AnswerKeyImportReview({
 
       {/* ── Document-level Warnings ───────────────────────────────────────── */}
       {importData.warnings && importData.warnings.length > 0 && (
-        <div className="p-3 bg-warning-soft border border-amber-500/30 rounded-lg flex items-start gap-2 text-xs text-warning">
+        <div className="p-3 bg-warning-soft border border-warning/30 rounded-lg flex items-start gap-2 text-xs text-warning">
           <AlertTriangle className="w-4 h-4 shrink-0 text-warning mt-0.5" />
           <ul className="list-disc list-inside space-y-0.5">
             {importData.warnings.map((w, i) => (
@@ -285,7 +285,7 @@ export function AnswerKeyImportReview({
 
       {/* ── Action Error Display ─────────────────────────────────────────── */}
       {error && (
-        <div className="p-3 bg-danger-soft border border-rose-500/30 rounded-lg flex items-center gap-2 text-sm text-destructive">
+        <div className="p-3 bg-danger-soft border border-destructive/30 rounded-lg flex items-center gap-2 text-sm text-destructive">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -310,9 +310,9 @@ export function AnswerKeyImportReview({
                 key={idx}
                 className={`p-4 border transition-all ${
                   ans.status === "MATCHED"
-                    ? "border-emerald-500/30 bg-muted"
+                    ? "border-success/30 bg-muted"
                     : ans.status === "AMBIGUOUS"
-                    ? "border-amber-500/30 bg-amber-50/20 dark:bg-amber-950/10"
+                    ? "border-warning/30 bg-warning/10 dark:bg-warning/10"
                     : "border-border bg-muted"
                 }`}
               >
@@ -325,12 +325,12 @@ export function AnswerKeyImportReview({
 
                     {/* Status Pill */}
                     {ans.status === "MATCHED" ? (
-                      <Badge className="bg-emerald-500/10 text-success border border-emerald-500/20 text-xs">
+                      <Badge className="bg-success/10 text-success border border-success/20 text-xs">
                         <CheckCircle2 className="w-3 h-3 mr-1" />
                         Matched to Q#{ans.matched_question_number}
                       </Badge>
                     ) : ans.status === "AMBIGUOUS" ? (
-                      <Badge className="bg-amber-500/10 text-warning border border-amber-500/20 text-xs">
+                      <Badge className="bg-warning/10 text-warning border border-warning/20 text-xs">
                         <AlertTriangle className="w-3 h-3 mr-1" />
                         Ambiguous
                       </Badge>
@@ -534,7 +534,7 @@ export function AnswerKeyImportReview({
 
                     {/* Warnings */}
                     {ans.warnings && ans.warnings.length > 0 && (
-                      <div className="text-xs text-warning bg-amber-500/10 p-2 rounded border border-amber-500/20">
+                      <div className="text-xs text-warning bg-warning/10 p-2 rounded border border-warning/20">
                         {ans.warnings.map((w, wIdx) => (
                           <div key={wIdx}>• {w}</div>
                         ))}

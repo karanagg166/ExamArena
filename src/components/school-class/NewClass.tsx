@@ -87,9 +87,9 @@ export const NewClass = ({ onClose }: Props) => {
 
   if (createdClass) {
     return (
-      <Card className="w-full max-w-xl border-emerald-500/30 bg-muted">
+      <Card className="w-full max-w-xl border-success/30 bg-muted">
         <CardHeader className="text-center pb-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 mb-2">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success/10 mb-2">
             <CheckCircle2 className="h-6 w-6 text-success" />
           </div>
           <CardTitle className="text-xl text-foreground">Class Created Successfully!</CardTitle>
@@ -99,7 +99,7 @@ export const NewClass = ({ onClose }: Props) => {
         </CardHeader>
         <CardContent className="space-y-6 pt-2">
           {/* Join Code Display Banner */}
-          <div className="rounded-2xl border border-indigo-500/30 bg-indigo-950/30 p-5 text-center space-y-3">
+          <div className="rounded-2xl border border-primary/30 bg-primary/10 p-5 text-center space-y-3">
             <p className="text-xs font-bold text-primary">
               Student Class Join Code
             </p>
@@ -116,7 +116,7 @@ export const NewClass = ({ onClose }: Props) => {
                 variant="outline"
                 size="sm"
                 onClick={handleCopyCode}
-                className="bg-indigo-600/20 border-indigo-500/40 text-primary hover:bg-indigo-600/30"
+                className="bg-primary/20 border-primary/40 text-primary hover:bg-primary/30"
               >
                 <Copy className="mr-2 h-4 w-4" /> Copy Join Code
               </Button>

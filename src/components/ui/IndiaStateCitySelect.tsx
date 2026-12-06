@@ -72,7 +72,7 @@ export function IndiaStateCitySelect({
           value={selectedState || ""}
           onChange={handleStateChange}
           disabled={disabled}
-          className={`w-full ${stateError ? "border-red-500 ring-1 ring-red-500/20" : ""} ${stateClassName || ""}`}
+          className={`w-full ${stateError ? "border-destructive ring-1 ring-destructive/20" : ""} ${stateClassName || ""}`}
         >
           <option value="" disabled>
             Select State / UT...
@@ -106,7 +106,7 @@ export function IndiaStateCitySelect({
               }
             }}
             disabled={disabled || !selectedState}
-            className={`w-full ${cityError ? "border-red-500 ring-1 ring-red-500/20" : ""} ${cityClassName || ""}`}
+            className={`w-full ${cityError ? "border-destructive ring-1 ring-destructive/20" : ""} ${cityClassName || ""}`}
           >
             <option value="" disabled>
               {selectedState ? "Select City..." : "Select State first"}
@@ -130,7 +130,7 @@ export function IndiaStateCitySelect({
               value={selectedCity || ""}
               onChange={(e) => onCityChange(e.target.value)}
               disabled={disabled || !selectedState}
-              className={`w-full ${cityError ? "border-red-500 ring-1 ring-red-500/20" : ""} ${cityClassName || ""}`}
+              className={`w-full ${cityError ? "border-destructive ring-1 ring-destructive/20" : ""} ${cityClassName || ""}`}
             />
             {cities.length > 0 && (
               <button

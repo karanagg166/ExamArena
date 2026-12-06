@@ -17,10 +17,10 @@ export default function SchoolProfileCard({ school }: { school: School }) {
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6">
       <Card className="overflow-hidden">
-        <div className="h-32 bg-indigo-600/10 dark:bg-indigo-600/20 w-full" />
+        <div className="h-32 bg-primary/10 dark:bg-primary/20 w-full" />
         <CardContent className="relative px-8 pb-8 pt-0">
           <div className="-mt-16 mb-4 relative z-10 flex flex-col md:flex-row items-center md:items-end gap-6">
-            <div className="w-32 h-32 rounded-2xl bg-card p-2 flex-shrink-0 border border-indigo-500/30">
+            <div className="w-32 h-32 rounded-2xl bg-card p-2 flex-shrink-0 border border-primary/30">
               <div className="w-full h-full bg-info-soft rounded-xl flex items-center justify-center text-primary">
                 <Building2 size={48} className="opacity-50" />
               </div>
@@ -37,7 +37,7 @@ export default function SchoolProfileCard({ school }: { school: School }) {
             </div>
             {school.type && (
               <div className="mb-2">
-                <Badge className="px-3 py-1 bg-info-soft text-primary hover:bg-indigo-200 border-none transition-colors">
+                <Badge className="px-3 py-1 bg-info-soft text-primary hover:bg-primary/20 border-none transition-colors">
                   {school.type.charAt(0) + school.type.slice(1).toLowerCase()}{" "}
                   School
                 </Badge>

@@ -134,7 +134,7 @@ export function ExamResultsTable({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search candidates by name or roll number..."
-            className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-border bg-muted text-foreground placeholder:text-[var(--text-dimmed)] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-border bg-muted text-foreground placeholder:text-[var(--text-dimmed)] focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
 
@@ -146,7 +146,7 @@ export function ExamResultsTable({
                 e.target.value as "ALL" | "PASSED" | "FAILED" | "DISTINCTION"
               )
             }
-            className="px-3 py-2 text-xs rounded-xl border border-border bg-muted text-muted-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="px-3 py-2 text-xs rounded-xl border border-border bg-muted text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="ALL">All Scores ({results.length})</option>
             <option value="DISTINCTION">Distinction (≥ 80%)</option>
@@ -165,7 +165,7 @@ export function ExamResultsTable({
                   | "NAME_ASC"
               )
             }
-            className="px-3 py-2 text-xs rounded-xl border border-border bg-muted text-muted-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="px-3 py-2 text-xs rounded-xl border border-border bg-muted text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="RANK_ASC">Sort: Rank (1 → N)</option>
             <option value="SCORE_DESC">Sort: Highest Score</option>
@@ -260,10 +260,10 @@ export function ExamResultsTable({
                           <div
                             className={`h-full rounded-full ${
                               r.percentage >= 80
-                                ? "bg-emerald-500"
+                                ? "bg-success"
                                 : r.percentage >= 40
-                                ? "bg-indigo-500"
-                                : "bg-rose-500"
+                                ? "bg-primary"
+                                : "bg-destructive"
                             }`}
                             style={{ width: `${Math.min(100, Math.max(0, r.percentage))}%` }}
                           />
@@ -280,8 +280,8 @@ export function ExamResultsTable({
                           variant="secondary"
                           className={
                             r.percentage >= 40
-                              ? "bg-emerald-500/15 text-success border-emerald-500/30"
-                              : "bg-rose-500/15 text-destructive border-rose-500/30"
+                              ? "bg-success/15 text-success border-success/30"
+                              : "bg-destructive/15 text-destructive border-destructive/30"
                           }
                         >
                           {r.percentage >= 40 ? "Passed" : "Failed"}
@@ -299,7 +299,7 @@ export function ExamResultsTable({
                           variant="ghost"
                           size="sm"
                           onClick={() => onViewAttempt(r.attemptId)}
-                          className="h-8 text-xs text-primary hover:text-primary hover:bg-indigo-500/10"
+                          className="h-8 text-xs text-primary hover:text-primary hover:bg-primary/10"
                         >
                           Review <ChevronRight className="ml-1 h-3.5 w-3.5" />
                         </Button>

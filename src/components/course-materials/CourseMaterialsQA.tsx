@@ -113,7 +113,7 @@ export function CourseMaterialsQA({
             <select
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
               aria-label="Select Subject"
             >
               {AVAILABLE_SUBJECTS.map((s) => (
@@ -159,7 +159,7 @@ export function CourseMaterialsQA({
         {loading && (
           <div
             data-testid="loading-state"
-            className="rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-4 flex items-center justify-center gap-2.5 text-sm text-primary font-medium"
+            className="rounded-lg border border-primary/20 bg-primary/5 p-4 flex items-center justify-center gap-2.5 text-sm text-primary font-medium"
           >
             <Spinner className="h-4 w-4" />
             <span>Searching course materials...</span>
@@ -170,7 +170,7 @@ export function CourseMaterialsQA({
         {errorType === "unauthorized" && (
           <div
             data-testid="unauthorized-state"
-            className="rounded-lg border border-red-500/30 bg-red-500/10 p-3.5 flex items-start gap-3 text-destructive text-xs sm:text-sm"
+            className="rounded-lg border border-destructive/30 bg-destructive/10 p-3.5 flex items-start gap-3 text-destructive text-xs sm:text-sm"
           >
             <AlertCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
             <div>
@@ -184,7 +184,7 @@ export function CourseMaterialsQA({
         {errorType === "unavailable" && (
           <div
             data-testid="unavailable-state"
-            className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 flex items-start gap-3 text-warning text-xs sm:text-sm"
+            className="rounded-lg border border-warning/30 bg-warning/10 p-3.5 flex items-start gap-3 text-warning text-xs sm:text-sm"
           >
             <AlertCircle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
             <div>
@@ -198,7 +198,7 @@ export function CourseMaterialsQA({
         {errorType === "generic" && (
           <div
             data-testid="generic-error-state"
-            className="rounded-lg border border-red-500/30 bg-red-500/10 p-3.5 flex items-start gap-3 text-destructive text-xs sm:text-sm"
+            className="rounded-lg border border-destructive/30 bg-destructive/10 p-3.5 flex items-start gap-3 text-destructive text-xs sm:text-sm"
           >
             <AlertCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
             <div>
@@ -264,7 +264,7 @@ export function CourseMaterialsQA({
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground italic pl-2 border-l-2 border-indigo-500/40">
+                      <p className="text-xs text-muted-foreground italic pl-2 border-l-2 border-primary/40">
                         &ldquo;{c.textSnippet}&rdquo;
                       </p>
                     </div>
