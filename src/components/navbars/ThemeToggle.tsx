@@ -11,13 +11,14 @@ interface ThemeToggleProps {
   className?: string;
 }
 
-/** Switches between the paper (light) and blackboard (dark) themes. */
+/** Switches between the graphite (dark, default) and paper (light) themes. */
 export function ThemeToggle({ collapsed = false, className }: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
 
-  const isDark = mounted && resolvedTheme === "dark";
+  // Dark is the default theme, so render as dark until the real theme is known.
+  const isDark = mounted ? resolvedTheme === "dark" : true;
   const label = isDark ? "Use light theme" : "Use dark theme";
 
   return (

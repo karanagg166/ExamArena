@@ -460,7 +460,7 @@ function PrincipalTeacherRequestsContent() {
               </p>
             </div>
             <div className="flex items-center justify-center gap-3 pt-2">
-              <Button onClick={() => router.push("/signup/principal/create-school")} className="bg-indigo-600 hover:bg-indigo-700 text-white">
+              <Button onClick={() => router.push("/signup/principal/create-school")}>
                 <Plus className="mr-2 h-4 w-4" /> Create School
               </Button>
               <Button variant="outline" onClick={() => loadData(false)}>

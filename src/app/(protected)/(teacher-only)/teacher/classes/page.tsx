@@ -231,7 +231,6 @@ export default function TeacherClassesPage() {
                   <Button
                     onClick={handleSendRequest}
                     disabled={requesting || !selectedClassId}
-                    className="bg-indigo-600 hover:bg-indigo-500 text-white"
                   >
                     {requesting ? "Sending..." : "Submit Request"}
                   </Button>

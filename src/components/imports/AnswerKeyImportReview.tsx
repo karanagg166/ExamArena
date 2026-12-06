@@ -569,7 +569,6 @@ export function AnswerKeyImportReview({
             size="sm"
             onClick={() => onConfirm(overwriteExisting, answers)}
             disabled={!matchStats.canConfirm || isConfirming || isSaving}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white"
           >
             <CheckCircle2 className="w-4 h-4 mr-1.5" />
             {isConfirming ? "Confirming..." : "Apply to Exam Questions"}

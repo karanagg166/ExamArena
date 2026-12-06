@@ -279,7 +279,7 @@ export function AnswerKeyImportModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
       <div
-        className={`relative w-full bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 flex flex-col ${
+        className={`relative w-full bg-card border border-border rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 flex flex-col ${
           step === "REVIEW" ? "max-w-4xl max-h-[90vh]" : "max-w-xl"
         }`}
       >
@@ -406,7 +406,6 @@ export function AnswerKeyImportModal({
                 <Button
                   disabled={!selectedFile}
                   onClick={handleUploadSubmit}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white"
                 >
                   <FileUp className="w-4 h-4 mr-1.5" />
                   Upload & Analyze
@@ -475,7 +474,7 @@ export function AnswerKeyImportModal({
                   onSuccess();
                   onClose();
                 }}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white mt-2"
+                className="mt-2"
               >
                 Done
               </Button>

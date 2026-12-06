@@ -330,7 +330,6 @@ export default function PrincipalSchoolClassPage() {
               </Button>
               <Button
                 size="sm"
-                className="bg-indigo-600 hover:bg-indigo-700 text-white"
                 onClick={handleAssignClasses}
                 disabled={assignLoading || teachers.length === 0}
               >

@@ -262,7 +262,7 @@ export default function ClassPage() {
                 <Button
                   size="sm"
                   onClick={() => setRequestModalOpen(true)}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs"
+                  className="text-xs"
                 >
                   <UserPlus className="w-3.5 h-3.5 mr-1" /> Request to Teach Class
                 </Button>
@@ -599,7 +599,6 @@ export default function ClassPage() {
                   <Button
                     onClick={handleSendRequest}
                     disabled={requesting}
-                    className="bg-indigo-600 hover:bg-indigo-500 text-white"
                   >
                     {requesting ? "Sending..." : "Submit Request"}
                   </Button>

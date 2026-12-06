@@ -111,7 +111,7 @@ export default function TeacherSchoolPage() {
                 <Button
                   variant="primary"
                   onClick={() => router.push("/signup/principal/create-school")}
-                  className="w-full bg-indigo-600 hover:bg-indigo-500 text-white shadow-glow"
+                  className="w-full"
                 >
                   Start Your Own School
                   <ArrowRight className="ml-2 h-4 w-4" />

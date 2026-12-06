@@ -2,27 +2,28 @@
    EXAMARENA PALETTE (generated: four hue families + a neutral)
    Tailwind's named scales are remapped onto these families, so any utility
    that names a hue (indigo-600, emerald-50, zinc-400...) stays on-system:
-     ink blue  <- indigo, violet, purple, blue, sky, cyan, fuchsia
+     verdigris <- indigo, violet, purple, blue, sky, cyan, fuchsia
+                  (the one accent; the --blue-* names are historical)
      green     <- emerald, green, teal, lime
      red pen   <- red, rose, pink
      ochre     <- amber, yellow, orange
      neutral   <- zinc, slate, gray, neutral, stone
-                  (cool paper greys in light, green-black in dark)
+                  (warm paper greys in light, graphite in dark)
    New code should prefer the semantic tokens in globals.css.
    ═══════════════════════════════════════════════════════ */
 
 :root {
-  --blue-50: oklch(0.975 0.021 264);
-  --blue-100: oklch(0.945 0.035 264);
-  --blue-200: oklch(0.895 0.056 264);
-  --blue-300: oklch(0.82 0.084 264);
-  --blue-400: oklch(0.72 0.112 264);
-  --blue-500: oklch(0.57 0.133 264);
-  --blue-600: oklch(0.52 0.14 264);
-  --blue-700: oklch(0.45 0.133 264);
-  --blue-800: oklch(0.38 0.119 264);
-  --blue-900: oklch(0.31 0.098 264);
-  --blue-950: oklch(0.24 0.077 264);
+  --blue-50: oklch(0.975 0.015 192);
+  --blue-100: oklch(0.945 0.025 192);
+  --blue-200: oklch(0.895 0.04 192);
+  --blue-300: oklch(0.82 0.06 192);
+  --blue-400: oklch(0.72 0.081 192);
+  --blue-500: oklch(0.57 0.096 192);
+  --blue-600: oklch(0.52 0.101 192);
+  --blue-700: oklch(0.45 0.096 192);
+  --blue-800: oklch(0.38 0.086 192);
+  --blue-900: oklch(0.31 0.071 192);
+  --blue-950: oklch(0.24 0.055 192);
   --green-50: oklch(0.975 0.018 155);
   --green-100: oklch(0.945 0.03 155);
   --green-200: oklch(0.895 0.048 155);
@@ -56,31 +57,31 @@
   --ochre-800: oklch(0.38 0.111 72);
   --ochre-900: oklch(0.31 0.091 72);
   --ochre-950: oklch(0.24 0.072 72);
-  --neutral-50: oklch(0.975 0.006 255);
-  --neutral-100: oklch(0.952 0.006 255);
-  --neutral-200: oklch(0.905 0.006 255);
-  --neutral-300: oklch(0.845 0.006 255);
-  --neutral-400: oklch(0.7 0.01 255);
-  --neutral-500: oklch(0.56 0.01 255);
-  --neutral-600: oklch(0.46 0.01 255);
-  --neutral-700: oklch(0.38 0.01 255);
-  --neutral-800: oklch(0.29 0.01 255);
-  --neutral-900: oklch(0.22 0.01 255);
-  --neutral-950: oklch(0.17 0.01 255);
+  --neutral-50: oklch(0.972 0.008 85);
+  --neutral-100: oklch(0.952 0.01 85);
+  --neutral-200: oklch(0.912 0.012 85);
+  --neutral-300: oklch(0.855 0.013 85);
+  --neutral-400: oklch(0.7 0.012 85);
+  --neutral-500: oklch(0.56 0.01 85);
+  --neutral-600: oklch(0.46 0.01 85);
+  --neutral-700: oklch(0.38 0.008 85);
+  --neutral-800: oklch(0.29 0.007 85);
+  --neutral-900: oklch(0.22 0.006 85);
+  --neutral-950: oklch(0.17 0.005 85);
 }
 
 .dark {
-  --neutral-50: oklch(0.975 0.006 165);
-  --neutral-100: oklch(0.94 0.006 165);
-  --neutral-200: oklch(0.88 0.006 165);
-  --neutral-300: oklch(0.8 0.01 165);
-  --neutral-400: oklch(0.7 0.01 165);
-  --neutral-500: oklch(0.58 0.01 165);
-  --neutral-600: oklch(0.47 0.01 165);
-  --neutral-700: oklch(0.38 0.01 165);
-  --neutral-800: oklch(0.3 0.01 165);
-  --neutral-900: oklch(0.25 0.01 165);
-  --neutral-950: oklch(0.21 0.01 165);
+  --neutral-50: oklch(0.97 0.006 80);
+  --neutral-100: oklch(0.93 0.008 80);
+  --neutral-200: oklch(0.87 0.008 80);
+  --neutral-300: oklch(0.79 0.008 80);
+  --neutral-400: oklch(0.7 0.008 80);
+  --neutral-500: oklch(0.58 0.007 80);
+  --neutral-600: oklch(0.47 0.006 80);
+  --neutral-700: oklch(0.38 0.006 80);
+  --neutral-800: oklch(0.3 0.006 80);
+  --neutral-900: oklch(0.245 0.006 80);
+  --neutral-950: oklch(0.205 0.005 80);
 }
 
 @theme inline {

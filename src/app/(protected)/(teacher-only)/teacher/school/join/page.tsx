@@ -105,7 +105,7 @@ export default function TeacherJoinSchoolPage() {
             <Button
               size="sm"
               onClick={() => router.push("/signup/principal/create-school")}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs"
+              className="text-xs"
             >
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Create School as Principal
@@ -215,7 +215,6 @@ export default function TeacherJoinSchoolPage() {
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Button
                 onClick={() => router.push("/signup/principal/create-school")}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white"
               >
                 <Plus className="mr-2 h-4 w-4" />
                 Create School as Principal

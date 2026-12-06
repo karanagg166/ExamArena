@@ -36,7 +36,7 @@ interface ChatDirectoryUser {
 
 export default function ChatPage() {
   const { user } = useAuthStore();
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const [chatClient, setChatClient] = useState<StreamChat | null>(null);
   const [loading, setLoading] = useState(true);
   const [dmModalOpen, setDmModalOpen] = useState(false);
@@ -292,7 +292,7 @@ export default function ChatPage() {
   const channelSort = { last_message_at: -1 as const };
   const channelOptions = { watch: true, state: true };
 
-  const isDarkMode = theme === "dark";
+  const isDarkMode = resolvedTheme === "dark";
 
   return (
     <div className="page-shell-wide h-[calc(100vh-4rem)] flex flex-col p-4 md:p-6 animate-fade-in">

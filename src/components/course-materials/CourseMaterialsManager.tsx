@@ -211,7 +211,7 @@ export function CourseMaterialsManager() {
 
         <Button
           onClick={() => setIsUploadOpen(true)}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs sm:text-sm flex items-center gap-2 self-start sm:self-auto"
+          className="font-medium text-xs sm:text-sm flex items-center gap-2 self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Upload Material</span>
@@ -516,7 +516,7 @@ export function CourseMaterialsManager() {
                 <Button
                   type="submit"
                   disabled={uploading || !file || !title.trim()}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium"
+                  className="font-medium"
                 >
                   {uploading ? (
                     <span className="flex items-center gap-2">

@@ -518,7 +518,7 @@ function TeacherRequestsContent() {
                 <h3 className="text-lg font-bold text-foreground">Class Teaching Requests</h3>
                 <p className="text-xs text-muted-foreground">Classes you have requested to teach sent to your Principal.</p>
               </div>
-              <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs" asChild>
+              <Button size="sm" className="text-xs" asChild>
                 <Link href="/teacher/classes">
                   <GraduationCap className="w-3.5 h-3.5 mr-1" /> Request New Class
                 </Link>

@@ -398,7 +398,6 @@ export function QuestionForm({
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white"
         >
           {isSubmitting ? "Saving Question..." : "Save Question"}
         </Button>

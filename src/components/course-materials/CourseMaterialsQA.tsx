@@ -142,7 +142,7 @@ export function CourseMaterialsQA({
           <Button
             type="submit"
             disabled={loading || !query.trim()}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs sm:text-sm px-4"
+            className="font-medium text-xs sm:text-sm px-4"
           >
             {loading ? (
               <span className="flex items-center gap-1.5">

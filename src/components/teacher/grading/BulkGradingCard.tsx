@@ -132,7 +132,7 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
             size="sm"
             onClick={() => setShowConfirm(true)}
             disabled={evaluating}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm flex items-center gap-2 shrink-0"
+            className="flex items-center gap-2 shrink-0"
           >
             {evaluating ? (
               <>
@@ -176,7 +176,6 @@ export function BulkGradingCard({ examId, onGradingEvaluated }: BulkGradingCardP
               size="sm"
               onClick={handleStartBulkEvaluation}
               disabled={evaluating}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white"
             >
               Start AI Evaluation
             </Button>

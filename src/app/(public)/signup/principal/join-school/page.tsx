@@ -123,7 +123,7 @@ export default function PrincipalJoinSchoolPage() {
             <Button
               size="sm"
               onClick={() => router.push("/signup/principal/create-school")}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs"
+              className="text-xs"
             >
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Register New School
@@ -224,7 +224,6 @@ export default function PrincipalJoinSchoolPage() {
             <div className="pt-2">
               <Button
                 onClick={() => router.push("/signup/principal/create-school")}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white"
               >
                 <Plus className="mr-2 h-4 w-4" />
                 Register Your School Now
@@ -255,7 +254,6 @@ export default function PrincipalJoinSchoolPage() {
               <Button
                 size="sm"
                 onClick={() => router.push("/signup/principal/create-school")}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white"
               >
                 Register New School
               </Button>
@@ -288,7 +286,7 @@ export default function PrincipalJoinSchoolPage() {
                 </div>
 
                 <Button
-                  className="mt-5 w-full bg-indigo-600 hover:bg-indigo-700 text-white"
+                  className="mt-5 w-full"
                   disabled={joiningSchoolId === school.id}
                   onClick={() => handleJoin(school.id)}
                 >
