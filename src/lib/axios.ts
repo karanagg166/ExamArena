@@ -13,6 +13,16 @@ function generateRequestId(): string {
 const rawBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 const normalizedBaseUrl = rawBaseUrl.replace(/\/api\/?$/, "").replace(/\/+$/, "");
 
+/** Backend origin, for the few requests axios can't make (e.g. keepalive on unload). */
+export const API_BASE_URL = normalizedBaseUrl;
+
+/**
+ * Timeout for the exam-taking requests (draft save, submit). Without one a
+ * stalled connection leaves Submit spinning forever and the time-up retry never
+ * fires. Not global: imports and AI calls can legitimately take minutes.
+ */
+export const ATTEMPT_REQUEST_TIMEOUT_MS = 30_000;
+
 export const api = axios.create({
   baseURL: normalizedBaseUrl,
   headers: {

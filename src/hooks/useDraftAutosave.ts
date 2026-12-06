@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import { toast } from "sonner";
-import { api } from "@/lib/axios";
+import { api, API_BASE_URL, ATTEMPT_REQUEST_TIMEOUT_MS } from "@/lib/axios";
 import { getErrorMessage } from "@/lib/error";
 import { isAttemptClosedError } from "@/lib/attempt-status";
 import { useAttemptStore } from "@/stores/useAttemptStore";
@@ -74,17 +74,9 @@ export function useDraftAutosave({
 
       try {
         const seq = ++draftSequenceRef.current;
-        const formattedDraft = Object.values(useAttemptStore.getState().answers).map((ans) => ({
-          id: ans.id || undefined,
-          questionId: ans.questionId,
-          textAnswer: ans.textAnswer,
-          selectedOptions: ans.selectedOptions,
-        }));
         const baseRevision = currentRevisionRef.current;
-        const res = await api.put(`/api/v1/attempts/${attemptId}/draft`, {
-          clientSequence: seq,
-          baseRevision,
-          answers: formattedDraft,
+        const res = await api.put(`/api/v1/attempts/${attemptId}/draft`, draftPayload(seq, baseRevision), {
+          timeout: ATTEMPT_REQUEST_TIMEOUT_MS,
         });
 
         const data = res.data;
@@ -185,6 +177,29 @@ export function useDraftAutosave({
     };
   }, [status, submittingRef]);
 
+  // Leaving the page: the 1.5 s debounce would drop the last edits, so send
+  // them now. A hidden tab may come back, so it uses the normal save; a page
+  // that is unloading can only finish a keepalive request.
+  useEffect(() => {
+    if (!attemptId || status !== "IN_PROGRESS") return;
+    const hasDirty = () => Object.values(useAttemptStore.getState().answers).some((a) => a.isDirty);
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden" && hasDirty() && !submittingRef.current) {
+        flushDraftRef.current(false);
+      }
+    };
+    const handlePageHide = () => {
+      if (!hasDirty() || submittingRef.current || inFlightRef.current) return;
+      sendDraftKeepalive(attemptId, ++draftSequenceRef.current, currentRevisionRef.current);
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pagehide", handlePageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("pagehide", handlePageHide);
+    };
+  }, [attemptId, status, submittingRef]);
+
   // Never leave a retry timer running after unmount.
   useEffect(
     () => () => {
@@ -205,4 +220,36 @@ function learnServerClock(serverRemainingSeconds: unknown) {
   useAttemptStore.getState().setAllState({
     clockOffsetMs: clockOffsetFromServer(startedAt, durationSeconds, serverRemainingSeconds),
   });
+}
+
+/** Browsers cap keepalive bodies at 64 KiB; larger drafts rely on local storage. */
+const KEEPALIVE_MAX_BYTES = 60_000;
+
+function draftPayload(clientSequence: number, baseRevision: number) {
+  return {
+    clientSequence,
+    baseRevision,
+    answers: Object.values(useAttemptStore.getState().answers).map((ans) => ({
+      id: ans.id || undefined,
+      questionId: ans.questionId,
+      textAnswer: ans.textAnswer,
+      selectedOptions: ans.selectedOptions,
+    })),
+  };
+}
+
+/** Fire-and-forget draft save that survives the page unloading. */
+export function sendDraftKeepalive(attemptId: string, clientSequence: number, baseRevision: number) {
+  const body = JSON.stringify(draftPayload(clientSequence, baseRevision));
+  if (body.length > KEEPALIVE_MAX_BYTES || typeof fetch !== "function") return false;
+  void fetch(`${API_BASE_URL}/api/v1/attempts/${attemptId}/draft`, {
+    method: "PUT",
+    body,
+    keepalive: true,
+    credentials: "include",
+    headers: { "content-type": "application/json" },
+  }).catch(() => {
+    // The page is gone; the answers are still in local storage for next time.
+  });
+  return true;
 }

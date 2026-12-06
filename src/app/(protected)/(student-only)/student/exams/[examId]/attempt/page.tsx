@@ -4,7 +4,7 @@ import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation';
 import { useAttemptEngine } from '@/hooks/useAttemptEngine';
 import { useAttemptStore } from '@/stores/useAttemptStore';
-import { api } from '@/lib/axios';
+import { api, ATTEMPT_REQUEST_TIMEOUT_MS } from '@/lib/axios';
 import { AttemptQuestion } from '@/components/attempt/AttemptQuestion';
 import { AttemptSummary } from '@/components/attempt/AttemptSummary';
 import { ExamTimer } from '@/components/attempt/ExamTimer';
@@ -82,7 +82,7 @@ export default function ExamAttemptPage() {
             await api.post('/api/v1/attempts/submit', {
                 id: attemptId,
                 answers: buildSubmitAnswers(useAttemptStore.getState().answers),
-            });
+            }, { timeout: ATTEMPT_REQUEST_TIMEOUT_MS });
             submitAttemptLocal();
             // Only after a successful submission, leave fullscreen
             if (typeof document !== 'undefined' && document.fullscreenElement) {
