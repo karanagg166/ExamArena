@@ -33,7 +33,7 @@
   --accent-foreground: oklch(0.37 0.075 195);
   --destructive: oklch(0.5 0.17 27);          /* red pen                   */
   --border: oklch(0.868 0.014 85);            /* hairline rule             */
-  --input: oklch(0.62 0.016 80);              /* control edge, ≥3:1        */
+  --input: oklch(0.6 0.016 80);               /* control edge, ≥3:1 on every surface */
   --ring: oklch(0.5 0.09 195);
   --radius: 0.625rem;
 
@@ -117,7 +117,7 @@
   --accent-foreground: oklch(0.89 0.05 192);
   --destructive: oklch(0.74 0.13 27);
   --border: oklch(0.31 0.006 80);
-  --input: oklch(0.5 0.008 80);
+  --input: oklch(0.55 0.008 80);              /* ≥3:1 on card, popover and muted */
   --ring: oklch(0.77 0.07 192);
 
   --success: oklch(0.8 0.12 150);

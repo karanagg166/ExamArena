@@ -275,7 +275,7 @@ export default function ChatPage() {
           </p>
           <button
             onClick={() => setRetryCount((c) => c + 1)}
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 transition-smooth"
+            className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-smooth"
           >
             Retry Connection
           </button>
@@ -310,7 +310,7 @@ export default function ChatPage() {
 
         <button
           onClick={() => setDmModalOpen(true)}
-          className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 transition-smooth press-scale"
+          className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-smooth press-scale"
         >
           <Plus className="h-4 w-4" />
           New Chat / DM
