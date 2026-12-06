@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
-import { ExamTimer, TIME_UP_RETRY_MS } from '@/components/attempt/ExamTimer';
+import { ExamTimer, MAX_TIME_UP_RETRIES, TIME_UP_RETRY_MS } from '@/components/attempt/ExamTimer';
 import * as examTimer from '@/hooks/useExamTimer';
 import { useAttemptStore } from '@/stores/useAttemptStore';
 import type { AttemptStatus } from '@/types';
@@ -82,6 +82,23 @@ describe('Component: ExamTimer (C20-C21)', () => {
       await Promise.resolve();
     });
     expect(onTimeUp).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
+  it("gives up retrying after the server grace instead of retrying forever", async () => {
+    vi.useFakeTimers();
+    vi.mocked(examTimer.useExamTimer).mockReturnValue(mockEngineState(0));
+    const onTimeUp = vi.fn().mockResolvedValue(false);
+
+    render(<ExamTimer onTimeUp={onTimeUp} />);
+    await act(async () => { await Promise.resolve(); });
+    for (let i = 0; i < MAX_TIME_UP_RETRIES + 5; i += 1) {
+      await act(async () => {
+        vi.advanceTimersByTime(TIME_UP_RETRY_MS);
+        await Promise.resolve();
+      });
+    }
+    expect(onTimeUp).toHaveBeenCalledTimes(MAX_TIME_UP_RETRIES + 1);
     vi.useRealTimers();
   });
 });

@@ -16,6 +16,12 @@ export interface ExamTimerProps {
 
 /** Retry gap for a failed time-up submit; the server allows a 60 s grace. */
 export const TIME_UP_RETRY_MS = 5000;
+/**
+ * Retries cover the server grace and then stop: past it the server closes the
+ * attempt from the saved draft, and the reconnect sync takes the student to
+ * the result. Without a cap an outage meant an error toast every five seconds.
+ */
+export const MAX_TIME_UP_RETRIES = 12;
 
 /**
  * The exam clock. Calm by default; amber under five minutes, red in the last
@@ -26,6 +32,7 @@ export const ExamTimer = ({ durationMinutes, onTimeUp }: ExamTimerProps) => {
   const status = useAttemptStore((state) => state.status);
   const hasCalledTimeUp = useRef(false);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const retries = useRef(0);
   const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
@@ -35,7 +42,8 @@ export const ExamTimer = ({ durationMinutes, onTimeUp }: ExamTimerProps) => {
     if (timeRemainingSeconds <= 0 && !hasCalledTimeUp.current) {
       hasCalledTimeUp.current = true;
       void Promise.resolve(onTimeUp()).then((submitted) => {
-        if (submitted !== false) return;
+        if (submitted !== false || retries.current >= MAX_TIME_UP_RETRIES) return;
+        retries.current += 1;
         retryTimer.current = setTimeout(() => {
           hasCalledTimeUp.current = false;
           setRetryTick((tick) => tick + 1);
