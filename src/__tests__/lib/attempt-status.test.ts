@@ -28,6 +28,9 @@ describe("attempt-status", () => {
     expect(isAttemptClosedError("Cannot modify answers for an already submitted attempt")).toBe(true);
     expect(isAttemptClosedError("Exam submission time exceeded. The deadline for this exam has passed.")).toBe(true);
     expect(isAttemptClosedError("Exam time has expired")).toBe(true);
+    // Submit after the server already closed the attempt as EXPIRED (e.g. a
+    // teacher opened the results page while this tab was offline).
+    expect(isAttemptClosedError("This attempt is closed and can no longer be submitted.")).toBe(true);
     expect(isAttemptClosedError("Network Error")).toBe(false);
     expect(isAttemptClosedError(undefined)).toBe(false);
   });

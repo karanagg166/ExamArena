@@ -34,6 +34,7 @@ export function isAttemptClosedError(message: string | null | undefined): boolea
     text.includes("time exceeded") ||
     text.includes("time has expired") ||
     text.includes("deadline") ||
+    text.includes("can no longer be submitted") ||
     text.includes("only active attempts")
   );
 }
