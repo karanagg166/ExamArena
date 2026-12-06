@@ -40,6 +40,7 @@ from app.core.models import (
     QuestionType,
     utc_now,
 )
+from app.exams.marks import sync_exam_max_marks
 from app.imports import crud
 from app.imports.schemas import (
     QuestionImportConfirmResponse,
@@ -518,6 +519,7 @@ async def confirm_question_import(
             import_to_update.status = QuestionImportStatus.COMPLETED
             import_to_update.confirmedAt = now
             import_to_update.updatedAt = now
+            await sync_exam_max_marks(session, record.examId)
 
     # Record audit event
     await record_audit_event(
