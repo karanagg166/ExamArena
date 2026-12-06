@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildSubmitAnswers,
+  countUnanswered,
   isAttemptClosedError,
   isAttemptFinished,
   studentExamHref,
@@ -41,5 +42,15 @@ describe("attempt-status", () => {
       { id: "a1", textAnswer: undefined, selectedOptions: [{ optionId: "o1" }] },
       { id: "a3", textAnswer: "essay", selectedOptions: undefined },
     ]);
+  });
+
+  it("counts a question flagged for review but left blank as unanswered", () => {
+    const answers = {
+      q1: { status: "ANSWERED", selectedOptions: [{ optionId: "o1" }] },
+      q2: { status: "MARKED_FOR_REVIEW", selectedOptions: [] },
+      q3: { status: "MARKED_FOR_REVIEW", textAnswer: "flagged but answered" },
+      q4: { status: "VISITED_NOT_ANSWERED", textAnswer: "   " },
+    };
+    expect(countUnanswered(answers)).toBe(2);
   });
 });

@@ -60,5 +60,19 @@ export function buildSubmitAnswers(answers: Record<string, LocalAnswer>) {
     }));
 }
 
+/** True when the student has written or selected something for the question. */
+export function hasResponse(answer: LocalAnswer): boolean {
+  return Boolean(answer.textAnswer?.trim()) || (answer.selectedOptions?.length ?? 0) > 0;
+}
+
+/**
+ * Questions with no response, whatever their palette status: a question
+ * flagged for review but left blank is still unanswered and must trigger the
+ * submit confirmation.
+ */
+export function countUnanswered(answers: Record<string, LocalAnswer>): number {
+  return Object.values(answers).filter((answer) => !hasResponse(answer)).length;
+}
+
 /** Warnings allowed before the attempt is auto-submitted. */
 export const MAX_PROCTORING_WARNINGS = 3;

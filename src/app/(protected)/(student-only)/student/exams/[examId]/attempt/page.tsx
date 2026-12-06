@@ -21,7 +21,7 @@ import { ProctoringWarning } from '@/components/attempt/ProctoringWarning';
 import { toast } from 'sonner';
 import type { Question } from '@/types';
 import { getErrorMessage } from '@/lib/error';
-import { buildSubmitAnswers, isAttemptClosedError, MAX_PROCTORING_WARNINGS } from '@/lib/attempt-status';
+import { buildSubmitAnswers, countUnanswered, isAttemptClosedError, MAX_PROCTORING_WARNINGS } from '@/lib/attempt-status';
 
 export default function ExamAttemptPage() {
     const { examId } = useParams<{ examId: string }>();
@@ -165,7 +165,7 @@ export default function ExamAttemptPage() {
         );
     }
 
-    const unansweredCount = Object.values(answers).filter(a => a.status === 'NOT_VISITED' || a.status === 'VISITED_NOT_ANSWERED').length;
+    const unansweredCount = countUnanswered(answers);
     const hasUnanswered = unansweredCount > 0;
 
     if (!activeQuestionId && questions && questions.length > 0) {
