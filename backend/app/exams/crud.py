@@ -91,14 +91,14 @@ async def create_exam(
                     )
                 )
                 # A question's own penalty is stored on the question; the
-                # section carries the exam-wide policy for the rest.
+                # section carries the exam-wide policy for the rest. (Taking
+                # the first question's own penalty here made it the default
+                # for every later question in the section.)
                 sec_neg = (
                     float(exam_data.negativeMarks or 0.0)
                     if exam_data.negativeMarking
                     else 0.0
                 )
-                if q.negativeMarks is not None:
-                    sec_neg = float(q.negativeMarks)
                 sec = ExamSection(
                     name=sec_name,
                     questionType=q_type,

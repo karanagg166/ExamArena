@@ -109,3 +109,80 @@ async def test_inline_questions_inherit_exam_penalty_and_keep_their_own(
     result = await student.get(f"/api/v1/attempts/{attempt['id']}")
     assert result.status_code == 200
     assert result.json()["marksObtained"] == pytest.approx(1.0)
+
+
+@pytest.mark.asyncio
+async def test_first_question_penalty_does_not_become_the_section_default(
+    auth_client_factory, db_session: AsyncSession
+):
+    """Regression: the section took its penalty from the first question when
+    that question had its own, so later questions in the section without one
+    were penalised at that rate instead of the exam's."""
+    school = await create_school_factory(db_session, school_code="NEG-INL-02")
+    school_class = await create_class_factory(db_session, school=school)
+    teacher_user = await create_user_factory(
+        db_session, role=Role.TEACHER, email="teacher.neg.first@test.examarena.dev"
+    )
+    await create_teacher_factory(db_session, user=teacher_user, school=school)
+    student_user = await create_user_factory(
+        db_session, role=Role.STUDENT, email="student.neg.first@test.examarena.dev"
+    )
+    await create_student_factory(
+        db_session, user=student_user, school=school, school_class=school_class
+    )
+    await db_session.commit()
+
+    teacher = await auth_client_factory(teacher_user)
+    create = await teacher.post(
+        "/api/v1/exams",
+        json={
+            "name": "Mock JEE 2",
+            "description": "Negative marking paper",
+            "scheduledAt": (datetime.now(UTC) - timedelta(minutes=5)).isoformat(),
+            "duration": 30,
+            "type": "MIDTERM",
+            "isPublished": True,
+            "negativeMarking": True,
+            "negativeMarks": 1,
+            "questions": [
+                _mcq("W1 has its own penalty", negativeMarks=2),
+                _mcq("W2 inherits the exam penalty"),
+                _mcq("R1 answered correctly"),
+                _mcq("R2 answered correctly"),
+            ],
+        },
+    )
+    assert create.status_code == 201, create.text
+    exam = create.json()
+    chosen_option = {
+        q["id"]: next(
+            o["id"] for o in q["options"] if o["isCorrect"] == q["text"].startswith("R")
+        )
+        for q in exam["questions"]
+    }
+
+    student = await auth_client_factory(student_user)
+    start = await student.post("/api/v1/attempts/start", json={"examId": exam["id"]})
+    assert start.status_code == 201, start.text
+    attempt = start.json()
+    submit = await student.post(
+        "/api/v1/attempts/submit",
+        json={
+            "id": attempt["id"],
+            "answers": [
+                {
+                    "id": answer["id"],
+                    "selectedOptions": [{"optionId": chosen_option[answer["questionId"]]}],
+                }
+                for answer in attempt["answers"]
+            ],
+        },
+    )
+    assert submit.status_code == 200, submit.text
+
+    released = await teacher.post(f"/api/v1/exams/{exam['id']}/release-results")
+    assert released.status_code == 200, released.text
+    result = await student.get(f"/api/v1/attempts/{attempt['id']}")
+    assert result.status_code == 200
+    # 4 + 4 for the right answers, -2 (its own penalty) and -1 (the exam's).
+    assert result.json()["marksObtained"] == pytest.approx(5.0)
