@@ -7,10 +7,12 @@ from collections.abc import Mapping
 from typing import Any
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, status
+from sqlalchemy import select
 
+import app.core.database as db
 from app.auth.token_blacklist import is_token_blacklisted
 from app.core.config import settings
-from app.core.models import Role
+from app.core.models import Role, StudentExam, StudentExamStatus
 from app.core.security import decode_token_claims
 from app.exams.crud import get_exam_by_id
 from app.exams.permissions import can_manage_exam
@@ -81,6 +83,20 @@ async def authenticate_websocket(websocket: WebSocket) -> UserResponse | None:
     return user
 
 
+async def get_active_attempt_id(student_id: str, exam_id: str) -> str | None:
+    """The student's IN_PROGRESS attempt at ``exam_id``, if there is one."""
+    async with db.get_session() as session:
+        return await session.scalar(
+            select(StudentExam.id)
+            .where(
+                StudentExam.studentId == student_id,
+                StudentExam.examId == exam_id,
+                StudentExam.status == StudentExamStatus.IN_PROGRESS,
+            )
+            .limit(1)
+        )
+
+
 async def authorize_exam_access(
     user: UserResponse, exam_id: str
 ) -> tuple[bool, Any | None, Any | None]:
@@ -120,6 +136,10 @@ async def authorize_exam_access(
         if exam.teacher and exam.teacher.schoolId:
             if student.schoolId != exam.teacher.schoolId:
                 return False, exam, student
+        # The room carries other students' submit and termination events, so
+        # only a student who is sitting this exam right now may listen.
+        if not await get_active_attempt_id(student.id, exam_id):
+            return False, exam, student
         return True, exam, student
 
     return False, exam, None
@@ -194,6 +214,13 @@ async def exam_websocket_endpoint(websocket: WebSocket, exam_id: str):
         )
         return
 
+    # A student may only announce their own attempt, never one named in a payload.
+    own_attempt_id = (
+        await get_active_attempt_id(profile.id, exam_id)
+        if user.role == Role.STUDENT and profile is not None
+        else None
+    )
+
     room = exam_room(exam_id)
     await manager.connect(websocket, room)
     try:
@@ -213,8 +240,12 @@ async def exam_websocket_endpoint(websocket: WebSocket, exam_id: str):
                 await manager.broadcast(room, evt, exclude=websocket)
 
             elif event == "exam:submit":
-                student_id = profile.id if profile and user.role == Role.STUDENT else user.id
-                attempt_id = str(payload.get("attemptId", "")).strip()[:100]
+                if user.role == Role.STUDENT:
+                    student_id = profile.id if profile else user.id
+                    attempt_id = own_attempt_id or ""
+                else:
+                    student_id = user.id
+                    attempt_id = str(payload.get("attemptId", "")).strip()[:100]
                 evt = create_exam_submit_event(exam_id, student_id, attempt_id)
                 await manager.broadcast(room, evt, exclude=websocket)
 
