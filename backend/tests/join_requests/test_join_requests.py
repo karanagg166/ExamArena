@@ -250,6 +250,8 @@ async def test_approval_allocates_and_advances_a_class_roll_number_atomically():
     session.scalar = AsyncMock(
         side_effect=[request, request.schoolClass, None, request]
     )
+    # No roll numbers taken yet in the class.
+    session.scalars = AsyncMock(return_value=MagicMock(all=lambda: []))
 
     result = await decide_join_request(
         request.id, JoinRequestStatus.APPROVED, "teacher_001", session=session

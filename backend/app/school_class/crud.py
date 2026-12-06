@@ -12,6 +12,7 @@ from sqlalchemy.orm import selectinload
 import app.core.database as db
 from app.core.models import SchoolClass, StudentExamStatus, Subject, TeacherClass
 from app.school.crud import get_school_by_user_id
+from app.school_class.roll_numbers import allocate_next_roll_no
 from app.school_class.schemas import (
     ClassTeacherResponse,
     SchoolClassCreateRequest,
@@ -262,7 +263,7 @@ async def assign_student_to_class(
     from app.core.models import Student
 
     async def _do_assign(s: AsyncSession):
-        cls_stmt = select(SchoolClass).where(SchoolClass.id == class_id)
+        cls_stmt = select(SchoolClass).where(SchoolClass.id == class_id).with_for_update()
         school_class = (await s.execute(cls_stmt)).scalar_one_or_none()
         if not school_class:
             return False
@@ -277,22 +278,8 @@ async def assign_student_to_class(
             return True
 
         # Roll numbers are unique per class, so a transfer needs a fresh one.
-        taken = set(
-            (
-                await s.execute(
-                    select(Student.rollNo).where(Student.classId == class_id)
-                )
-            )
-            .scalars()
-            .all()
-        )
-        next_roll = max(int(school_class.nextRollNo or 1), 1)
-        while str(next_roll) in taken:
-            next_roll += 1
-
+        student.rollNo = await allocate_next_roll_no(s, school_class)
         student.classId = class_id
-        student.rollNo = str(next_roll)
-        school_class.nextRollNo = next_roll + 1
         await s.commit()
         return True
 

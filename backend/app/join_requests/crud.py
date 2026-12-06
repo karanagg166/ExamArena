@@ -13,6 +13,7 @@ from app.core.models import (
     Student,
 )
 from app.join_requests.schemas import JoinRequestResponse
+from app.school_class.roll_numbers import allocate_next_roll_no, note_custom_roll_no
 
 
 def _response(request: ClassJoinRequest) -> JoinRequestResponse:
@@ -269,9 +270,9 @@ async def decide_join_request(
                         raise ValueError(
                             f"Roll number '{assigned_roll_no}' is already assigned in this class"
                         )
+                    note_custom_roll_no(school_class, assigned_roll_no)
                 else:
-                    assigned_roll_no = str(school_class.nextRollNo)
-                    school_class.nextRollNo += 1
+                    assigned_roll_no = await allocate_next_roll_no(s, school_class)
 
                 s.add(
                     Student(
