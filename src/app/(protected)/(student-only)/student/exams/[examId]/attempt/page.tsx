@@ -71,8 +71,9 @@ export default function ExamAttemptPage() {
         setWarningVisible(true);
     }, []);
 
-    const handleSubmit = useCallback(async () => {
-        if (!attemptId || submittingRef.current) return;
+    /** Resolves to false when the submit failed and may be retried. */
+    const handleSubmit = useCallback(async (): Promise<boolean> => {
+        if (!attemptId || submittingRef.current) return false;
         submittingRef.current = true;
         setSubmitting(true);
         setShowConfirmSubmit(false);
@@ -93,6 +94,7 @@ export default function ExamAttemptPage() {
             }
             toast.success("Your exam has been submitted.");
             router.replace(`/student/exams/${examId}/result`);
+            return true;
         } catch (err: unknown) {
             console.error("Submission failed", err);
             const msg = getErrorMessage(err) || "We couldn’t submit just now. Your answers are saved; check your connection and press Submit again.";
@@ -101,11 +103,12 @@ export default function ExamAttemptPage() {
                 // scored the saved draft: the result page is the only way on.
                 toast.info("This exam has already closed. Here is your result.");
                 goToResult();
-                return;
+                return true;
             }
             submittingRef.current = false;
             toast.error(msg);
             setSubmitting(false);
+            return false;
         }
     }, [attemptId, submitAttemptLocal, examId, router, goToResult]);
 

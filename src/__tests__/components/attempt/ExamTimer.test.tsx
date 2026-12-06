@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { ExamTimer } from '@/components/attempt/ExamTimer';
+import { act, render, screen } from '@testing-library/react';
+import { ExamTimer, TIME_UP_RETRY_MS } from '@/components/attempt/ExamTimer';
 import * as attemptEngine from '@/hooks/useAttemptEngine';
 import type { AttemptStatus } from '@/types';
 
@@ -74,5 +74,28 @@ describe('Component: ExamTimer (C20-C21)', () => {
 
     const { container } = render(<ExamTimer onTimeUp={vi.fn()} />);
     expect(container.firstChild).toBeNull();
+  });
+
+  it('retries the time-up submit when it fails, and stops once it succeeds', async () => {
+    vi.useFakeTimers();
+    vi.mocked(attemptEngine.useAttemptEngine).mockReturnValue(mockEngineState(0));
+    const onTimeUp = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+
+    render(<ExamTimer onTimeUp={onTimeUp} />);
+    await act(async () => { await Promise.resolve(); });
+    expect(onTimeUp).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      vi.advanceTimersByTime(TIME_UP_RETRY_MS);
+      await Promise.resolve();
+    });
+    expect(onTimeUp).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      vi.advanceTimersByTime(TIME_UP_RETRY_MS * 3);
+      await Promise.resolve();
+    });
+    expect(onTimeUp).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
   });
 });
