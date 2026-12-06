@@ -9,6 +9,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.attempts.expiry import (
+    ATTEMPT_GRADING_OPTIONS,
+    close_as_expired,
+    is_past_deadline,
+)
 from app.attempts.schemas import ProctoringViolationRequest
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
@@ -41,30 +46,27 @@ class ViolationResult:
 
 
 async def _close_attempt_for_violations(session: AsyncSession, attempt: StudentExam) -> None:
-    """Score saved drafts and submit, exactly like an explicit submission."""
+    """Score saved drafts and submit, exactly like an explicit submission.
+
+    A report that arrives after the deadline closes the attempt as EXPIRED, the
+    same way a late submit or draft save does, so lateness is not hidden.
+    """
     from app.attempts.crud import _auto_grade_answers
 
     loaded = (
         await session.execute(
             select(StudentExam)
             .where(StudentExam.id == attempt.id)
-            .options(
-                selectinload(StudentExam.exam)
-                .selectinload(Exam.questions)
-                .selectinload(Question.options),
-                selectinload(StudentExam.exam)
-                .selectinload(Exam.questions)
-                .selectinload(Question.examSection),
-                selectinload(StudentExam.exam).selectinload(Exam.sections),
-                selectinload(StudentExam.answers).selectinload(
-                    StudentExamAnswer.selectedOptions
-                ),
-            )
+            .options(*ATTEMPT_GRADING_OPTIONS)
         )
     ).scalar_one()
+    now = datetime.now(UTC)
+    if is_past_deadline(loaded, loaded.exam, now):
+        close_as_expired(loaded, now)
+        return
     total, has_pending = _auto_grade_answers(loaded)
     loaded.marksObtained = max(0.0, round(total, 2))
-    loaded.submittedAt = datetime.now(UTC)
+    loaded.submittedAt = now
     loaded.status = StudentExamStatus.SUBMITTED if has_pending else StudentExamStatus.GRADED
 
 

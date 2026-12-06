@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 import app.exams.crud as crud
 from app.api.deps import enforce_rbac_permission, get_current_user
+from app.attempts.expiry import close_overdue_attempts
 from app.attempts.schemas import ExamScoreboardItem
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
@@ -267,6 +268,9 @@ async def release_exam_results(
 
     await require_exam_manager(current_user, exam)
 
+    # Close abandoned attempts first: their saved essays must be graded too.
+    await close_overdue_attempts(exam_id)
+
     # Business Invariant: Do not release results while subjective answers are pending grading
     if await crud.has_pending_subjective_answers(exam_id):
         raise HTTPException(
@@ -297,6 +301,7 @@ async def get_exam_results_endpoint(
         raise HTTPException(status_code=404, detail="Exam not found")
 
     await require_exam_manager(current_user, exam)
+    await close_overdue_attempts(exam_id)
     return await crud.get_exam_results(exam_id)
 
 
