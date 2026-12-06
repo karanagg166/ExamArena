@@ -110,6 +110,47 @@ describe("ExamArena BackendAvailabilityProvider & Banner", () => {
     expect(screen.getByTestId("status").textContent).toBe("ready");
   });
 
+  it("keeps retrying after a probe times out instead of stalling on 'waking'", async () => {
+    // First probe hangs until aborted by the 15 s timeout; the retry succeeds.
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(
+        (_url: string, init: { signal: AbortSignal }) =>
+          new Promise((_resolve, reject) => {
+            init.signal.addEventListener("abort", () =>
+              reject(Object.assign(new Error("aborted"), { name: "AbortError" })),
+            );
+          }),
+      )
+      .mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ status: "ready", database: "connected", redis: "connected" }),
+      });
+    global.fetch = fetchMock;
+
+    render(
+      <BackendAvailabilityProvider>
+        <TestConsumer />
+      </BackendAvailabilityProvider>
+    );
+
+    await act(async () => {
+      vi.advanceTimersByTime(15_000);
+      await Promise.resolve();
+    });
+    expect(screen.getByTestId("status").textContent).toBe("waking");
+
+    await act(async () => {
+      vi.advanceTimersByTime(10_000);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId("status").textContent).toBe("ready");
+  });
+
   it("classifies 401/403/404 as configuration errors and halts scale-to-zero waking loop", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,

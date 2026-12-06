@@ -134,6 +134,19 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
     setStatus("ready");
   }, [clearTimers, stopElapsedTracking, setStatus, setRetryCount]);
 
+  /** Back off and probe again while the server is still waking (visible tabs only). */
+  const scheduleRetry = useCallback(() => {
+    const nextAttempt = retryCountRef.current + 1;
+    setRetryCount(nextAttempt);
+    if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+    if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    retryTimerRef.current = setTimeout(() => {
+      if (isMountedRef.current && (statusRef.current === "waking" || statusRef.current === "checking")) {
+        triggerCheckRef.current(false);
+      }
+    }, calculateBackoffDelay(nextAttempt));
+  }, [setRetryCount]);
+
   const executeCheck = useCallback(
     async (isManualRetry = false): Promise<boolean> => {
       if (!wakeStartTimeRef.current) {
@@ -155,7 +168,11 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
       const controller = new AbortController();
       abortControllerRef.current = controller;
 
+      // A slow probe is a cold start still in progress, not a cancelled check:
+      // remember it so the catch below keeps retrying instead of going quiet.
+      let timedOut = false;
       const probeTimeout = setTimeout(() => {
+        timedOut = true;
         controller.abort();
       }, AVAILABILITY_CONFIG.PROBE_TIMEOUT_MS);
 
@@ -232,23 +249,12 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
           return false;
         }
 
-        const nextAttempt = retryCountRef.current + 1;
-        setRetryCount(nextAttempt);
-
-        if (typeof document === "undefined" || document.visibilityState === "visible") {
-          const delay = calculateBackoffDelay(nextAttempt);
-          if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
-          retryTimerRef.current = setTimeout(() => {
-            if (isMountedRef.current && (statusRef.current === "waking" || statusRef.current === "checking")) {
-              triggerCheckRef.current(false);
-            }
-          }, delay);
-        }
-
+        scheduleRetry();
         return false;
       } catch (err: unknown) {
         if (!isMountedRef.current) return false;
-        if (err instanceof Error && err.name === "AbortError") return false;
+        // Superseded or unmounted checks stop here; a probe timeout retries.
+        if (err instanceof Error && err.name === "AbortError" && !timedOut) return false;
 
         const currentElapsed = wakeStartTimeRef.current ? Date.now() - wakeStartTimeRef.current : 0;
         if (currentElapsed >= AVAILABILITY_CONFIG.TOTAL_STARTUP_DEADLINE_MS) {
@@ -261,26 +267,14 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
 
         setStatus("waking");
         startElapsedTracking();
-        const nextAttempt = retryCountRef.current + 1;
-        setRetryCount(nextAttempt);
-
-        if (typeof document === "undefined" || document.visibilityState === "visible") {
-          const delay = calculateBackoffDelay(nextAttempt);
-          if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
-          retryTimerRef.current = setTimeout(() => {
-            if (isMountedRef.current && statusRef.current === "waking") {
-              triggerCheckRef.current(false);
-            }
-          }, delay);
-        }
-
+        scheduleRetry();
         return false;
       } finally {
         clearTimeout(probeTimeout);
         if (fastWakingTimer) clearTimeout(fastWakingTimer);
       }
     },
-    [onBecameReady, clearTimers, startElapsedTracking, stopElapsedTracking, setStatus, setRetryCount]
+    [onBecameReady, clearTimers, startElapsedTracking, stopElapsedTracking, setStatus, scheduleRetry]
   );
 
   const checkAvailability = useCallback(
