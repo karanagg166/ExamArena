@@ -6,11 +6,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
 
 from app.api.router import api_router
 from app.core import database as db
 from app.core.config import settings
-from app.core.errors import AppError, app_error_handler
+from app.core.errors import AppError, app_error_handler, integrity_error_handler
 from app.core.idempotency import IdempotencyMiddleware
 from app.core.logging_config import configure_logging
 from app.core.middleware import RequestCorrelationAndLoggingMiddleware
@@ -106,6 +107,7 @@ app.add_middleware(
 
 
 app.add_exception_handler(AppError, app_error_handler)
+app.add_exception_handler(IntegrityError, integrity_error_handler)
 
 
 @app.exception_handler(Exception)
