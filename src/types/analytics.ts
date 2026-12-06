@@ -106,3 +106,32 @@ export type StudentResults = {
   offset: number;
   totalCount: number;
 };
+
+export type QuestionOptionPick = {
+  optionId: string;
+  text: string;
+  isCorrect: boolean;
+  pickedCount: number;
+};
+
+export type QuestionAnalyticsItem = {
+  questionId: string;
+  questionNumber: number;
+  text: string;
+  questionType: string;
+  marks: number;
+  answeredCount: number;
+  skippedCount: number;
+  correctCount: number;
+  partialCount: number;
+  pendingCount: number;
+  correctRate: number | null;
+  averageScorePercent: number | null;
+  options: QuestionOptionPick[];
+};
+
+export type ExamQuestionAnalytics = {
+  examId: string;
+  finishedAttempts: number;
+  questions: QuestionAnalyticsItem[];
+};

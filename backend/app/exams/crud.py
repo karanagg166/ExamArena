@@ -1,8 +1,8 @@
 import re
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import noload, selectinload
 
 import app.core.database as db
 from app.core.models import (
@@ -12,6 +12,7 @@ from app.core.models import (
     QuestionOption,
     QuestionType,
     School,
+    StudentExam,
     Subject,
     Teacher,
     User,
@@ -89,13 +90,21 @@ async def create_exam(
                         else QuestionType.MULTIPLE_CHOICE
                     )
                 )
-                neg_marked = bool(q.negativeMarks and q.negativeMarks > 0)
+                # A question's own penalty is stored on the question; the
+                # section carries the exam-wide policy for the rest. (Taking
+                # the first question's own penalty here made it the default
+                # for every later question in the section.)
+                sec_neg = (
+                    float(exam_data.negativeMarks or 0.0)
+                    if exam_data.negativeMarking
+                    else 0.0
+                )
                 sec = ExamSection(
                     name=sec_name,
                     questionType=q_type,
                     marksPerQuestion=q.marks or 1,
-                    negativeMarking=neg_marked,
-                    negativeMarks=float(q.negativeMarks or 0.0),
+                    negativeMarking=sec_neg > 0,
+                    negativeMarks=sec_neg,
                     sortOrder=sort_order,
                 )
                 section_map[sec_name] = sec
@@ -125,7 +134,13 @@ async def create_exam(
                 )
             )
 
-            q_num = q.questionNumber if q.questionNumber else current_count
+            # questionNumber defaults to 1, so only trust it when the client sent it;
+            # otherwise every unnumbered question collides on (exam, number, section).
+            q_num = (
+                q.questionNumber
+                if "questionNumber" in q.model_fields_set
+                else current_count
+            )
             question = Question(
                 text=q.text,
                 marks=q.marks if q.marks else 1,
@@ -136,6 +151,7 @@ async def create_exam(
                 explanation=q.explanation,
                 referenceAnswer=q.referenceAnswer,
                 gradingRubric=q.gradingRubric,
+                negativeMarks=q.negativeMarks,
                 section=sec_name,
                 examSection=section_map[sec_name],
                 options=options,
@@ -172,7 +188,8 @@ async def create_exam(
         "isPublished": exam_data.isPublished,
         "isPublic": exam_data.isPublic,
         "accessPassword": hashed_password,
-        "isResultsReleased": exam_data.isResultsReleased,
+        # Results are only released through /release-results (pending-grading gate).
+        "isResultsReleased": False,
         "negativeMarking": exam_data.negativeMarking,
         "negativeMarks": float(exam_data.negativeMarks or 0.0),
         "type": exam_data.type,
@@ -333,8 +350,17 @@ async def get_published_exams_for_student(
     exam_type=None,
     subject=None,
     code=None,
+    limit: int | None = None,
+    offset: int = 0,
     session: AsyncSession | None = None,
 ) -> list[dict]:
+    """Published exams of the student's school, each with that student's attempt.
+
+    The list never carries questions (the router strips them), so it loads
+    only a question count per exam and only this student's attempts. It used
+    to eager-load every question, option and every student's attempt for
+    every exam in the school.
+    """
 
     async def _do_get(s: AsyncSession):
         stmt = (
@@ -342,9 +368,12 @@ async def get_published_exams_for_student(
             .join(Exam.teacher)
             .where(Exam.isPublished == True, Teacher.schoolId == school_id)  # noqa: E712
             .options(
-                *EXAM_OPTIONS,
-                selectinload(Exam.studentExams),
+                selectinload(Exam.teacher).selectinload(Teacher.user),
+                selectinload(Exam.teacher).selectinload(Teacher.school),
+                selectinload(Exam.sections),
+                noload(Exam.questions),
             )
+            .order_by(Exam.createdAt, Exam.id)
         )
 
         if code:
@@ -357,24 +386,44 @@ async def get_published_exams_for_student(
             stmt = stmt.where(Exam.type == exam_type)
         if subject:
             stmt = stmt.where(Exam.subject == subject)
+        if offset:
+            stmt = stmt.offset(offset)
+        if limit is not None:
+            stmt = stmt.limit(limit)
 
         exams = (await s.execute(stmt)).scalars().unique().all()
+        exam_ids = [e.id for e in exams]
+        question_counts: dict[str, int] = {}
+        attempts: dict[str, tuple[str, object]] = {}
+        if exam_ids:
+            count_rows = await s.execute(
+                select(Question.examId, func.count(Question.id))
+                .where(Question.examId.in_(exam_ids))
+                .group_by(Question.examId)
+            )
+            question_counts = {exam_id: int(n) for exam_id, n in count_rows.all()}
+            attempt_rows = await s.execute(
+                select(StudentExam.examId, StudentExam.id, StudentExam.status).where(
+                    StudentExam.studentId == student_id,
+                    StudentExam.examId.in_(exam_ids),
+                )
+            )
+            for exam_id, attempt_id, attempt_status in attempt_rows.all():
+                attempts.setdefault(exam_id, (attempt_id, attempt_status))
 
         results = []
         for e in exams:
-            e_resp = ExamResponse.model_validate(e)
-            e_dict = e_resp.model_dump()
+            e_dict = ExamResponse.model_validate(e).model_dump()
+            e_dict["questions"] = None
+            e_dict["questionCount"] = question_counts.get(e.id, 0)
 
-            # Find matching studentExam for student_id
-            student_exams = [
-                se for se in (e.studentExams or []) if se.studentId == student_id
-            ]
-            if student_exams:
-                st_status = student_exams[0].status
+            attempt = attempts.get(e.id)
+            if attempt:
+                attempt_id, st_status = attempt
                 e_dict["studentStatus"] = (
                     st_status.value if hasattr(st_status, "value") else str(st_status)
                 )
-                e_dict["attemptId"] = student_exams[0].id
+                e_dict["attemptId"] = attempt_id
             else:
                 e_dict["studentStatus"] = "NOT_ATTEMPTED"
                 e_dict["attemptId"] = None

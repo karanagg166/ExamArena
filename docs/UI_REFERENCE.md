@@ -6,30 +6,33 @@ scales). Before/after screenshots are in `docs/ui/`.
 
 ## The idea
 
-ExamArena borrows from the things students and teachers already trust in an
-exam hall: the printed question paper and the school almanac. Light mode is
-**paper**: cool off-white sheets like a photocopied question paper, ink text, hairline rules. Dark mode is a
-**blackboard**: green-black ground, chalk text. The screen should feel calm
-when someone is working against a clock.
+ExamArena is where students sit long, timed papers, so the default is a
+calm **graphite** dark theme: a warm charcoal ground (never pure black, never
+a blue-slate) with chalk-white text and hairline rules. The light theme is
+**paper**: a tinted exam-sheet tone with pencil-dark ink. Neither theme uses a
+plain white page or white cards. One restrained accent, **verdigris** (a muted
+blue-green), marks actions, links and selection; nothing decorative uses it.
 
 ## Colour
 
 | Role | Token | Use |
 |---|---|---|
-| Page ground | `bg-background` | Paper (light) / blackboard (dark) |
+| Page ground | `bg-background` | Graphite (dark, default) / tinted paper (light) |
 | Sheet | `bg-card` | Cards, panels, the question paper |
 | Well | `bg-muted` | Sidebar, chips, quiet fills |
 | Ink | `text-foreground` | Body and headings |
 | Secondary ink | `text-muted-foreground` | Hints, metadata (≥ 5:1 on every surface) |
-| Accent | `bg-primary`, `text-primary` | Ink blue. Primary actions, selection, links. Nothing decorative. |
+| Accent | `bg-primary`, `text-primary` | Verdigris. Primary actions, selection, links. Nothing decorative. |
 | Success | `text-success`, `bg-success-soft` | Saved, correct, approved |
 | Warning | `text-warning`, `bg-warning-soft` | Time running low, flagged, pending |
 | Error | `text-destructive`, `bg-danger-soft` | The teacher's red pen: errors, wrong answers, destructive actions |
 | Selected tint | `bg-accent`, `text-accent-foreground` | Selected option, active nav item |
 
 Tailwind's named hues (`indigo-600`, `emerald-50`, `zinc-400`...) are remapped
-onto these four families in `palette.css`, so older markup stays on-system.
-New code uses the semantic tokens. Never introduce violet, gradients or glows.
+onto these four families in `palette.css` (the blue names now resolve to
+verdigris), so older markup stays on-system. New code uses the semantic tokens
+and the `Button` variants instead of hand-coloured buttons. Never introduce
+violet, gradients, glows, glass/blur panels or `bg-white`.
 
 ## Type
 
@@ -83,7 +86,7 @@ whether the last answer was saved, and where the student is in the paper.
 - Clock: calm by default, amber under five minutes, red in the last minute.
   It never flashes; a screen reader hears "Less than five minutes left".
 - Save status sits in the header and is visible on phones too.
-- Question list: answered (ink fill), flagged (ochre), seen but blank (dashed
+- Question list: answered (accent fill), flagged (ochre), seen but blank (dashed
   red outline), not opened (blank). Each cell is announced as
   "Question 3, flagged for review".
 - On phones the list opens only when asked; it never covers the paper.
@@ -100,7 +103,7 @@ went wrong and what to do; empty states say what will appear here.
 ## Accessibility checklist
 
 - Text contrast ≥ 4.5:1 (secondary ink is ≥ 5:1); control edges ≥ 3:1.
-- Every control has a visible label or an `aria-label`; focus is a 2px ink-blue
+- Every control has a visible label or an `aria-label`; focus is a 2px verdigris
   outline with offset, never removed.
 - Clickable cards are real links; nothing important is a clickable `div`.
 - Respect `prefers-reduced-motion`; test both themes.

@@ -143,7 +143,7 @@ export default function TeacherClassesPage() {
                   setSelectedClassId(classes[0].id);
                 }
               }}
-              className="border-indigo-500/40 text-primary hover:bg-indigo-950/30"
+              className="border-primary/40 text-primary hover:bg-primary/20"
             >
               <UserPlus className="mr-2 h-4 w-4" />
               Request to Teach Class
@@ -174,14 +174,14 @@ export default function TeacherClassesPage() {
             </p>
 
             {requestSuccess ? (
-              <div className="rounded-xl bg-emerald-950/50 border border-emerald-500/40 p-4 text-success text-sm flex items-center gap-3">
+              <div className="rounded-xl bg-success/10 border border-success/40 p-4 text-success text-sm flex items-center gap-3">
                 <Check className="h-5 w-5 text-success shrink-0" />
                 {requestSuccess}
               </div>
             ) : (
               <div className="space-y-4 pt-2">
                 {requestError && (
-                  <div className="rounded-xl bg-red-950/50 border border-red-500/40 p-3 text-destructive text-xs">
+                  <div className="rounded-xl bg-destructive/10 border border-destructive/40 p-3 text-destructive text-xs">
                     {requestError}
                   </div>
                 )}
@@ -191,7 +191,7 @@ export default function TeacherClassesPage() {
                   <select
                     value={selectedClassId}
                     onChange={(e) => setSelectedClassId(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   >
                     <option value="">Select a class</option>
                     {classes.map((cls) => (
@@ -207,7 +207,7 @@ export default function TeacherClassesPage() {
                   <select
                     value={selectedSubject}
                     onChange={(e) => setSelectedSubject(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   >
                     <option value="MATHS">Mathematics</option>
                     <option value="SCIENCE">Science (Physics / Chemistry / Biology)</option>
@@ -231,7 +231,6 @@ export default function TeacherClassesPage() {
                   <Button
                     onClick={handleSendRequest}
                     disabled={requesting || !selectedClassId}
-                    className="bg-indigo-600 hover:bg-indigo-500 text-white"
                   >
                     {requesting ? "Sending..." : "Submit Request"}
                   </Button>

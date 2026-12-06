@@ -14,6 +14,12 @@ def mock_exams_db(mocker):
     mock_session_ctx.__aexit__.return_value = None
 
     patches = {
+        # The overdue-attempt sweep needs a real DB; these tests stub the DB.
+        "close_overdue_attempts": mocker.patch(
+            "app.exams.router.close_overdue_attempts",
+            new_callable=AsyncMock,
+            return_value=0,
+        ),
         "create_exam": mocker.patch(
             "app.exams.router.crud.create_exam",
             new_callable=AsyncMock,

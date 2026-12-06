@@ -7,6 +7,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 import app.core.database as db
+from app.attempts.expiry import (
+    ATTEMPT_GRADING_OPTIONS,
+    SUBMISSION_GRACE,
+    attempt_deadline,
+    close_as_expired,
+    is_past_deadline,
+)
 from app.attempts.schemas import (
     StudentDraftAnswerItem,
     StudentExamCreate,
@@ -184,10 +191,7 @@ async def _expire_and_score_attempt(
     db_attempt: StudentExam, s: AsyncSession, now: datetime
 ) -> None:
     """Close an overdue attempt: score saved drafts, mark EXPIRED, commit."""
-    total_marks_obtained, _ = _auto_grade_answers(db_attempt)
-    db_attempt.marksObtained = max(0.0, round(total_marks_obtained, 2))
-    db_attempt.submittedAt = db_attempt.submittedAt or now
-    db_attempt.status = StudentExamStatus.EXPIRED
+    close_as_expired(db_attempt, now)
     await s.commit()
 
 
@@ -281,6 +285,12 @@ async def start_exam_attempt(
                 existing.exam.isResultsReleased if existing.exam else False
             )
             return resp
+
+        # Released results publish the answer key: the exam is closed.
+        if exam.isResultsReleased:
+            raise ValueError(
+                "Results for this exam have been released, so it is closed to new attempts."
+            )
 
         # Create attempt & answers
         answers_payload = [
@@ -390,18 +400,7 @@ async def submit_exam_attempt(
             select(StudentExam)
             .where(StudentExam.id == submit_data.id)
             .with_for_update()
-            .options(
-                selectinload(StudentExam.exam)
-                .selectinload(Exam.questions)
-                .selectinload(Question.options),
-                selectinload(StudentExam.exam)
-                .selectinload(Exam.questions)
-                .selectinload(Question.examSection),
-                selectinload(StudentExam.exam).selectinload(Exam.sections),
-                selectinload(StudentExam.answers).selectinload(
-                    StudentExamAnswer.selectedOptions
-                ),
-            )
+            .options(*ATTEMPT_GRADING_OPTIONS)
         )
         db_attempt = (await s.execute(attempt_stmt)).scalar_one_or_none()
         if not db_attempt:
@@ -449,33 +448,14 @@ async def submit_exam_attempt(
         exam = db_attempt.exam
         now = datetime.now(UTC)
 
-        # Enforce server-side timing: startedAt + duration + 1 min grace period
-        duration_val = getattr(exam, "duration", None)
-        if (
-            exam
-            and isinstance(duration_val, (int, float))
-            and duration_val > 0
-            and getattr(db_attempt, "startedAt", None)
-            and isinstance(db_attempt.startedAt, datetime)
-        ):
-            started_at = (
-                db_attempt.startedAt
-                if db_attempt.startedAt.tzinfo
-                else db_attempt.startedAt.replace(tzinfo=UTC)
+        # Enforce server-side timing: startedAt + duration + network grace.
+        if is_past_deadline(db_attempt, exam, now):
+            # Late payloads are discarded, but the work saved before the
+            # deadline is still scored so the attempt can be graded.
+            await _expire_and_score_attempt(db_attempt, s, now)
+            raise ValueError(
+                "Exam submission time exceeded. The deadline for this exam has passed."
             )
-            # 1 minute network latency grace period
-            allowed_deadline = (
-                started_at
-                + timedelta(minutes=float(duration_val))
-                + timedelta(minutes=1)
-            )
-            if now > allowed_deadline:
-                # Late payloads are discarded, but the work saved before the
-                # deadline is still scored so the attempt can be graded.
-                await _expire_and_score_attempt(db_attempt, s, now)
-                raise ValueError(
-                    "Exam submission time exceeded. The deadline for this exam has passed."
-                )
 
         # Build answers map from submission
         submitted_answers_map = {ans.id: ans for ans in submit_data.answers}
@@ -641,30 +621,13 @@ async def save_attempt_draft(
         now = datetime.now(UTC)
 
         # Enforce server-side timing
-        duration_val = getattr(exam, "duration", None)
+        deadline = attempt_deadline(db_attempt, exam)
         time_remaining: int | None = None
-        if (
-            exam
-            and isinstance(duration_val, (int, float))
-            and duration_val > 0
-            and getattr(db_attempt, "startedAt", None)
-            and isinstance(db_attempt.startedAt, datetime)
-        ):
-            started_at = (
-                db_attempt.startedAt
-                if db_attempt.startedAt.tzinfo
-                else db_attempt.startedAt.replace(tzinfo=UTC)
+        if deadline is not None:
+            time_remaining = max(
+                0, int((deadline - SUBMISSION_GRACE - now).total_seconds())
             )
-            total_duration_secs = float(duration_val) * 60
-            elapsed_secs = (now - started_at).total_seconds()
-            time_remaining = max(0, int(total_duration_secs - elapsed_secs))
-
-            allowed_deadline = (
-                started_at
-                + timedelta(minutes=float(duration_val))
-                + timedelta(minutes=1)
-            )
-            if now > allowed_deadline:
+            if now > deadline:
                 await _expire_and_score_attempt(db_attempt, s, now)
                 raise ValueError(
                     "Exam submission time exceeded. The deadline for this exam has passed."

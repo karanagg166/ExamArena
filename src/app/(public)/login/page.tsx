@@ -60,7 +60,7 @@ const LoginPage = () => {
       }
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.detail || "That email and password don’t match. Check both and try again.");
+        setError(loginErrorMessage(err.response?.status, err.response?.data?.detail));
       } else if (err instanceof Error) {
         setError(err.message);
       } else {
@@ -154,3 +154,13 @@ const LoginPage = () => {
 };
 
 export default LoginPage;
+
+/** FastAPI sends `detail` as a string for auth errors but as a list for 422s. */
+function loginErrorMessage(status: number | undefined, detail: unknown): string {
+  if (status === undefined) {
+    return "We couldn’t reach the exam server. Check your connection and try again.";
+  }
+  if (typeof detail === "string" && detail.trim()) return detail;
+  if (status === 422) return "That email address doesn’t look right. Check it and try again.";
+  return "That email and password don’t match. Check both and try again.";
+}

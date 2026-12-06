@@ -214,3 +214,24 @@ async def test_get_attempt_staff_and_student_authorization_matrix(
     assert data_admin["id"] == attempt.id
     assert data_admin["marksObtained"] == 85.0
 
+
+
+@pytest.mark.asyncio
+async def test_schoolless_teacher_does_not_see_other_schools_published_exams(
+    auth_client_factory, db_session: AsyncSession
+):
+    """A teacher who has not joined a school must not get every school's exams."""
+    school = await create_school_factory(db_session, school_code="IDOR-PUB-01")
+    owner = await create_teacher_factory(db_session, school=school)
+    await create_exam_factory(db_session, teacher=owner, is_published=True)
+    loner_user = await create_user_factory(
+        db_session, role=Role.TEACHER, email="loner.teacher@test.examarena.dev"
+    )
+    await create_teacher_factory(db_session, user=loner_user, school=None)
+    await db_session.commit()
+
+    client = await auth_client_factory(loner_user)
+    resp = await client.get("/api/v1/exams/public")
+
+    assert resp.status_code == 200
+    assert resp.json() == []

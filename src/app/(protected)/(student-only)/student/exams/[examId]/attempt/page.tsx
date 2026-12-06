@@ -4,7 +4,7 @@ import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation';
 import { useAttemptEngine } from '@/hooks/useAttemptEngine';
 import { useAttemptStore } from '@/stores/useAttemptStore';
-import { api } from '@/lib/axios';
+import { api, ATTEMPT_REQUEST_TIMEOUT_MS } from '@/lib/axios';
 import { AttemptQuestion } from '@/components/attempt/AttemptQuestion';
 import { AttemptSummary } from '@/components/attempt/AttemptSummary';
 import { ExamTimer } from '@/components/attempt/ExamTimer';
@@ -21,7 +21,7 @@ import { ProctoringWarning } from '@/components/attempt/ProctoringWarning';
 import { toast } from 'sonner';
 import type { Question } from '@/types';
 import { getErrorMessage } from '@/lib/error';
-import { buildSubmitAnswers, isAttemptClosedError, MAX_PROCTORING_WARNINGS } from '@/lib/attempt-status';
+import { buildSubmitAnswers, countUnanswered, isAttemptClosedError, MAX_PROCTORING_WARNINGS } from '@/lib/attempt-status';
 
 export default function ExamAttemptPage() {
     const { examId } = useParams<{ examId: string }>();
@@ -71,8 +71,9 @@ export default function ExamAttemptPage() {
         setWarningVisible(true);
     }, []);
 
-    const handleSubmit = useCallback(async () => {
-        if (!attemptId || submittingRef.current) return;
+    /** Resolves to false when the submit failed and may be retried. */
+    const handleSubmit = useCallback(async (): Promise<boolean> => {
+        if (!attemptId || submittingRef.current) return false;
         submittingRef.current = true;
         setSubmitting(true);
         setShowConfirmSubmit(false);
@@ -81,7 +82,7 @@ export default function ExamAttemptPage() {
             await api.post('/api/v1/attempts/submit', {
                 id: attemptId,
                 answers: buildSubmitAnswers(useAttemptStore.getState().answers),
-            });
+            }, { timeout: ATTEMPT_REQUEST_TIMEOUT_MS });
             submitAttemptLocal();
             // Only after a successful submission, leave fullscreen
             if (typeof document !== 'undefined' && document.fullscreenElement) {
@@ -93,6 +94,7 @@ export default function ExamAttemptPage() {
             }
             toast.success("Your exam has been submitted.");
             router.replace(`/student/exams/${examId}/result`);
+            return true;
         } catch (err: unknown) {
             console.error("Submission failed", err);
             const msg = getErrorMessage(err) || "We couldn’t submit just now. Your answers are saved; check your connection and press Submit again.";
@@ -101,11 +103,12 @@ export default function ExamAttemptPage() {
                 // scored the saved draft: the result page is the only way on.
                 toast.info("This exam has already closed. Here is your result.");
                 goToResult();
-                return;
+                return true;
             }
             submittingRef.current = false;
             toast.error(msg);
             setSubmitting(false);
+            return false;
         }
     }, [attemptId, submitAttemptLocal, examId, router, goToResult]);
 
@@ -165,7 +168,7 @@ export default function ExamAttemptPage() {
         );
     }
 
-    const unansweredCount = Object.values(answers).filter(a => a.status === 'NOT_VISITED' || a.status === 'VISITED_NOT_ANSWERED').length;
+    const unansweredCount = countUnanswered(answers);
     const hasUnanswered = unansweredCount > 0;
 
     if (!activeQuestionId && questions && questions.length > 0) {
@@ -265,6 +268,9 @@ export default function ExamAttemptPage() {
                                     question={activeQuestion}
                                     questionIndex={currentIndex}
                                     totalQuestions={questions.length}
+                                    shortcutsEnabled={status === 'IN_PROGRESS' && !submitting && !showConfirmSubmit && !warningVisible}
+                                    onNext={goToNext}
+                                    onPrev={goToPrev}
                                 />
                             ) : (
                                 <div className="rounded-lg border border-dashed border-border p-10 text-center text-muted-foreground">

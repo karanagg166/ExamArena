@@ -188,7 +188,7 @@ export default function PrincipalDashboard() {
                     setFormData({ ...formData, name: sanitizeAlpha(e.target.value) })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.name) && fieldErrors.name ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.name) && fieldErrors.name ? "border-destructive" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.name) && fieldErrors.name && (
                   <p className="text-xs text-destructive mt-1">{fieldErrors.name}</p>
@@ -203,7 +203,7 @@ export default function PrincipalDashboard() {
                     setFormData({ ...formData, email: e.target.value })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.email) && fieldErrors.email ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.email) && fieldErrors.email ? "border-destructive" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.email) && fieldErrors.email && (
                   <p className="text-xs text-destructive mt-1">{fieldErrors.email}</p>
@@ -219,7 +219,7 @@ export default function PrincipalDashboard() {
                     setFormData({ ...formData, phoneNo: sanitizePhoneNo(e.target.value) })
                   }
                   disabled={!isEditing}
-                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo ? "border-red-500" : "border-zinc-800"}`}
+                  className={`w-full mt-1 bg-card border rounded-lg px-3 py-2 disabled:opacity-50 ${isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo ? "border-destructive" : "border-zinc-800"}`}
                 />
                 {isEditing && (touched || formData.phoneNo) && fieldErrors.phoneNo && (
                   <p className="text-xs text-destructive mt-1">{fieldErrors.phoneNo}</p>
@@ -295,7 +295,7 @@ export default function PrincipalDashboard() {
           <div className="mt-6 flex justify-end">
             <button
               onClick={handleSave}
-              className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 rounded-lg transition-colors"
+              className="flex items-center gap-2 px-6 py-3 bg-success text-success-foreground hover:bg-success/90 rounded-lg transition-colors"
             >
               <Save className="w-4 h-4" />
               Save Changes

@@ -213,6 +213,19 @@ class StudentExamDraftUpdate(BaseModel):
     baseRevision: int | None = None
     answers: list[StudentDraftAnswerItem]
 
+    @model_validator(mode="after")
+    def validate_unique_draft_references(self):
+        # Duplicates would violate the (answer, option) unique key at commit
+        # and surface as a 500 instead of a validation error.
+        question_ids = [answer.questionId for answer in self.answers]
+        if len(question_ids) != len(set(question_ids)):
+            raise ValueError("Each question may only appear once per draft")
+        for answer in self.answers:
+            option_ids = [item.optionId for item in answer.selectedOptions or []]
+            if len(option_ids) != len(set(option_ids)):
+                raise ValueError("Each option may only be selected once per answer")
+        return self
+
 
 class StudentExamDraftResponse(BaseModel):
     """Server acknowledgment of draft answer save."""

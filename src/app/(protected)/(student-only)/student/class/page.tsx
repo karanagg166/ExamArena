@@ -55,7 +55,7 @@ export default function StudentClassPage() {
   if (error) {
     return (
       <div className="page-shell text-foreground">
-        <Card className="max-w-2xl border-red-500/30">
+        <Card className="max-w-2xl border-destructive/30">
           <CardHeader>
             <CardTitle className="text-destructive">
               We couldn’t load your class

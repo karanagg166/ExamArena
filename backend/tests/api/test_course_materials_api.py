@@ -616,3 +616,36 @@ async def test_answer_preserves_safe_upstream_failure_contract(auth_client_facto
     assert result.status_code == upstream_status
     assert result.headers["X-Search-Sphere-Error-Code"] == code
     assert "PRIVATE" not in result.text and len(calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_answer_spends_from_the_ai_quota(auth_client_factory, setup_schools, monkeypatch):
+    """Regression: /answer calls an LLM but had no per-user limit at all."""
+    calls: list[int] = []
+
+    def mock_handler(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return httpx.Response(
+            200,
+            json={"answer": "ok", "citations": [], "retrieved_chunk_count": 0, "duration_ms": 1.0},
+        )
+
+    transport = httpx.MockTransport(mock_handler)
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: _orig_async_client(transport=transport, **kwargs))
+    monkeypatch.setattr(settings, "AI_USER_REQUESTS_PER_MINUTE", 2)
+    # Pin the clock so the three requests can't straddle a minute window.
+    import time as _time
+
+    pinned = (int(_time.time()) // 60) * 60 + 30.0
+    monkeypatch.setattr("app.ai.guardrails.rate_limit.time.time", lambda: pinned)
+
+    teacher_client = await auth_client_factory(setup_schools["teacher_a_user"])
+    body = {"query": "Explain Ohm's law", "subject": "SCIENCE"}
+    statuses = [
+        (await teacher_client.post("/api/v1/course-materials/answer", json=body)).status_code
+        for _ in range(3)
+    ]
+
+    assert statuses[:2] == [200, 200]
+    assert statuses[2] == 429
+    assert len(calls) == 2, "the over-quota request must not reach the provider"

@@ -49,7 +49,7 @@ export default function StudentSchoolPage() {
       <div className="page-shell py-12">
         <div className="max-w-xl mx-auto text-center space-y-6 animate-fade-in-up">
           <GlassCard className="p-8 sm:p-10 border-[var(--border-subtle)] space-y-6">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-primary">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary">
               <GraduationCap className="h-8 w-8" />
             </div>
 

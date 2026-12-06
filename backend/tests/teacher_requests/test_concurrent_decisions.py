@@ -53,3 +53,45 @@ async def test_concurrent_approvals_apply_once(db_session):
         )
     )
     assert count == 1
+
+
+@pytest.mark.asyncio
+async def test_two_schools_cannot_both_claim_an_unaffiliated_teacher(db_session):
+    """Each principal locks only their own request row. Both approvals used to
+    read ``teacher.schoolId is None`` and both succeed, so the teacher ended up
+    in whichever school committed last while the other school's approval said
+    APPROVED. Locking the teacher row makes the second approval see the first.
+    """
+    from app.core.models import Role, Teacher, TeacherSchoolJoinRequest
+    from app.teacher_requests.crud import decide_teacher_school_request
+    from tests.factories.school_factory import create_school_factory
+    from tests.factories.teacher_factory import create_teacher_factory
+    from tests.factories.user_factory import create_user_factory
+
+    school_a = await create_school_factory(db_session, school_code="CLAIM-A")
+    school_b = await create_school_factory(db_session, school_code="CLAIM-B")
+    teacher_user = await create_user_factory(
+        db_session, role=Role.TEACHER, email="teacher.claimed@test.examarena.dev"
+    )
+    teacher = await create_teacher_factory(db_session, user=teacher_user, school=None)
+    requests = [
+        TeacherSchoolJoinRequest(teacherId=teacher.id, schoolId=school.id)
+        for school in (school_a, school_b)
+    ]
+    db_session.add_all(requests)
+    await db_session.commit()
+    teacher_id = teacher.id
+    request_ids = [r.id for r in requests]
+
+    results = await asyncio.gather(
+        *[decide_teacher_school_request(rid, "APPROVED", "Principal") for rid in request_ids],
+        return_exceptions=True,
+    )
+
+    successes = [r for r in results if not isinstance(r, BaseException)]
+    failures = [r for r in results if isinstance(r, BaseException)]
+    assert len(successes) == 1, results
+    assert len(failures) == 1 and "another school" in str(failures[0]), failures
+    db_session.expire_all()
+    school_id = await db_session.scalar(select(Teacher.schoolId).where(Teacher.id == teacher_id))
+    assert school_id == successes[0].schoolId

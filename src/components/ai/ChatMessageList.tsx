@@ -28,9 +28,9 @@ function AssistantBubble({ response }: { response: ChatResponse }) {
       className={cn(
         "rounded-xl border px-3 py-2 text-sm",
         flagged
-          ? "border-amber-500/40 bg-amber-500/10 text-warning"
+          ? "border-warning/40 bg-warning/10 text-warning"
           : response.status === "error"
-            ? "border-red-500/40 bg-red-500/10 text-destructive"
+            ? "border-destructive/40 bg-destructive/10 text-destructive"
             : "border-border bg-muted text-foreground",
       )}
       data-status={response.status}
@@ -55,7 +55,7 @@ function AssistantBubble({ response }: { response: ChatResponse }) {
               key={`${call.name}-${index}`}
               className={cn(
                 "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs",
-                call.status === "ok" ? "bg-emerald-500/15 text-success" : "bg-muted text-muted-foreground",
+                call.status === "ok" ? "bg-success/15 text-success" : "bg-muted text-muted-foreground",
               )}
             >
               <Wrench className="size-3" aria-hidden />

@@ -54,3 +54,5 @@ class TestAuthAPIEndpoints:
             data["token"], "test_stream_secret_123", algorithms=["HS256"]
         )
         assert decoded["user_id"] == user.id
+        # Regression: the token never expired.
+        assert 0 < decoded["exp"] - decoded["iat"] <= 3600

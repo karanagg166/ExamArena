@@ -14,7 +14,7 @@ This document defines the complete technology stack for Exam Arena, covering:
 - API client: Axios
 - Validation/forms: React Hook Form + Zod
 - Date handling: date-fns
-- Icons/animation/charts: lucide-react, framer-motion, recharts
+- Icons: lucide-react (charts and bars are plain CSS)
 
 ### Backend
 - API framework: FastAPI (Python 3.11)
@@ -46,7 +46,7 @@ These are already listed in dependencies or configuration and can be turned on w
 - boto3 for object storage integrations (S3-compatible)
 - OpenAI + LangChain for AI-assisted workflows
 - OpenCV + face_recognition for proctoring/computer-vision features
-- Report/export stack: reportlab, pandas, openpyxl, xlsx, jspdf, jspdf-autotable
+- Report/export stack: reportlab, pandas, openpyxl (generated server-side)
 
 ## 3) Target Future Stack (Recommended Roadmap)
 

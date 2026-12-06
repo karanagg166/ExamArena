@@ -92,3 +92,29 @@ async def test_staff_flags_alone_never_close_the_attempt(live_attempt, auth_clie
         assert response.status_code == 200
         assert response.json()["autoSubmitted"] is False
     assert (await _attempt_row(attempt.id)).status == StudentExamStatus.IN_PROGRESS
+
+
+@pytest.mark.asyncio
+async def test_limit_reached_after_deadline_closes_as_expired(
+    live_attempt, auth_client_factory, db_session
+):
+    """A late final report must not dress an overdue attempt up as on-time."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import update
+
+    w, attempt = live_attempt
+    late_start = datetime.now(UTC) - timedelta(minutes=w.exam.duration + 5)
+    await db_session.execute(
+        update(StudentExam).where(StudentExam.id == attempt.id).values(startedAt=late_start)
+    )
+    await db_session.commit()
+
+    client = await auth_client_factory(w.student_user)
+    for _ in range(AUTO_SUBMIT_WARNING_LIMIT):
+        response = await _report(client, attempt.id)
+    assert response.json()["autoSubmitted"] is True
+
+    row = await _attempt_row(attempt.id)
+    assert row.status == StudentExamStatus.EXPIRED
+    assert row.marksObtained == 5

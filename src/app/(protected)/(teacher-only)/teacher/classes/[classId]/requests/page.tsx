@@ -81,7 +81,7 @@ export default function ClassRequestsPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-amber-400/10 p-2 text-warning"><Clock3 className="h-5 w-5" /></div>
+              <div className="rounded-lg bg-warning/10 p-2 text-warning"><Clock3 className="h-5 w-5" /></div>
               <div>
                 <CardTitle>
                   Pending enrollment requests{currentClass?.name ? ` — ${currentClass.name}` : ""}
@@ -172,7 +172,7 @@ export default function ClassRequestsPage() {
                     onClick={() => setRollNoMode("AUTO")}
                     className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all ${
                       rollNoMode === "AUTO"
-                        ? "border-indigo-500 bg-indigo-950/30 text-primary ring-2 ring-indigo-500/20"
+                        ? "border-primary bg-primary/10 text-primary ring-2 ring-ring/20"
                         : "border-border text-muted-foreground hover:border-border"
                     }`}
                   >
@@ -187,7 +187,7 @@ export default function ClassRequestsPage() {
                     onClick={() => setRollNoMode("CUSTOM")}
                     className={`p-3 rounded-xl border text-left text-xs font-semibold transition-all ${
                       rollNoMode === "CUSTOM"
-                        ? "border-indigo-500 bg-indigo-950/30 text-primary ring-2 ring-indigo-500/20"
+                        ? "border-primary bg-primary/10 text-primary ring-2 ring-ring/20"
                         : "border-border text-muted-foreground hover:border-border"
                     }`}
                   >
@@ -210,7 +210,7 @@ export default function ClassRequestsPage() {
                         value={customRollNo}
                         onChange={(e) => setCustomRollNo(e.target.value.replace(/\D/g, ""))}
                         placeholder="e.g. 101, 102 (numbers only)"
-                        className="w-full pl-8 pr-4 py-2 text-sm rounded-xl border border-border bg-muted text-foreground focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        className="w-full pl-8 pr-4 py-2 text-sm rounded-xl border border-border bg-muted text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
                       />
                     </div>
                   </div>
@@ -229,7 +229,6 @@ export default function ClassRequestsPage() {
                 </Button>
                 <Button
                   size="sm"
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white"
                   onClick={handleConfirmApprove}
                   disabled={isSubmitting}
                 >

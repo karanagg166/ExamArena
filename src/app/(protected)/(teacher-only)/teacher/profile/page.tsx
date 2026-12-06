@@ -194,7 +194,7 @@ export default function TeacherDashboard() {
                         disabled={!isEditing}
                         onClick={() => toggleSelection("qualifications", qual)}
                         className={`px-3 py-2 rounded-lg text-sm border transition-colors ${hasValue(formData.qualifications, qual)
-                            ? "bg-indigo-600/20 text-primary border-indigo-500/50"
+                            ? "bg-primary/20 text-primary border-primary/50"
                             : "bg-card text-muted-foreground border-border hover:bg-muted"
                           } disabled:opacity-50 disabled:cursor-not-allowed`}
                       >
@@ -254,7 +254,7 @@ export default function TeacherDashboard() {
                         disabled={!isEditing}
                         onClick={() => toggleSelection("subjects", subject)}
                         className={`px-3 py-2 rounded-lg text-sm border transition-colors ${hasValue(formData.subjects, subject)
-                            ? "bg-indigo-600/20 text-primary border-indigo-500/50"
+                            ? "bg-primary/20 text-primary border-primary/50"
                             : "bg-card text-muted-foreground border-border hover:bg-muted"
                           } disabled:opacity-50 disabled:cursor-not-allowed`}
                       >
@@ -276,7 +276,7 @@ export default function TeacherDashboard() {
           <div className="mt-6 flex justify-end">
             <button
               onClick={handleSave}
-              className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 rounded-lg transition-colors"
+              className="flex items-center gap-2 px-6 py-3 bg-success text-success-foreground hover:bg-success/90 rounded-lg transition-colors"
             >
               <Save className="w-4 h-4" />
               Save Changes

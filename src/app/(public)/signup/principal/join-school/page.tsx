@@ -123,7 +123,7 @@ export default function PrincipalJoinSchoolPage() {
             <Button
               size="sm"
               onClick={() => router.push("/signup/principal/create-school")}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs"
+              className="text-xs"
             >
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Register New School
@@ -132,7 +132,7 @@ export default function PrincipalJoinSchoolPage() {
         </div>
 
         {error ? (
-          <div className="rounded-xl border border-red-500/30 bg-danger-soft px-4 py-3 text-sm text-destructive">
+          <div className="rounded-xl border border-destructive/30 bg-danger-soft px-4 py-3 text-sm text-destructive">
             {error}
           </div>
         ) : null}
@@ -147,7 +147,7 @@ export default function PrincipalJoinSchoolPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by school name, school code, city, or state..."
-                className="w-full pl-11 pr-10 py-3 rounded-2xl bg-card border border-border text-sm text-foreground placeholder:text-[var(--text-dimmed)] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-11 pr-10 py-3 rounded-2xl bg-card border border-border text-sm text-foreground placeholder:text-[var(--text-dimmed)] focus:outline-none focus:ring-2 focus:ring-ring"
               />
               {searchQuery && (
                 <button
@@ -166,7 +166,7 @@ export default function PrincipalJoinSchoolPage() {
                 <select
                   value={selectedState}
                   onChange={(e) => setSelectedState(e.target.value)}
-                  className="px-3 py-3 rounded-2xl bg-card border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="px-3 py-3 rounded-2xl bg-card border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="ALL">All States ({schools.length})</option>
                   {uniqueStates.map((st) => (
@@ -210,7 +210,7 @@ export default function PrincipalJoinSchoolPage() {
 
         {!loading && schools.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center space-y-4">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-primary">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary">
               <Building2 className="h-8 w-8" />
             </div>
             <div className="space-y-1 max-w-md mx-auto">
@@ -224,7 +224,6 @@ export default function PrincipalJoinSchoolPage() {
             <div className="pt-2">
               <Button
                 onClick={() => router.push("/signup/principal/create-school")}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white"
               >
                 <Plus className="mr-2 h-4 w-4" />
                 Register Your School Now
@@ -255,7 +254,6 @@ export default function PrincipalJoinSchoolPage() {
               <Button
                 size="sm"
                 onClick={() => router.push("/signup/principal/create-school")}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white"
               >
                 Register New School
               </Button>
@@ -275,7 +273,7 @@ export default function PrincipalJoinSchoolPage() {
                     <h2 className="text-lg font-semibold text-foreground">
                       {school.name}
                     </h2>
-                    <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-semibold text-primary border border-indigo-500/30">
+                    <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-semibold text-primary border border-primary/30">
                       {school.type || "INSTITUTE"}
                     </span>
                   </div>
@@ -288,7 +286,7 @@ export default function PrincipalJoinSchoolPage() {
                 </div>
 
                 <Button
-                  className="mt-5 w-full bg-indigo-600 hover:bg-indigo-700 text-white"
+                  className="mt-5 w-full"
                   disabled={joiningSchoolId === school.id}
                   onClick={() => handleJoin(school.id)}
                 >

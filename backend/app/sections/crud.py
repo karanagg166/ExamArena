@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.core.database as db
 from app.core.models import ExamSection
+from app.exams.marks import sync_exam_max_marks
 from app.sections.schemas import (
     SectionCreateRequest,
     SectionResponse,
@@ -114,6 +115,8 @@ async def delete_section(
             return None
         res = SectionResponse.model_validate(section)
         await s.delete(section)
+        # Its questions are deleted with it (delete-orphan cascade): recount.
+        await sync_exam_max_marks(s, section.examId)
         await s.commit()
         return res
 

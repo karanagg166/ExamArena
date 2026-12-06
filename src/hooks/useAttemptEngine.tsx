@@ -1,13 +1,12 @@
 import { useAttemptStore } from '@/stores/useAttemptStore';
 import { useQuestionPalette } from './useQuestionPalette';
-import { useExamTimer } from './useExamTimer';
 import { useExamLifeCycle } from './useExamLifeCycle';
 
-// Facade combining all hooks for backward compatibility and clean UI usage
+// Facade combining the attempt hooks for UI components. The clock is not part
+// of it: every caller would run its own one-second interval. Use useExamTimer.
 export function useAttemptEngine() {
   const store = useAttemptStore();
   const palette = useQuestionPalette();
-  const timer = useExamTimer();
   const lifecycle = useExamLifeCycle();
 
   return {
@@ -18,7 +17,6 @@ export function useAttemptEngine() {
     status: store.status,
     startedAt: store.startedAt,
     activeQuestionId: store.activeQuestionId,
-    timeRemainingSeconds: timer.timeRemainingSeconds,
 
     // Orchestrated Actions
     initializeAttempt: lifecycle.initializeAttempt,
@@ -26,7 +24,6 @@ export function useAttemptEngine() {
     updateAnswer: palette.updateAnswer,
     markQuestionForReview: palette.markQuestionForReview,
     unmarkQuestionForReview: palette.unmarkQuestionForReview,
-    decrementTime: timer.decrementTime,
     submitAttemptLocal: lifecycle.submitAttemptLocal,
     clearAttempt: lifecycle.clearAttemptLocal,
   };

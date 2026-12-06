@@ -279,14 +279,14 @@ export function AnswerKeyImportModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
       <div
-        className={`relative w-full bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 flex flex-col ${
+        className={`relative w-full bg-card border border-border rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 flex flex-col ${
           step === "REVIEW" ? "max-w-4xl max-h-[90vh]" : "max-w-xl"
         }`}
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-primary flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold">
               <FileCheck className="w-4 h-4" />
             </div>
             <div>
@@ -320,9 +320,9 @@ export function AnswerKeyImportModal({
                 onClick={() => fileInputRef.current?.click()}
                 className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
                   dragActive
-                    ? "border-indigo-500 bg-indigo-500/5"
+                    ? "border-primary bg-primary/5"
                     : selectedFile
-                    ? "border-emerald-500/50 bg-emerald-500/5"
+                    ? "border-success/50 bg-success/5"
                     : "border-border hover:border-input bg-muted"
                 }`}
               >
@@ -363,13 +363,13 @@ export function AnswerKeyImportModal({
               </div>
 
               {uploadError && (
-                <div className="p-3 bg-danger-soft border border-rose-500/30 rounded-lg flex flex-col gap-2 text-xs text-destructive">
+                <div className="p-3 bg-danger-soft border border-destructive/30 rounded-lg flex flex-col gap-2 text-xs text-destructive">
                   <div className="flex items-start gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{uploadError}</span>
                   </div>
                   {activeImportId && (
-                    <div className="flex items-center justify-between pt-2 border-t border-rose-500/30">
+                    <div className="flex items-center justify-between pt-2 border-t border-destructive/30">
                       <span className="text-xs text-destructive">
                         Uploaded answer key is preserved on server.
                       </span>
@@ -378,7 +378,7 @@ export function AnswerKeyImportModal({
                         size="sm"
                         variant="outline"
                         onClick={handleRetry}
-                        className="text-xs h-7 border-rose-500/30 text-destructive hover:bg-danger-soft"
+                        className="text-xs h-7 border-destructive/30 text-destructive hover:bg-danger-soft"
                       >
                         <RefreshCw className="w-3 h-3 mr-1" />
                         Retry Processing
@@ -388,7 +388,7 @@ export function AnswerKeyImportModal({
                 </div>
               )}
 
-              <div className="bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-800/30 rounded-lg p-3 text-xs text-muted-foreground">
+              <div className="bg-primary/10 dark:bg-primary/10 border border-primary/50 dark:border-primary/30 rounded-lg p-3 text-xs text-muted-foreground">
                 <span className="font-semibold text-primary">
                   How Answer Key Import works:
                 </span>
@@ -406,7 +406,6 @@ export function AnswerKeyImportModal({
                 <Button
                   disabled={!selectedFile}
                   onClick={handleUploadSubmit}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white"
                 >
                   <FileUp className="w-4 h-4 mr-1.5" />
                   Upload & Analyze
@@ -419,7 +418,7 @@ export function AnswerKeyImportModal({
           {step === "PROCESSING" && (
             <div className="py-12 flex flex-col items-center justify-center space-y-4 text-center">
               <div className="relative">
-                <div className="w-16 h-16 rounded-full border-4 border-indigo-500/30 border-t-indigo-600 animate-spin flex items-center justify-center" />
+                <div className="w-16 h-16 rounded-full border-4 border-primary/30 border-t-indigo-600 animate-spin flex items-center justify-center" />
                 <FileCheck className="w-6 h-6 text-primary absolute inset-0 m-auto" />
               </div>
 
@@ -456,7 +455,7 @@ export function AnswerKeyImportModal({
           {/* ── STEP 4: SUCCESS ───────────────────────────────────────── */}
           {step === "SUCCESS" && (
             <div className="py-8 flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-success flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-success/10 text-success flex items-center justify-center">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <div className="space-y-1">
@@ -475,7 +474,7 @@ export function AnswerKeyImportModal({
                   onSuccess();
                   onClose();
                 }}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white mt-2"
+                className="mt-2"
               >
                 Done
               </Button>

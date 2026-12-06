@@ -34,6 +34,7 @@ export function isAttemptClosedError(message: string | null | undefined): boolea
     text.includes("time exceeded") ||
     text.includes("time has expired") ||
     text.includes("deadline") ||
+    text.includes("can no longer be submitted") ||
     text.includes("only active attempts")
   );
 }
@@ -58,6 +59,20 @@ export function buildSubmitAnswers(answers: Record<string, LocalAnswer>) {
       textAnswer: ans.textAnswer,
       selectedOptions: ans.selectedOptions,
     }));
+}
+
+/** True when the student has written or selected something for the question. */
+export function hasResponse(answer: LocalAnswer): boolean {
+  return Boolean(answer.textAnswer?.trim()) || (answer.selectedOptions?.length ?? 0) > 0;
+}
+
+/**
+ * Questions with no response, whatever their palette status: a question
+ * flagged for review but left blank is still unanswered and must trigger the
+ * submit confirmation.
+ */
+export function countUnanswered(answers: Record<string, LocalAnswer>): number {
+  return Object.values(answers).filter((answer) => !hasResponse(answer)).length;
 }
 
 /** Warnings allowed before the attempt is auto-submitted. */

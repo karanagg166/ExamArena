@@ -325,10 +325,36 @@ async def test_websocket_exam_authorization_valid_student_and_teacher(mocker):
     mock_student_profile.id = "stu-a"
     mock_student_profile.schoolId = "school-A"
     mocker.patch("app.sockets.server.get_student_by_user_id", return_value=mock_student_profile)
+    active_attempt = mocker.patch(
+        "app.sockets.server.get_active_attempt_id", return_value="att-a"
+    )
 
     authorized, exam_ret, prof = await authorize_exam_access(student_user, "exam-1")
     assert authorized is True
     assert prof.id == "stu-a"
+    active_attempt.assert_awaited_once_with("stu-a", "exam-1")
+
+
+@pytest.mark.asyncio
+async def test_student_without_an_active_attempt_cannot_join_exam_room(mocker):
+    """Same school and published is not enough: the room carries other
+    students' submit and termination events, so a student must be sitting the exam."""
+    from app.core.models import Role
+    from app.sockets.server import authorize_exam_access
+
+    mock_exam = mocker.MagicMock()
+    mock_exam.id = "exam-1"
+    mock_exam.isPublished = True
+    mock_exam.teacher = mocker.MagicMock(schoolId="school-A")
+    mocker.patch("app.sockets.server.get_exam_by_id", return_value=mock_exam)
+
+    student_user = _make_test_user("usr-student-a", "studenta@schoola.com", "Student A", Role.STUDENT)
+    mock_student_profile = mocker.MagicMock(id="stu-a", schoolId="school-A", classId="class-1")
+    mocker.patch("app.sockets.server.get_student_by_user_id", return_value=mock_student_profile)
+    mocker.patch("app.sockets.server.get_active_attempt_id", return_value=None)
+
+    authorized, _, _ = await authorize_exam_access(student_user, "exam-1")
+    assert authorized is False
 
 
 @pytest.mark.asyncio
@@ -359,6 +385,7 @@ async def test_websocket_exam_endpoint_lifecycle_and_security(mocker):
         "app.sockets.server.authorize_exam_access",
         return_value=(True, mock_exam, mock_student_profile),
     )
+    mocker.patch("app.sockets.server.get_active_attempt_id", return_value="att-own")
 
     # Client sends:
     # 1. exam:join with spoofed userId: "admin"
@@ -372,6 +399,7 @@ async def test_websocket_exam_endpoint_lifecycle_and_security(mocker):
         {"event": "exam:time_sync", "data": {"remainingSeconds": 0}},
         {"event": "proctoring:terminate", "data": {"studentId": "victim-student"}},
         {"event": "proctoring:warning", "data": {"studentId": "victim-student", "warningCount": 3}},
+        {"event": "exam:submit", "data": {"attemptId": "victim-attempt"}},
         WebSocketDisconnect(),
     ]
 
@@ -403,6 +431,13 @@ async def test_websocket_exam_endpoint_lifecycle_and_security(mocker):
 
     assert "proctoring:warning" not in broadcast_events
     assert any("Report warnings through the attempt API" in str(msg) for msg in personal_messages)
+
+    # exam:submit announces the student's own attempt, not the one in the payload
+    submit_event = next(
+        c[0][1] for c in mock_broadcast.call_args_list if c[0][1]["event"] == "exam:submit"
+    )
+    assert submit_event["data"]["attemptId"] == "att-own"
+    assert submit_event["data"]["studentId"] == "stu-prof-real"
 
 
 @pytest.mark.asyncio
@@ -443,6 +478,7 @@ async def test_authorize_exam_access_strict_school_isolation(mocker):
     mock_exam_valid.isPublished = True
     mock_exam_valid.teacher = mocker.MagicMock(schoolId="school-A")
     mocker.patch("app.sockets.server.get_exam_by_id", return_value=mock_exam_valid)
+    mocker.patch("app.sockets.server.get_active_attempt_id", return_value="att-1")
 
     allowed, _, _ = await authorize_exam_access(mock_student_user, "exam-3")
     assert allowed is True

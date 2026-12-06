@@ -265,14 +265,14 @@ export function QuestionImportModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 animate-fade-in">
       <div
-        className={`w-full bg-[#10121a] border border-[var(--border-subtle)] rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all ${
+        className={`w-full bg-card border border-[var(--border-subtle)] rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all ${
           step === "REVIEW" ? "max-w-4xl max-h-[90vh]" : "max-w-xl max-h-[85vh]"
         }`}
       >
         {/* ── Modal Header ─────────────────────────────────────────────────── */}
         <div className="flex items-center justify-between p-5 border-b border-[var(--border-subtle)] bg-[var(--surface-1)]">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-indigo-500/10 text-primary">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary">
               <FileUp className="w-5 h-5" />
             </div>
             <div>
@@ -308,13 +308,13 @@ export function QuestionImportModal({
           {step === "UPLOAD" && (
             <div className="space-y-6">
               {uploadError && (
-                <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-destructive text-sm flex flex-col gap-2.5">
+                <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm flex flex-col gap-2.5">
                   <div className="flex items-start gap-2.5">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{uploadError}</span>
                   </div>
                   {activeImportId && (
-                    <div className="flex items-center justify-between pt-2 border-t border-red-500/20">
+                    <div className="flex items-center justify-between pt-2 border-t border-destructive/20">
                       <span className="text-xs text-destructive">
                         File is saved on the server. You can retry processing directly.
                       </span>
@@ -323,7 +323,7 @@ export function QuestionImportModal({
                         size="sm"
                         variant="outline"
                         onClick={handleRetry}
-                        className="text-xs h-8 border-red-500/30 text-destructive hover:bg-red-500/20"
+                        className="text-xs h-8 border-destructive/30 text-destructive hover:bg-destructive/20"
                       >
                         <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
                         Retry Processing
@@ -342,10 +342,10 @@ export function QuestionImportModal({
                 onClick={() => fileInputRef.current?.click()}
                 className={`relative flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-2xl cursor-pointer transition-all ${
                   dragActive
-                    ? "border-indigo-500 bg-indigo-500/10"
+                    ? "border-primary bg-primary/10"
                     : selectedFile
-                    ? "border-indigo-500/50 bg-[var(--surface-2)]/60"
-                    : "border-[var(--border-subtle)] hover:border-indigo-500/40 bg-[var(--surface-1)]"
+                    ? "border-primary/50 bg-[var(--surface-2)]/60"
+                    : "border-[var(--border-subtle)] hover:border-primary/40 bg-[var(--surface-1)]"
                 }`}
               >
                 <input
@@ -356,7 +356,7 @@ export function QuestionImportModal({
                   onChange={(e) => handleFileChange(e.target.files?.[0])}
                 />
 
-                <div className="w-14 h-14 rounded-full bg-indigo-600/10 border border-indigo-500/20 flex items-center justify-center text-primary mb-3 shadow-glow">
+                <div className="w-14 h-14 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-3 shadow-glow">
                   <Upload className="w-6 h-6" />
                 </div>
 
@@ -411,7 +411,7 @@ export function QuestionImportModal({
           {/* STEP 2: PROCESSING */}
           {step === "PROCESSING" && (
             <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-indigo-600/10 border border-indigo-500/30 flex items-center justify-center text-primary animate-pulse">
+              <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-primary animate-pulse">
                 <Loader2 className="w-8 h-8 animate-spin" />
               </div>
               <div className="space-y-1.5 max-w-sm">
@@ -441,7 +441,7 @@ export function QuestionImportModal({
           {/* STEP 4: SUCCESS */}
           {step === "SUCCESS" && (
             <div className="py-12 flex flex-col items-center justify-center text-center space-y-4 animate-fade-in">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-success">
+              <div className="w-16 h-16 rounded-full bg-success/10 border border-success/30 flex items-center justify-center text-success">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div className="space-y-1">

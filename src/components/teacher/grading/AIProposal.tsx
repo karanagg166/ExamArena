@@ -21,7 +21,7 @@ export function AIProposal({ proposal }: { proposal: AIGradingProposal }) {
         Confidence does not guarantee correctness. Teacher review required.
       </p>
       {proposal.warnings.length > 0 && (
-        <div role="note" className="rounded-lg border border-amber-500 p-3">
+        <div role="note" className="rounded-lg border border-warning p-3">
           <h4 className="font-semibold">AI warnings</h4>
           <ul className="list-disc pl-5">
             {proposal.warnings.map((warning, i) => (

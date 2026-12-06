@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.models import Exam, Question, QuestionOption, QuestionType, Teacher
+from app.exams.marks import sync_exam_max_marks
 from app.questions.schemas import (
     QuestionBankItem,
     QuestionDifficulty,
@@ -148,6 +149,7 @@ async def copy_bank_questions(
         ]
         session.add(clone)
         clones.append(clone)
+    await sync_exam_max_marks(session, target_exam_id)
     await session.commit()
 
     ids = [c.id for c in clones]

@@ -47,7 +47,7 @@ export default function TeacherPage() {
   if (error) {
     return (
       <div className="p-8 min-h-[80vh] flex items-center justify-center">
-        <Card className="max-w-md w-full border-red-500/30">
+        <Card className="max-w-md w-full border-destructive/30">
           <CardHeader>
             <CardTitle className="text-destructive flex items-center gap-2">
               We couldn’t load this profile

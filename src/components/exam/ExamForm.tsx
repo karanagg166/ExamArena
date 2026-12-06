@@ -241,7 +241,7 @@ export function ExamForm({ exam, onChange }: ExamFormProps) {
               <div className="flex items-center justify-between">
                 <Label htmlFor="accessPassword">Exam Access Password / Secret Key</Label>
                 {exam.hasAccessPassword && (
-                  <span className="text-xs bg-emerald-950/60 border border-emerald-500/30 text-success px-2 py-0.5 rounded font-medium">
+                  <span className="text-xs bg-success/10 border border-success/30 text-success px-2 py-0.5 rounded font-medium">
                     Password configured
                   </span>
                 )}

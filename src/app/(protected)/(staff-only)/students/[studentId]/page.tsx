@@ -140,7 +140,7 @@ export default function StudentDetailPage() {
   if (error) {
     return (
       <div className="p-8 min-h-[80vh] flex items-center justify-center">
-        <Card className="max-w-md w-full border-red-500/30">
+        <Card className="max-w-md w-full border-destructive/30">
           <CardContent className="space-y-4 pt-6">
             <h2 className="text-destructive font-bold flex items-center gap-2">
               We couldn’t load this profile
@@ -201,7 +201,7 @@ export default function StudentDetailPage() {
             <div className="-mt-14 mb-4 relative z-10 flex flex-col md:flex-row items-center md:items-end justify-between gap-6">
               <div className="flex flex-col md:flex-row items-center md:items-end gap-5 text-center md:text-left">
                 {/* Avatar */}
-                <div className="w-28 h-28 rounded-2xl bg-card p-2 flex-shrink-0 border border-indigo-500/30">
+                <div className="w-28 h-28 rounded-2xl bg-card p-2 flex-shrink-0 border border-primary/30">
                   <div className="w-full h-full bg-info-soft rounded-xl flex items-center justify-center text-primary">
                     <User size={44} className="opacity-60" />
                   </div>
@@ -238,7 +238,7 @@ export default function StudentDetailPage() {
                 onClick={() => setActiveTab("profile")}
                 className={`pb-3 px-4 font-semibold text-sm transition-colors border-b-2 flex items-center gap-2 ${
                   activeTab === "profile"
-                    ? "border-indigo-600 text-primary"
+                    ? "border-primary text-primary"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -249,7 +249,7 @@ export default function StudentDetailPage() {
                 onClick={() => setActiveTab("exams")}
                 className={`pb-3 px-4 font-semibold text-sm transition-colors border-b-2 flex items-center gap-2 ${
                   activeTab === "exams"
-                    ? "border-indigo-600 text-primary"
+                    ? "border-primary text-primary"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -265,7 +265,7 @@ export default function StudentDetailPage() {
                 onClick={() => setActiveTab("chat")}
                 className={`pb-3 px-4 font-semibold text-sm transition-colors border-b-2 flex items-center gap-2 ${
                   activeTab === "chat"
-                    ? "border-indigo-600 text-primary"
+                    ? "border-primary text-primary"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -433,10 +433,10 @@ export default function StudentDetailPage() {
                                 <div
                                   className={`h-full rounded-full ${
                                     exam.percentage >= 80
-                                      ? "bg-emerald-500"
+                                      ? "bg-success"
                                       : exam.percentage >= 50
-                                      ? "bg-amber-500"
-                                      : "bg-red-500"
+                                      ? "bg-warning"
+                                      : "bg-destructive"
                                   }`}
                                   style={{ width: `${Math.min(100, Math.max(0, exam.percentage))}%` }}
                                 />

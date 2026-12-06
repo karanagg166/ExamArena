@@ -586,8 +586,19 @@ async def decide_teacher_school_request(
         req.decidedBy = decided_by_user_name
 
         if new_status == JoinRequestStatus.APPROVED:
-            # Set teacher.schoolId to school.id
-            teacher_stmt = select(Teacher).where(Teacher.id == req.teacherId)
+            # Lock the teacher too: two schools approving the same unaffiliated
+            # teacher at once lock different request rows, and both used to
+            # read schoolId=None. populate_existing re-reads the row after the
+            # lock wait instead of reusing the eagerly loaded copy.
+            teacher_stmt = (
+                select(Teacher)
+                .where(Teacher.id == req.teacherId)
+                .with_for_update(of=Teacher)
+                .execution_options(populate_existing=True)
+                # populate_existing resets loaded relationships; keep the user
+                # the response serializes.
+                .options(selectinload(Teacher.user))
+            )
             teacher = (await s.execute(teacher_stmt)).scalar_one_or_none()
             if teacher and teacher.schoolId and teacher.schoolId != req.schoolId:
                 # A teacher may request several schools while unaffiliated;

@@ -3,17 +3,12 @@
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
 import { AbilityProvider } from "@/lib/casl";
-import { BackendAvailabilityProvider } from "@/context/backend-availability-context";
-import { BackendStatusBanner } from "@/components/ui/BackendStatusBanner";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
       <AbilityProvider>
-        <BackendAvailabilityProvider>
-          {children}
-          <BackendStatusBanner />
-        </BackendAvailabilityProvider>
+        {children}
         <Toaster
           richColors
           closeButton

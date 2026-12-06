@@ -133,6 +133,27 @@ async def test_get_exam_grading_summary_breakdown(db_session, crud_setup):
 
 
 @pytest.mark.asyncio
+async def test_grading_summaries_batch_matches_single_exam(db_session, crud_setup):
+    """One grouped query serves many exams; exams without answers get zeroes."""
+    exam = crud_setup["exam"]
+    await create_attempt_answer_factory(
+        db_session,
+        attempt=crud_setup["attempt"],
+        question=crud_setup["q_sa"],
+        text_answer="Pending",
+        grading_status=GradingStatus.PENDING,
+    )
+    await db_session.commit()
+
+    summaries = await crud.get_exam_grading_summaries([exam.id, "no-such-exam"], db_session)
+
+    assert summaries[exam.id] == await crud.get_exam_grading_summary(exam.id, db_session)
+    assert summaries[exam.id]["pending"] == 1
+    assert summaries["no-such-exam"]["totalSubjectiveAnswers"] == 0
+    assert await crud.get_exam_grading_summaries([], db_session) == {}
+
+
+@pytest.mark.asyncio
 async def test_count_eligible_subjective_answers_filters_proposals(db_session, crud_setup):
     """Verifies count_eligible_subjective_answers respects regenerate_existing flag."""
     exam = crud_setup["exam"]

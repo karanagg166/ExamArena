@@ -228,13 +228,13 @@ export default function PrincipalSchoolClassPage() {
             </div>
 
             {assignSuccess && (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-3 text-xs text-success">
+              <div className="rounded-xl border border-success/30 bg-success/10 p-3 text-xs text-success">
                 {assignSuccess}
               </div>
             )}
 
             {assignError && (
-              <div className="rounded-xl border border-red-500/30 bg-red-950/30 p-3 text-xs text-destructive">
+              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
                 {assignError}
               </div>
             )}
@@ -252,7 +252,7 @@ export default function PrincipalSchoolClassPage() {
                 <select
                   value={selectedTeacherId}
                   onChange={(e) => setSelectedTeacherId(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2.5 rounded-xl bg-muted border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   {teachers.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -295,7 +295,7 @@ export default function PrincipalSchoolClassPage() {
                       onClick={() => toggleClassSelection(c.id)}
                       className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors text-xs ${
                         isSelected
-                          ? "bg-indigo-600/20 border border-indigo-500/40 text-foreground font-medium"
+                          ? "bg-primary/20 border border-primary/40 text-foreground font-medium"
                           : "hover:bg-muted text-muted-foreground border border-transparent"
                       }`}
                     >
@@ -306,7 +306,7 @@ export default function PrincipalSchoolClassPage() {
                       <div
                         className={`w-4 h-4 rounded border flex items-center justify-center ${
                           isSelected
-                            ? "bg-indigo-600 border-indigo-500 text-white"
+                            ? "bg-primary border-primary text-primary-foreground"
                             : "border-input bg-muted"
                         }`}
                       >
@@ -330,7 +330,6 @@ export default function PrincipalSchoolClassPage() {
               </Button>
               <Button
                 size="sm"
-                className="bg-indigo-600 hover:bg-indigo-700 text-white"
                 onClick={handleAssignClasses}
                 disabled={assignLoading || teachers.length === 0}
               >

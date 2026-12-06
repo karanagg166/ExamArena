@@ -34,7 +34,7 @@ export function QuestionDraftCard({ draft, index, busy, onAccept, onReject }: Qu
       aria-label={`Draft question ${index + 1}`}
     >
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="rounded-md bg-indigo-500/15 px-2 py-0.5 text-primary">{TYPE_LABELS[draft.questionType]}</span>
+        <span className="rounded-md bg-primary/15 px-2 py-0.5 text-primary">{TYPE_LABELS[draft.questionType]}</span>
         <span className="rounded-md bg-muted px-2 py-0.5 text-muted-foreground">{draft.difficulty}</span>
         <span className="text-[var(--text-dimmed)]">AI-generated draft — review before adding</span>
       </div>

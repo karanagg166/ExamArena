@@ -2,11 +2,12 @@ import logging
 from asyncio import to_thread
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status  # type: ignore
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status  # type: ignore
 from pydantic import ValidationError
 
 import app.exams.crud as crud
 from app.api.deps import enforce_rbac_permission, get_current_user
+from app.attempts.expiry import close_overdue_attempts
 from app.attempts.schemas import ExamScoreboardItem
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
@@ -121,12 +122,12 @@ async def list_published_exams(
         if not student or not student.schoolId:
             return []
         school_id = student.schoolId
-    elif (
-        current_user.role == "PRINCIPAL" or current_user.role == "TEACHER"
-    ):  # only ADMIN sees all
+    elif current_user.role in (Role.PRINCIPAL, Role.TEACHER):  # only ADMIN sees all
         teacher = await get_teacher_by_user_id(current_user.id)
-        if teacher:
-            school_id = teacher.schoolId
+        # Staff outside a school see nothing; a None school_id means "all schools".
+        if not teacher or not teacher.schoolId:
+            return []
+        school_id = teacher.schoolId
     exams = await crud.get_published_exams(
         name=name,
         exam_type=type,
@@ -146,6 +147,9 @@ async def list_student_exams(
     type: str | None = None,
     subject: str | None = None,
     code: str | None = None,
+    # Optional paging; without it the whole list is returned as before.
+    limit: Annotated[int | None, Query(ge=1, le=500)] = None,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ):
     if current_user.role != "STUDENT":
         raise HTTPException(
@@ -165,6 +169,8 @@ async def list_student_exams(
         exam_type=type,
         subject=subject,
         code=code,
+        limit=limit,
+        offset=offset,
     )
 
     return [
@@ -210,11 +216,12 @@ async def get_exam(
                 raise HTTPException(status_code=404, detail="Exam not found")
             return redact_exam_solutions(exam, include_questions=False)
 
+        in_progress = student_exam.status == StudentExamStatus.IN_PROGRESS
         return redact_exam_solutions(
             exam,
-            include_questions=student_exam.status == StudentExamStatus.IN_PROGRESS
-            or exam.isResultsReleased,
-            reveal_solutions=exam.isResultsReleased,
+            include_questions=in_progress or exam.isResultsReleased,
+            # Never hand the answer key to an attempt that can still change.
+            reveal_solutions=exam.isResultsReleased and not in_progress,
         )
 
     teacher = await get_teacher_by_user_id(current_user.id)
@@ -266,6 +273,9 @@ async def release_exam_results(
 
     await require_exam_manager(current_user, exam)
 
+    # Close abandoned attempts first: their saved essays must be graded too.
+    await close_overdue_attempts(exam_id)
+
     # Business Invariant: Do not release results while subjective answers are pending grading
     if await crud.has_pending_subjective_answers(exam_id):
         raise HTTPException(
@@ -296,6 +306,7 @@ async def get_exam_results_endpoint(
         raise HTTPException(status_code=404, detail="Exam not found")
 
     await require_exam_manager(current_user, exam)
+    await close_overdue_attempts(exam_id)
     return await crud.get_exam_results(exam_id)
 
 

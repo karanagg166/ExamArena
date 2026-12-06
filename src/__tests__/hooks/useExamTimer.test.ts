@@ -62,3 +62,25 @@ describe('useExamTimer', () => {
     expect(result.current.timeRemainingSeconds).toBe(0);
   });
 });
+
+describe('exam clock skew', () => {
+  it('counts down against the server clock once a draft reports the time left', async () => {
+    const { clockOffsetFromServer, remainingSeconds } = await import('@/lib/exam-clock');
+    const startedAt = '2026-01-01T09:00:00.000Z';
+    const start = Date.parse(startedAt);
+    // Device clock is 5 minutes fast: it thinks 20 min passed, the server says 15.
+    const deviceNow = start + 20 * 60_000;
+    const offset = clockOffsetFromServer(startedAt, 3600, 45 * 60, deviceNow);
+
+    expect(offset).toBe(-5 * 60_000);
+    expect(remainingSeconds(startedAt, 3600, offset, deviceNow)).toBe(45 * 60);
+    expect(remainingSeconds(startedAt, 3600, 0, deviceNow)).toBe(40 * 60);
+  });
+
+  it('ignores sub-second rounding and latency', async () => {
+    const { clockOffsetFromServer } = await import('@/lib/exam-clock');
+    const startedAt = '2026-01-01T09:00:00.000Z';
+    const deviceNow = Date.parse(startedAt) + 600_400;
+    expect(clockOffsetFromServer(startedAt, 3600, 3000, deviceNow)).toBe(0);
+  });
+});

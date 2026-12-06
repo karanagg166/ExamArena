@@ -155,10 +155,12 @@ async def test_extract_structured_json_is_grading_compatible():
 
 def test_resolve_mode_prefers_stub_offline():
     assert resolve_mode(Settings(ENVIRONMENT="ci", AI_PROVIDER_MODE="auto")) == "stub"
-    assert resolve_mode(Settings(ENVIRONMENT="development", COHERE_STUB_MODE=True)) == "stub"
-    assert resolve_mode(Settings(ENVIRONMENT="development", COHERE_STUB_MODE=False)) == "live"
+    # AI_PROVIDER_MODE is pinned so the ambient env (tests force "stub") can't leak in.
+    dev = {"ENVIRONMENT": "development", "AI_PROVIDER_MODE": "auto"}
+    assert resolve_mode(Settings(**dev, COHERE_STUB_MODE=True)) == "stub"
+    assert resolve_mode(Settings(**dev, COHERE_STUB_MODE=False)) == "live"
     assert resolve_mode(Settings(ENVIRONMENT="ci", AI_PROVIDER_MODE="live")) == "live"
-    assert build_gateway(Settings(ENVIRONMENT="ci")).provider_names == ["stub"]
+    assert build_gateway(Settings(ENVIRONMENT="ci", AI_PROVIDER_MODE="auto")).provider_names == ["stub"]
 
 
 def test_provider_order_and_gemini_key_alias():

@@ -105,7 +105,7 @@ export default function TeacherJoinSchoolPage() {
             <Button
               size="sm"
               onClick={() => router.push("/signup/principal/create-school")}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs"
+              className="text-xs"
             >
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Create School as Principal
@@ -114,15 +114,15 @@ export default function TeacherJoinSchoolPage() {
         </div>
 
         {currentSchool && (
-          <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/20 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="rounded-2xl border border-success/40 bg-success/10 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-emerald-500/15 text-success">
+              <div className="p-2.5 rounded-xl bg-success/15 text-success">
                 <Building2 className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-base font-bold text-foreground">Active Institution: {currentSchool.name}</h3>
-                  <span className="rounded-full bg-emerald-500/20 text-success border border-emerald-500/30 px-2.5 py-0.5 text-xs font-semibold">
+                  <span className="rounded-full bg-success/20 text-success border border-success/30 px-2.5 py-0.5 text-xs font-semibold">
                     Currently Enrolled
                   </span>
                 </div>
@@ -133,7 +133,7 @@ export default function TeacherJoinSchoolPage() {
             </div>
             <Button
               onClick={() => router.push("/teacher/school")}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 text-xs"
+              className="shrink-0 text-xs"
             >
               View School Profile
             </Button>
@@ -150,7 +150,7 @@ export default function TeacherJoinSchoolPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search schools by name, code, or city..."
-                className="w-full pl-11 pr-10 py-3 rounded-2xl bg-card border border-border text-sm text-foreground placeholder:text-[var(--text-dimmed)] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-11 pr-10 py-3 rounded-2xl bg-card border border-border text-sm text-foreground placeholder:text-[var(--text-dimmed)] focus:outline-none focus:ring-2 focus:ring-ring"
               />
               {searchQuery && (
                 <button
@@ -181,13 +181,13 @@ export default function TeacherJoinSchoolPage() {
         )}
 
         {successMsg ? (
-          <div className="rounded-xl border border-emerald-500/30 bg-success-soft px-4 py-3 text-sm text-success">
+          <div className="rounded-xl border border-success/30 bg-success-soft px-4 py-3 text-sm text-success">
             {successMsg}
           </div>
         ) : null}
 
         {error ? (
-          <div className="rounded-xl border border-red-500/30 bg-danger-soft px-4 py-3 text-sm text-destructive">
+          <div className="rounded-xl border border-destructive/30 bg-danger-soft px-4 py-3 text-sm text-destructive">
             {error}
           </div>
         ) : null}
@@ -201,7 +201,7 @@ export default function TeacherJoinSchoolPage() {
 
         {!loading && schools.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center space-y-4">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-primary">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary">
               <Building2 className="h-8 w-8" />
             </div>
             <div className="space-y-1 max-w-md mx-auto">
@@ -215,7 +215,6 @@ export default function TeacherJoinSchoolPage() {
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Button
                 onClick={() => router.push("/signup/principal/create-school")}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white"
               >
                 <Plus className="mr-2 h-4 w-4" />
                 Create School as Principal
@@ -267,25 +266,25 @@ export default function TeacherJoinSchoolPage() {
                         {school.name}
                       </h2>
                       {isCurrentSchool ? (
-                        <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success border border-emerald-500/30">
+                        <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success border border-success/30">
                           Active School
                         </span>
                       ) : isPending ? (
-                        <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning border border-amber-500/30">
+                        <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning border border-warning/30">
                           Pending Approval
                         </span>
                       ) : isApproved ? (
-                        <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success border border-emerald-500/30">
+                        <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success border border-success/30">
                           Approved
                         </span>
                       ) : isRejected ? (
-                        <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-xs font-semibold text-destructive border border-rose-500/30">
+                        <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-xs font-semibold text-destructive border border-destructive/30">
                           Declined
                         </span>
                       ) : null}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {school.city}, {school.state}, {school.country}
+                      {[school.city, school.state, school.country].filter(Boolean).join(", ")}
                     </p>
                     <p className="text-xs text-muted-foreground font-semibold">
                       Code: {school.schoolCode}
@@ -295,7 +294,7 @@ export default function TeacherJoinSchoolPage() {
                   <div className="mt-5">
                     {isCurrentSchool ? (
                       <Button
-                        className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="w-full"
                         onClick={() => router.push("/teacher/school")}
                       >
                         Active School Portal
@@ -310,7 +309,7 @@ export default function TeacherJoinSchoolPage() {
                       </Button>
                     ) : isApproved ? (
                       <Button
-                        className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="w-full"
                         onClick={() => router.push("/teacher/school")}
                       >
                         Go to School Portal

@@ -1,32 +1,18 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { ExamTimer } from '@/components/attempt/ExamTimer';
-import * as attemptEngine from '@/hooks/useAttemptEngine';
+import { act, render, screen } from '@testing-library/react';
+import { ExamTimer, MAX_TIME_UP_RETRIES, TIME_UP_RETRY_MS } from '@/components/attempt/ExamTimer';
+import * as examTimer from '@/hooks/useExamTimer';
+import { useAttemptStore } from '@/stores/useAttemptStore';
 import type { AttemptStatus } from '@/types';
 
-vi.mock('@/hooks/useAttemptEngine', () => ({
-  useAttemptEngine: vi.fn(),
+vi.mock('@/hooks/useExamTimer', () => ({
+  useExamTimer: vi.fn(),
 }));
 
 function mockEngineState(timeRemaining: number | null, status: AttemptStatus = 'IN_PROGRESS') {
-  return {
-    timeRemainingSeconds: timeRemaining,
-    status,
-    examId: 'exm_1',
-    attemptId: 'att_1',
-    answers: {},
-    startedAt: '2026-01-01T00:00:00Z',
-    activeQuestionId: null,
-    initializeAttempt: vi.fn(),
-    setActiveQuestion: vi.fn(),
-    updateAnswer: vi.fn(),
-    markQuestionForReview: vi.fn(),
-    unmarkQuestionForReview: vi.fn(),
-    decrementTime: vi.fn(),
-    submitAttemptLocal: vi.fn(),
-    clearAttempt: vi.fn(),
-  };
+  useAttemptStore.setState({ status });
+  return { timeRemainingSeconds: timeRemaining, decrementTime: vi.fn() };
 }
 
 describe('Component: ExamTimer (C20-C21)', () => {
@@ -35,7 +21,7 @@ describe('Component: ExamTimer (C20-C21)', () => {
   });
 
   it('C20: renders formatted MM:SS time string for normal time', () => {
-    vi.mocked(attemptEngine.useAttemptEngine).mockReturnValue(mockEngineState(600));
+    vi.mocked(examTimer.useExamTimer).mockReturnValue(mockEngineState(600));
 
     render(<ExamTimer onTimeUp={vi.fn()} />);
     expect(screen.getByText('10:')).toBeInTheDocument();
@@ -43,7 +29,7 @@ describe('Component: ExamTimer (C20-C21)', () => {
   });
 
   it('C21: applies warning styling when under 5 minutes (<300s)', () => {
-    vi.mocked(attemptEngine.useAttemptEngine).mockReturnValue(mockEngineState(240));
+    vi.mocked(examTimer.useExamTimer).mockReturnValue(mockEngineState(240));
 
     const { container } = render(<ExamTimer onTimeUp={vi.fn()} />);
     expect(container.firstChild).toHaveAttribute('data-state', 'warning');
@@ -51,7 +37,7 @@ describe('Component: ExamTimer (C20-C21)', () => {
   });
 
   it('applies critical styling (without flashing) when under 1 minute (<60s)', () => {
-    vi.mocked(attemptEngine.useAttemptEngine).mockReturnValue(mockEngineState(45));
+    vi.mocked(examTimer.useExamTimer).mockReturnValue(mockEngineState(45));
 
     const { container } = render(<ExamTimer onTimeUp={vi.fn()} />);
     expect(container.firstChild).toHaveAttribute('data-state', 'critical');
@@ -63,16 +49,56 @@ describe('Component: ExamTimer (C20-C21)', () => {
 
   it('calls onTimeUp when time reaches 0', () => {
     const handleTimeUp = vi.fn();
-    vi.mocked(attemptEngine.useAttemptEngine).mockReturnValue(mockEngineState(0));
+    vi.mocked(examTimer.useExamTimer).mockReturnValue(mockEngineState(0));
 
     render(<ExamTimer onTimeUp={handleTimeUp} />);
     expect(handleTimeUp).toHaveBeenCalledTimes(1);
   });
 
   it('renders null if timeRemainingSeconds is null', () => {
-    vi.mocked(attemptEngine.useAttemptEngine).mockReturnValue(mockEngineState(null, 'NOT_ATTEMPTED'));
+    vi.mocked(examTimer.useExamTimer).mockReturnValue(mockEngineState(null, 'NOT_ATTEMPTED'));
 
     const { container } = render(<ExamTimer onTimeUp={vi.fn()} />);
     expect(container.firstChild).toBeNull();
+  });
+
+  it('retries the time-up submit when it fails, and stops once it succeeds', async () => {
+    vi.useFakeTimers();
+    vi.mocked(examTimer.useExamTimer).mockReturnValue(mockEngineState(0));
+    const onTimeUp = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+
+    render(<ExamTimer onTimeUp={onTimeUp} />);
+    await act(async () => { await Promise.resolve(); });
+    expect(onTimeUp).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      vi.advanceTimersByTime(TIME_UP_RETRY_MS);
+      await Promise.resolve();
+    });
+    expect(onTimeUp).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      vi.advanceTimersByTime(TIME_UP_RETRY_MS * 3);
+      await Promise.resolve();
+    });
+    expect(onTimeUp).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
+  it("gives up retrying after the server grace instead of retrying forever", async () => {
+    vi.useFakeTimers();
+    vi.mocked(examTimer.useExamTimer).mockReturnValue(mockEngineState(0));
+    const onTimeUp = vi.fn().mockResolvedValue(false);
+
+    render(<ExamTimer onTimeUp={onTimeUp} />);
+    await act(async () => { await Promise.resolve(); });
+    for (let i = 0; i < MAX_TIME_UP_RETRIES + 5; i += 1) {
+      await act(async () => {
+        vi.advanceTimersByTime(TIME_UP_RETRY_MS);
+        await Promise.resolve();
+      });
+    }
+    expect(onTimeUp).toHaveBeenCalledTimes(MAX_TIME_UP_RETRIES + 1);
+    vi.useRealTimers();
   });
 });

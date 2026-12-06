@@ -15,8 +15,12 @@ ValueError`` blocks keep working until each router is migrated.
 
 from __future__ import annotations
 
+import logging
+
 from fastapi import Request
 from fastapi.responses import JSONResponse
+
+logger = logging.getLogger("exam_arena.errors")
 
 
 class AppError(Exception):
@@ -101,4 +105,39 @@ async def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
         status_code=exc.status_code,
         content={"detail": exc.detail, "code": exc.code},
         headers=exc.headers,
+    )
+
+
+UNIQUE_VIOLATION = "23505"
+
+
+def is_unique_violation(exc: BaseException) -> bool:
+    """True when a SQLAlchemy IntegrityError came from a unique constraint."""
+    orig = getattr(exc, "orig", None)
+    for candidate in (orig, getattr(orig, "__cause__", None)):
+        code = getattr(candidate, "sqlstate", None) or getattr(candidate, "pgcode", None)
+        if code == UNIQUE_VIOLATION:
+            return True
+    return False
+
+
+async def integrity_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """A duplicate (school code, join request, ...) is the caller's conflict, not a 500.
+
+    Most create paths check for duplicates first, but the check and the insert
+    are not atomic, and some paths (school codes) never checked at all. Other
+    integrity errors (foreign keys, NOT NULL) still indicate a server bug.
+    """
+    if is_unique_violation(exc):
+        return JSONResponse(
+            status_code=Conflict.status_code,
+            content={
+                "detail": "That record already exists. Refresh and try again.",
+                "code": Conflict.code,
+            },
+        )
+    logger.exception("Integrity error on %s", request.url.path)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An internal server error occurred on the server."},
     )

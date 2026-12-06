@@ -184,7 +184,7 @@ export default function ClassPage() {
   if (error) {
     return (
       <div className="page-shell text-foreground">
-        <Card className="max-w-2xl border-red-500/30">
+        <Card className="max-w-2xl border-destructive/30">
           <CardHeader>
             <CardTitle className="text-destructive">Unable to load class</CardTitle>
           </CardHeader>
@@ -262,7 +262,7 @@ export default function ClassPage() {
                 <Button
                   size="sm"
                   onClick={() => setRequestModalOpen(true)}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs"
+                  className="text-xs"
                 >
                   <UserPlus className="w-3.5 h-3.5 mr-1" /> Request to Teach Class
                 </Button>
@@ -270,7 +270,7 @@ export default function ClassPage() {
             </CardHeader>
 
             <CardContent className="space-y-6">
-              <div className="rounded-xl border border-indigo-400/25 bg-indigo-500/5 p-4">
+              <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-xs font-semibold text-primary">
@@ -357,7 +357,7 @@ export default function ClassPage() {
           <div className="space-y-6">
             {loadingResults ? (
               <GlassCard padding="lg" className="text-center p-12 text-muted-foreground">
-                <div className="w-8 h-8 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-3" />
+                <div className="w-8 h-8 border-4 border-primary/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-3" />
                 Loading exam results for {schoolClass.name}...
               </GlassCard>
             ) : resultsData ? (
@@ -558,14 +558,14 @@ export default function ClassPage() {
             </p>
 
             {requestSuccess ? (
-              <div className="rounded-xl bg-emerald-950/50 border border-emerald-500/40 p-4 text-success text-sm flex items-center gap-3">
+              <div className="rounded-xl bg-success/10 border border-success/40 p-4 text-success text-sm flex items-center gap-3">
                 <Check className="h-5 w-5 text-success shrink-0" />
                 {requestSuccess}
               </div>
             ) : (
               <div className="space-y-4 pt-2">
                 {requestError && (
-                  <div className="rounded-xl bg-red-950/50 border border-red-500/40 p-3 text-destructive text-xs">
+                  <div className="rounded-xl bg-destructive/10 border border-destructive/40 p-3 text-destructive text-xs">
                     {requestError}
                   </div>
                 )}
@@ -575,7 +575,7 @@ export default function ClassPage() {
                   <select
                     value={selectedSubject}
                     onChange={(e) => setSelectedSubject(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   >
                     <option value="MATHS">Mathematics</option>
                     <option value="SCIENCE">Science (Physics / Chemistry / Biology)</option>
@@ -599,7 +599,6 @@ export default function ClassPage() {
                   <Button
                     onClick={handleSendRequest}
                     disabled={requesting}
-                    className="bg-indigo-600 hover:bg-indigo-500 text-white"
                   >
                     {requesting ? "Sending..." : "Submit Request"}
                   </Button>

@@ -357,13 +357,13 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
             <GlassCard
               key={sec.name}
               padding="none"
-              className="border-2 border-indigo-500/20 bg-[var(--surface-1)]/90 overflow-hidden"
+              className="border-2 border-primary/20 bg-[var(--surface-1)]/90 overflow-hidden"
             >
               {/* ── Section Configuration Header ── */}
               <div className="p-5 border-b border-[var(--border-subtle)]">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center font-bold text-foreground text-base shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center font-bold text-foreground text-base shrink-0">
                       {sec.name.replace("Section ", "")}
                     </div>
                     <div>
@@ -389,7 +389,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
                         variant="ghost"
                         size="sm"
                         onClick={() => removeSection(sec.name)}
-                        className="text-destructive hover:bg-red-400/10 hover:text-destructive h-8 px-2"
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 px-2"
                         title={`Delete ${sec.name}`}
                       >
                         <Trash2 className="w-4 h-4 mr-1" />
@@ -449,7 +449,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
                           marksPerQuestion: isNaN(parsed) ? 0 : parsed,
                         });
                       }}
-                      className={`bg-[var(--surface-2)] text-sm h-9 ${sec.marksPerQuestion <= 0 ? "border-amber-500 ring-1 ring-amber-500/50" : ""}`}
+                      className={`bg-[var(--surface-2)] text-sm h-9 ${sec.marksPerQuestion <= 0 ? "border-warning ring-1 ring-warning/50" : ""}`}
                     />
                   </div>
 
@@ -572,7 +572,7 @@ export function QuestionList({ questions, onChange }: QuestionListProps) {
                         onClick={() => addQuestionToSection(sec)}
                         variant="outline"
                         size="sm"
-                        className="w-full border-dashed border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-indigo-500/40 mt-2"
+                        className="w-full border-dashed border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-primary/40 mt-2"
                       >
                         <PlusCircle className="mr-2 h-4 w-4" /> Add Another Question to {sec.name}
                       </Button>

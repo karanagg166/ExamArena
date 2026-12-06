@@ -164,7 +164,7 @@ export default function ExamDetailViewPage() {
                                   .map((opt) => (
                                     <div
                                       key={opt.id}
-                                      className={`px-3 py-2.5 rounded-lg text-sm border flex items-center justify-between ${opt.isCorrect ? "bg-green-500/10 border-green-500/30 text-green-300" : "bg-[var(--surface-1)] border-[var(--border-subtle)] text-[var(--text-muted)]"}`}
+                                      className={`px-3 py-2.5 rounded-lg text-sm border flex items-center justify-between ${opt.isCorrect ? "bg-success/10 border-success/30 text-success" : "bg-[var(--surface-1)] border-[var(--border-subtle)] text-[var(--text-muted)]"}`}
                                     >
                                       <span>{opt.text}</span>
                                       {opt.isCorrect && (
@@ -229,7 +229,7 @@ export default function ExamDetailViewPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center text-primary border border-violet-500/20">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20">
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
@@ -243,7 +243,7 @@ export default function ExamDetailViewPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-success border border-emerald-500/20">
+                <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center text-success border border-success/20">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
@@ -281,7 +281,7 @@ export default function ExamDetailViewPage() {
 
               {exam.teacher?.school && (
                 <div className="flex items-center gap-3 pt-4 border-t border-border">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/5 border border-emerald-500/10 flex items-center justify-center text-success">
+                  <div className="w-10 h-10 rounded-xl bg-success/5 border border-success/10 flex items-center justify-center text-success">
                     <School className="w-5 h-5" />
                   </div>
                   <div>

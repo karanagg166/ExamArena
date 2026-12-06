@@ -206,5 +206,21 @@ describe('useProctoring', () => {
 
     vi.useRealTimers();
   });
-});
 
+  it('stays in fullscreen when proctoring pauses for a submit, and leaves on unmount', () => {
+    const exitFullscreen = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => document.body });
+    Object.defineProperty(document, 'exitFullscreen', { configurable: true, value: exitFullscreen });
+
+    const { rerender, unmount } = renderHook(
+      ({ enabled }) => useProctoring({ maxWarnings: 3, onWarning, onAutoSubmit, onFullscreenExit, enabled }),
+      { initialProps: { enabled: true } },
+    );
+    rerender({ enabled: false }); // submitting: the request may still fail
+    expect(exitFullscreen).not.toHaveBeenCalled();
+
+    unmount();
+    expect(exitFullscreen).toHaveBeenCalledTimes(1);
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => null });
+  });
+});

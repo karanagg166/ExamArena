@@ -88,7 +88,7 @@ export default function StudentsPage() {
             <FilterIcon />
             Filters
             {activeFilterCount > 0 && (
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                 {activeFilterCount}
               </span>
             )}
@@ -163,7 +163,7 @@ export default function StudentsPage() {
 
         {/* Error */}
         {error && (
-          <div className="rounded-xl border border-red-500/30 bg-danger-soft px-5 py-4 text-sm text-destructive">
+          <div className="rounded-xl border border-destructive/30 bg-danger-soft px-5 py-4 text-sm text-destructive">
             {error}
           </div>
         )}
@@ -225,7 +225,7 @@ function FilterInput({
         value={value}
         onKeyDown={isNumeric ? blockNonDigits : undefined}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 rounded-lg border border-border bg-muted px-3 text-sm text-foreground placeholder:text-muted-foreground transition focus:border-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        className="h-10 rounded-lg border border-border bg-muted px-3 text-sm text-foreground placeholder:text-muted-foreground transition focus:border-transparent focus:outline-none focus:ring-2 focus:ring-ring"
       />
     </div>
   );

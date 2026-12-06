@@ -15,6 +15,7 @@ from app.analytics.schemas import (
     ClassLeaderboardResponse,
     ClassResultsResponse,
     ExamAnalyticsDetailResponse,
+    ExamQuestionAnalyticsResponse,
     PerformanceBracket,
     SortOrder,
     StudentResultsResponse,
@@ -201,4 +202,21 @@ async def get_exam_analytics_endpoint(
         sort_order=sort_order,
         limit=limit,
         offset=offset,
+    )
+
+
+@router.get(
+    "/api/v1/exams/{exam_id}/question-analytics",
+    response_model=ExamQuestionAnalyticsResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def get_exam_question_analytics_endpoint(
+    exam_id: str,
+    current_user: Annotated[UserResponse, Depends(get_current_user)],
+    session: Annotated[AsyncSession, Depends(get_db)],
+):
+    """Per-question answered/skipped/correct counts, mean score and option picks."""
+    enforce_rbac_permission(current_user.role, "analytics", "read")
+    return await AnalyticsService.get_exam_question_analytics(
+        exam_id=exam_id, current_user=current_user, session=session
     )

@@ -165,6 +165,14 @@ async def update_student_by_id_endpoint(
 
     await _require_student_access(current_user, student, db)
 
+    # The nested user is the student's login account (email, name, DOB).
+    # Class staff must not be able to take it over; only admins may edit it.
+    if student_data.user is not None and current_user.role != Role.ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the student or an admin can change account details.",
+        )
+
     return await _update_or_conflict(student.userId, student_data)
 
 

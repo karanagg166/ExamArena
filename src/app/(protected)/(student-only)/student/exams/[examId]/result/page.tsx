@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Spinner } from '@/components/ui/loading';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAttemptStore } from '@/stores/useAttemptStore';
 import { api } from '@/lib/axios';
-import { CheckCircle2, Clock, ArrowRight, Award, Check } from 'lucide-react';
+import { CheckCircle2, Clock, ArrowRight, Award } from 'lucide-react';
+import { SegmentedTabs } from '@/components/ui/segmented-tabs';
+import { ReviewQuestion } from '@/components/result/ReviewQuestion';
+import { countOutcomes, matchesReviewFilter, reviewOutcome, type ReviewFilter } from '@/lib/answer-review';
 import type { Exam, StudentExam } from '@/types';
 
 export default function ExamResultPage() {
@@ -16,6 +19,7 @@ export default function ExamResultPage() {
     const [exam, setExam] = useState<Exam | null>(null);
     const [attempt, setAttempt] = useState<StudentExam | null>(null);
     const [loading, setLoading] = useState(true);
+    const [filter, setFilter] = useState<ReviewFilter>('all');
 
     useEffect(() => {
         // Ensure active timer is cleared
@@ -51,6 +55,16 @@ export default function ExamResultPage() {
 
         void loadExamAndAttempt();
     }, [examId]);
+
+    const reviewItems = useMemo(() => {
+        const answers = attempt?.answers || [];
+        return (exam?.questions || []).map((question, idx) => {
+            const answer = answers.find((a) => a.questionId === question.id);
+            return { question, number: idx + 1, answer, outcome: reviewOutcome(answer) };
+        });
+    }, [exam?.questions, attempt?.answers]);
+    const counts = countOutcomes(reviewItems.map((item) => item.outcome));
+    const visibleItems = reviewItems.filter((item) => matchesReviewFilter(item.outcome, filter));
 
     const isReleased = exam?.isResultsReleased ?? attempt?.isResultsReleased ?? false;
     const isExpired = attempt?.status === "EXPIRED";
@@ -121,88 +135,37 @@ export default function ExamResultPage() {
                     </div>
                 </section>
 
-                {isReleased && exam?.questions && exam.questions.length > 0 && (
+                {isReleased && reviewItems.length > 0 && (
                     <section aria-labelledby="breakdown-title" className="space-y-4">
-                        <h2 id="breakdown-title" className="section-title">Answer key and explanations</h2>
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                            <div>
+                                <h2 id="breakdown-title" className="section-title">Answer key and explanations</h2>
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    {counts.correct} correct · {counts.partial} partly correct · {counts.incorrect} incorrect · {counts.skipped} not answered
+                                    {counts.pending > 0 && ` · ${counts.pending} awaiting marks`}
+                                </p>
+                            </div>
+                            <SegmentedTabs
+                                label="Show questions"
+                                value={filter}
+                                onChange={setFilter}
+                                items={[
+                                    { value: 'all', label: 'All', count: reviewItems.length },
+                                    { value: 'mistakes', label: 'Mistakes', count: counts.incorrect + counts.partial },
+                                    { value: 'skipped', label: 'Not answered', count: counts.skipped },
+                                ]}
+                            />
+                        </div>
 
-                        {exam.questions.map((q, idx) => {
-                            const studentAns = (attempt?.answers || []).find((a) => a.questionId === q.id);
-                            const selectedOptIds = new Set(studentAns?.selectedOptions?.map((o) => o.optionId) || []);
-                            const isAttempted = Boolean(
-                              (studentAns?.selectedOptions && studentAns.selectedOptions.length > 0) ||
-                              (studentAns?.textAnswer && studentAns.textAnswer.trim() !== "")
-                            );
-                            const correctness = studentAns?.isCorrect;
-                            const marksAwarded = studentAns?.marksAwarded ?? 0;
-
-                            return (
-                                <article key={q.id} className="rounded-lg border border-border bg-card">
-                                    <header className="flex flex-col gap-2 border-b border-border px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
-                                        <div className="min-w-0">
-                                            <p className="text-xs font-semibold text-muted-foreground">
-                                                Question {idx + 1}
-                                                {q.questionType === "MULTIPLE_SELECT" && " · more than one answer, partial marks"}
-                                            </p>
-                                            <p className="mt-1 text-[0.9375rem] leading-relaxed text-foreground">{q.text}</p>
-                                        </div>
-                                        <div className="shrink-0">
-                                            {correctness === "FULLY_CORRECT" && (
-                                              <Badge variant="success"><Check aria-hidden="true" /> Correct · +{marksAwarded}</Badge>
-                                            )}
-                                            {correctness === "PARTIALLY_CORRECT" && (
-                                              <Badge variant="warning">Partly correct · {marksAwarded} / {q.marks}</Badge>
-                                            )}
-                                            {correctness === "INCORRECT" && isAttempted && (
-                                              <Badge variant="danger">Incorrect · {marksAwarded < 0 ? `${marksAwarded}` : "0"} / {q.marks}</Badge>
-                                            )}
-                                            {!isAttempted && (
-                                              <Badge variant="neutral">Not answered · 0 / {q.marks}</Badge>
-                                            )}
-                                        </div>
-                                    </header>
-
-                                    {q.options && q.options.length > 0 && (
-                                        <ul className="space-y-1.5 px-5 py-4">
-                                            {q.options.map((opt) => {
-                                                const isSelected = selectedOptIds.has(opt.id);
-                                                const isCorrect = opt.isCorrect;
-                                                let itemStyle = "border-border text-foreground";
-                                                let note: string | null = null;
-                                                if (isSelected && isCorrect) {
-                                                    itemStyle = "border-success/50 bg-success-soft text-foreground";
-                                                    note = "Your answer, correct";
-                                                } else if (isSelected && !isCorrect) {
-                                                    itemStyle = "border-destructive/50 bg-danger-soft text-foreground";
-                                                    note = "Your answer";
-                                                } else if (!isSelected && isCorrect) {
-                                                    itemStyle = "border-dashed border-success/60 text-foreground";
-                                                    note = "Correct answer";
-                                                }
-
-                                                return (
-                                                    <li key={opt.id} className={`flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm ${itemStyle}`}>
-                                                        <span className="flex items-center gap-2.5">
-                                                            <span className="font-semibold text-muted-foreground">{String.fromCharCode(64 + (opt.optionNumber || 1))}</span>
-                                                            {opt.text}
-                                                        </span>
-                                                        {note && (
-                                                            <span className={`shrink-0 text-xs font-semibold ${isCorrect ? "text-success" : "text-destructive"}`}>{note}</span>
-                                                        )}
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                    )}
-
-                                    {q.explanation && (
-                                        <p className="border-t border-border px-5 py-3 text-sm leading-relaxed text-muted-foreground">
-                                            <span className="font-semibold text-foreground">Explanation. </span>
-                                            {q.explanation}
-                                        </p>
-                                    )}
-                                </article>
-                            );
-                        })}
+                        {visibleItems.length === 0 ? (
+                            <p className="rounded-lg border border-border bg-card px-5 py-6 text-sm text-muted-foreground">
+                                {filter === 'mistakes' ? 'No mistakes to review. Nicely done.' : 'You answered every question.'}
+                            </p>
+                        ) : (
+                            visibleItems.map((item) => (
+                                <ReviewQuestion key={item.question.id} {...item} />
+                            ))
+                        )}
                     </section>
                 )}
             </div>

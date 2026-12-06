@@ -4,6 +4,7 @@ from sqlalchemy.orm import selectinload
 
 import app.core.database as db
 from app.core.models import Question, QuestionOption, QuestionType
+from app.exams.marks import sync_exam_max_marks
 from app.questions.rubric import normalize_rubric
 from app.questions.schemas import (
     QuestionCreateRequest,
@@ -72,6 +73,7 @@ async def create_question(
         if opts:
             question.options = opts
         s.add(question)
+        await sync_exam_max_marks(s, question.examId)
         await s.commit()
         await s.refresh(question)
 
@@ -142,6 +144,8 @@ async def update_question(
                 for o in update_data.options
             ]
 
+        if "marks" in update_dict:
+            await sync_exam_max_marks(s, question.examId)
         await s.commit()
 
         res_stmt = (
@@ -192,6 +196,7 @@ async def delete_question(
             return None
         res = QuestionResponse.model_validate(question)
         await s.delete(question)
+        await sync_exam_max_marks(s, question.examId)
         await s.commit()
         return res
 

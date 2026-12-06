@@ -378,3 +378,30 @@ async def test_save_draft_rejects_foreign_options(mocker):
     with pytest.raises(ValueError, match="Invalid option selection for question q-1"):
         await save_attempt_draft("att-1", update, "user-stu-1", session=mock_session)
 
+
+
+def test_draft_rejects_duplicate_options_in_one_answer():
+    """Duplicate options used to reach the DB unique key and return a 500."""
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError, match="option may only be selected once"):
+        StudentExamDraftUpdate(
+            answers=[
+                StudentDraftAnswerItem(
+                    questionId="q-1",
+                    selectedOptions=[{"optionId": "o-1"}, {"optionId": "o-1"}],
+                )
+            ]
+        )
+
+
+def test_draft_rejects_same_question_twice():
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError, match="question may only appear once"):
+        StudentExamDraftUpdate(
+            answers=[
+                StudentDraftAnswerItem(questionId="q-1", textAnswer="a"),
+                StudentDraftAnswerItem(questionId="q-1", textAnswer="b"),
+            ]
+        )

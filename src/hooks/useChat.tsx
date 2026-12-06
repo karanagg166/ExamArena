@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { StreamChat, type Channel } from "stream-chat";
-import { api } from "@/lib/axios";
+import { fetchStreamCredentials, streamTokenProvider } from "@/lib/stream-token";
 import { useAuthStore } from "@/stores";
 
 interface UseChatReturn {
@@ -34,12 +34,7 @@ export function useChat(): UseChatReturn {
         setLoading(true);
         setError(null);
 
-        const tokenRes = await api.get<{ token: string; apiKey: string }>("/api/v1/auth/stream-token");
-        const { token, apiKey } = tokenRes.data;
-
-        if (!token || !apiKey) {
-          throw new Error("Chat authentication tokens are unavailable.");
-        }
+        const { token, apiKey } = await fetchStreamCredentials();
 
         const chatClient = StreamChat.getInstance(apiKey);
         activeClientRef.current = chatClient;
@@ -50,7 +45,7 @@ export function useChat(): UseChatReturn {
             name: user.name,
             role: user.role.toLowerCase(),
           },
-          token
+          streamTokenProvider(token)
         );
 
         if (isMounted) {

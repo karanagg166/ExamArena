@@ -75,8 +75,8 @@ export function ChangePasswordForm() {
         <div
           className={`flex items-center gap-2 rounded-lg p-3 text-sm font-medium ${
             message.ok
-              ? "bg-green-500/10 text-success border border-green-500/20"
-              : "bg-red-500/10 text-destructive border border-red-500/20"
+              ? "bg-success/10 text-success border border-success/20"
+              : "bg-destructive/10 text-destructive border border-destructive/20"
           }`}
         >
           {message.ok ? (
