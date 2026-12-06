@@ -268,6 +268,9 @@ export default function ExamAttemptPage() {
                                     question={activeQuestion}
                                     questionIndex={currentIndex}
                                     totalQuestions={questions.length}
+                                    shortcutsEnabled={status === 'IN_PROGRESS' && !submitting && !showConfirmSubmit && !warningVisible}
+                                    onNext={goToNext}
+                                    onPrev={goToPrev}
                                 />
                             ) : (
                                 <div className="rounded-lg border border-dashed border-border p-10 text-center text-muted-foreground">

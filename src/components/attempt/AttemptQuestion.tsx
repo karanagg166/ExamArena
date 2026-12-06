@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Flag } from 'lucide-react';
 import { useAttemptEngine } from '@/hooks/useAttemptEngine';
+import { useExamShortcuts } from '@/hooks/useExamShortcuts';
 import { Question } from '@/types/question';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,6 +13,10 @@ interface AttemptQuestionProps {
   question: Question;
   questionIndex?: number;
   totalQuestions?: number;
+  /** Keyboard shortcuts are live (attempt running, no dialog on top). */
+  shortcutsEnabled?: boolean;
+  onNext?: () => void;
+  onPrev?: () => void;
 }
 
 const answerHint: Record<string, string> = {
@@ -24,7 +29,14 @@ const answerHint: Record<string, string> = {
 
 const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 
-export const AttemptQuestion = ({ question, questionIndex, totalQuestions }: AttemptQuestionProps) => {
+export const AttemptQuestion = ({
+  question,
+  questionIndex,
+  totalQuestions,
+  shortcutsEnabled = false,
+  onNext,
+  onPrev,
+}: AttemptQuestionProps) => {
   const { answers, updateAnswer, markQuestionForReview, unmarkQuestionForReview } = useAttemptEngine();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
@@ -75,8 +87,19 @@ export const AttemptQuestion = ({ question, questionIndex, totalQuestions }: Att
   };
 
   const selectedOptionsList = answerState?.selectedOptions?.map(o => o.optionId) || [];
-  const displayNum = questionIndex !== undefined ? questionIndex + 1 : (question.questionNumber || 1);
+  const options = question.options || [];
   const isChoice = ['MULTIPLE_CHOICE', 'MULTIPLE_SELECT', 'TRUE_FALSE'].includes(question.questionType);
+
+  useExamShortcuts(shortcutsEnabled, isChoice ? options.length : 0, {
+    next: () => onNext?.(),
+    prev: () => onPrev?.(),
+    option: (index) => {
+      const option = options[index];
+      if (option) handleOptionToggle(option.id);
+    },
+    review: () => toggleReviewMark(!isMarked),
+  });
+  const displayNum = questionIndex !== undefined ? questionIndex + 1 : (question.questionNumber || 1);
   const words = countWords(answerState?.textAnswer || '');
   const overLimit = !!question.wordLimit && words > question.wordLimit;
   const hintId = `q-hint-${question.id}`;
@@ -192,6 +215,16 @@ export const AttemptQuestion = ({ question, questionIndex, totalQuestions }: Att
         <Button variant="ghost" size="sm" onClick={clearResponse} className="text-muted-foreground">
           Clear response
         </Button>
+        {shortcutsEnabled && (
+          <p className="hidden w-full text-xs text-muted-foreground md:block">
+            Keyboard: {isChoice && options.length > 0 && (
+              <>
+                <kbd className="font-mono">A</kbd>–<kbd className="font-mono">{String.fromCharCode(64 + Math.min(options.length, 26))}</kbd> choose ·{' '}
+              </>
+            )}
+            <kbd className="font-mono">←</kbd> <kbd className="font-mono">→</kbd> move · <kbd className="font-mono">R</kbd> mark for review
+          </p>
+        )}
       </footer>
     </article>
   );
