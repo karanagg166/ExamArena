@@ -2,7 +2,7 @@ import logging
 from asyncio import to_thread
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status  # type: ignore
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status  # type: ignore
 from pydantic import ValidationError
 
 import app.exams.crud as crud
@@ -147,6 +147,9 @@ async def list_student_exams(
     type: str | None = None,
     subject: str | None = None,
     code: str | None = None,
+    # Optional paging; without it the whole list is returned as before.
+    limit: Annotated[int | None, Query(ge=1, le=500)] = None,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ):
     if current_user.role != "STUDENT":
         raise HTTPException(
@@ -166,6 +169,8 @@ async def list_student_exams(
         exam_type=type,
         subject=subject,
         code=code,
+        limit=limit,
+        offset=offset,
     )
 
     return [

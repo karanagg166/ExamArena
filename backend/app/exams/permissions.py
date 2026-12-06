@@ -31,7 +31,9 @@ def redact_exam_solutions(
         exam if isinstance(exam, ExamResponse) else ExamResponse.model_validate(exam)
     )
     redacted = source.model_copy(deep=True)
-    redacted.questionCount = len(redacted.questions or [])
+    # Lists that never loaded questions (questions=None) bring their own count.
+    if redacted.questions is not None or redacted.questionCount is None:
+        redacted.questionCount = len(redacted.questions or [])
     redacted.accessPassword = None
 
     if not include_questions:
