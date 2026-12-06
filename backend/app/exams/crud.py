@@ -89,13 +89,21 @@ async def create_exam(
                         else QuestionType.MULTIPLE_CHOICE
                     )
                 )
-                neg_marked = bool(q.negativeMarks and q.negativeMarks > 0)
+                # A question's own penalty is stored on the question; the
+                # section carries the exam-wide policy for the rest.
+                sec_neg = (
+                    float(exam_data.negativeMarks or 0.0)
+                    if exam_data.negativeMarking
+                    else 0.0
+                )
+                if q.negativeMarks is not None:
+                    sec_neg = float(q.negativeMarks)
                 sec = ExamSection(
                     name=sec_name,
                     questionType=q_type,
                     marksPerQuestion=q.marks or 1,
-                    negativeMarking=neg_marked,
-                    negativeMarks=float(q.negativeMarks or 0.0),
+                    negativeMarking=sec_neg > 0,
+                    negativeMarks=sec_neg,
                     sortOrder=sort_order,
                 )
                 section_map[sec_name] = sec
@@ -125,7 +133,13 @@ async def create_exam(
                 )
             )
 
-            q_num = q.questionNumber if q.questionNumber else current_count
+            # questionNumber defaults to 1, so only trust it when the client sent it;
+            # otherwise every unnumbered question collides on (exam, number, section).
+            q_num = (
+                q.questionNumber
+                if "questionNumber" in q.model_fields_set
+                else current_count
+            )
             question = Question(
                 text=q.text,
                 marks=q.marks if q.marks else 1,
@@ -136,6 +150,7 @@ async def create_exam(
                 explanation=q.explanation,
                 referenceAnswer=q.referenceAnswer,
                 gradingRubric=q.gradingRubric,
+                negativeMarks=q.negativeMarks,
                 section=sec_name,
                 examSection=section_map[sec_name],
                 options=options,
