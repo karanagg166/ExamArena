@@ -171,11 +171,30 @@ async def reject_ai_grading_proposal(
     return answer
 
 
+_EMPTY_GRADING_SUMMARY = {
+    "totalSubjectiveAnswers": 0,
+    "pending": 0,
+    "aiSuggestionsReady": 0,
+    "teacherGraded": 0,
+}
+
+
 async def get_exam_grading_summary(
     exam_id: str,
     session: AsyncSession,
 ) -> dict[str, int]:
     """Computes exam-level subjective grading counts: total, pending, aiSuggestionsReady, teacherGraded."""
+    return (await get_exam_grading_summaries([exam_id], session))[exam_id]
+
+
+async def get_exam_grading_summaries(
+    exam_ids: list[str],
+    session: AsyncSession,
+) -> dict[str, dict[str, int]]:
+    """``get_exam_grading_summary`` for many exams in one grouped query."""
+    summaries = {exam_id: dict(_EMPTY_GRADING_SUMMARY) for exam_id in exam_ids}
+    if not exam_ids:
+        return summaries
     gradable_statuses = (
         StudentExamStatus.SUBMITTED,
         StudentExamStatus.GRADED,
@@ -188,6 +207,7 @@ async def get_exam_grading_summary(
 
     stmt = (
         select(
+            StudentExam.examId,
             func.count(StudentExamAnswer.id).label("total_subjective"),
             func.count(
                 case(
@@ -228,19 +248,21 @@ async def get_exam_grading_summary(
         )
         .join(StudentExam, StudentExamAnswer.studentExamId == StudentExam.id)
         .where(
-            StudentExam.examId == exam_id,
+            StudentExam.examId.in_(exam_ids),
             StudentExam.status.in_(gradable_statuses),
             StudentExamAnswer.questionType.in_(subjective_types),
         )
+        .group_by(StudentExam.examId)
     )
 
-    row = (await session.execute(stmt)).one()
-    return {
-        "totalSubjectiveAnswers": int(row.total_subjective or 0),
-        "pending": int(row.pending or 0),
-        "aiSuggestionsReady": int(row.ai_suggestions_ready or 0),
-        "teacherGraded": int(row.teacher_graded or 0),
-    }
+    for row in (await session.execute(stmt)).all():
+        summaries[row.examId] = {
+            "totalSubjectiveAnswers": int(row.total_subjective or 0),
+            "pending": int(row.pending or 0),
+            "aiSuggestionsReady": int(row.ai_suggestions_ready or 0),
+            "teacherGraded": int(row.teacher_graded or 0),
+        }
+    return summaries
 
 
 async def count_eligible_subjective_answers(

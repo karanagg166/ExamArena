@@ -60,7 +60,7 @@ from app.core.models import (
 from app.core.school_access import require_staff_class, resolve_staff_access
 from app.exams.crud import get_exam_by_id
 from app.exams.permissions import can_manage_exam
-from app.grading.crud import get_exam_grading_summary
+from app.grading.crud import get_exam_grading_summaries, get_exam_grading_summary
 from app.principals.crud import get_principal_by_teacher_id
 from app.school_class.crud import get_school_class_by_id
 from app.students.crud import get_student_by_id, get_student_by_user_id
@@ -315,6 +315,9 @@ class AnalyticsService:
         exam_performance_list: list[ClassExamPerformanceItem] = []
         all_percentages: list[float] = []
 
+        # One grouped query instead of one per exam.
+        workloads = await get_exam_grading_summaries(list(exams_map), session)
+
         for exam_id, exam_attempts in exams_map.items():
             exam = exam_attempts[0].exam
             max_m = exam.maxMarks if exam.maxMarks > 0 else 1
@@ -339,8 +342,7 @@ class AnalyticsService:
                 else 0.0
             )
 
-            # Get grading workload from Phase A logic
-            workload = await get_exam_grading_summary(exam_id, session)
+            workload = workloads[exam_id]
 
             subject_val = (
                 exam.subject.value
