@@ -79,7 +79,7 @@ class StudentCreate(BaseModel):
 
 class UserUpdateNested(BaseModel):
     name: str | None = None
-    email: str | None = None
+    email: EmailStr | None = None
     phoneNo: str | None = None
     city: str | None = None
     state: str | None = None

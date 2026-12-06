@@ -4,6 +4,7 @@ import pytest
 from sqlalchemy import delete, select, update
 
 from app.core.models import Principal, Role, School, Subject, Teacher, TeacherClass
+from tests.conftest import TestAsyncSessionLocal
 from tests.factories.class_factory import create_class_factory
 from tests.factories.school_factory import create_school_factory
 from tests.factories.student_factory import create_student_factory
@@ -270,3 +271,20 @@ async def test_public_signup_cannot_create_platform_administrator(client):
         },
     )
     assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_class_teacher_cannot_take_over_student_login(records, auth_client_factory):
+    """Staff could rewrite a student's login email through PUT /students/{id}."""
+    from app.core.models import User
+
+    client = await auth_client_factory(records["teacher"])
+    response = await client.put(
+        f'/api/v1/students/{records["own"].id}',
+        json={"user": {"email": "attacker@example.com"}},
+    )
+
+    assert response.status_code == 403
+    async with TestAsyncSessionLocal() as session:
+        user = await session.get(User, records["own"].userId)
+        assert user.email != "attacker@example.com"
