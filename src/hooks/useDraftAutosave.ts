@@ -38,6 +38,8 @@ export function useDraftAutosave({
   const draftSequenceRef = useRef(0);
   const currentRevisionRef = useRef(useAttemptStore.getState().draftRevision || 0);
   const inFlightRef = useRef(false);
+  /** The in-flight save is a keepalive request, so it outlives the page. */
+  const inFlightKeepaliveRef = useRef(false);
   const retryCountRef = useRef(0);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const queuedSaveRef = useRef(false);
@@ -51,7 +53,7 @@ export function useDraftAutosave({
   }, []);
 
   const flushDraft = useCallback(
-    async (isManualRetry = false) => {
+    async (isManualRetry = false, { keepalive = false }: { keepalive?: boolean } = {}) => {
       if (!attemptId || status !== "IN_PROGRESS" || submittingRef.current) return;
       if (isManualRetry) retryCountRef.current = 0;
 
@@ -69,15 +71,14 @@ export function useDraftAutosave({
       }
 
       inFlightRef.current = true;
+      inFlightKeepaliveRef.current = keepalive;
       setDraftStatus("saving");
       const flushStartTime = Date.now();
 
       try {
         const seq = ++draftSequenceRef.current;
         const baseRevision = currentRevisionRef.current;
-        const res = await api.put(`/api/v1/attempts/${attemptId}/draft`, draftPayload(seq, baseRevision), {
-          timeout: ATTEMPT_REQUEST_TIMEOUT_MS,
-        });
+        const res = await putDraft(attemptId, draftPayload(seq, baseRevision), keepalive);
 
         const data = res.data;
         if (data?.conflict || !data?.applied) {
@@ -122,6 +123,7 @@ export function useDraftAutosave({
         }
       } finally {
         inFlightRef.current = false;
+        inFlightKeepaliveRef.current = false;
         if (queuedSaveRef.current) {
           queuedSaveRef.current = false;
           if (draftTimerRef.current) {
@@ -178,18 +180,23 @@ export function useDraftAutosave({
   }, [status, submittingRef]);
 
   // Leaving the page: the 1.5 s debounce would drop the last edits, so send
-  // them now. A hidden tab may come back, so it uses the normal save; a page
-  // that is unloading can only finish a keepalive request.
+  // them now, as a keepalive request so the save survives the page unloading.
+  // Closing a tab fires visibilitychange (hidden) before pagehide, so the
+  // hidden-tab save is usually the only one that gets out; its response is
+  // still handled normally if the tab comes back.
   useEffect(() => {
     if (!attemptId || status !== "IN_PROGRESS") return;
     const hasDirty = () => Object.values(useAttemptStore.getState().answers).some((a) => a.isDirty);
     const handleVisibility = () => {
       if (document.visibilityState === "hidden" && hasDirty() && !submittingRef.current) {
-        flushDraftRef.current(false);
+        flushDraftRef.current(false, { keepalive: true });
       }
     };
-    const handlePageHide = () => {
-      if (!hasDirty() || submittingRef.current || inFlightRef.current) return;
+    const handlePageHide = (event: PageTransitionEvent) => {
+      if (!hasDirty() || submittingRef.current || inFlightKeepaliveRef.current) return;
+      // An ordinary save in flight dies with the page; one that may come back
+      // from the back/forward cache keeps it, and a second save would conflict.
+      if (inFlightRef.current && event.persisted) return;
       sendDraftKeepalive(attemptId, ++draftSequenceRef.current, currentRevisionRef.current);
     };
     document.addEventListener("visibilitychange", handleVisibility);
@@ -238,17 +245,48 @@ function draftPayload(clientSequence: number, baseRevision: number) {
   };
 }
 
-/** Fire-and-forget draft save that survives the page unloading. */
-export function sendDraftKeepalive(attemptId: string, clientSequence: number, baseRevision: number) {
-  const body = JSON.stringify(draftPayload(clientSequence, baseRevision));
-  if (body.length > KEEPALIVE_MAX_BYTES || typeof fetch !== "function") return false;
-  void fetch(`${API_BASE_URL}/api/v1/attempts/${attemptId}/draft`, {
+function draftUrl(attemptId: string) {
+  return `${API_BASE_URL}/api/v1/attempts/${attemptId}/draft`;
+}
+
+function keepaliveInit(body: string): RequestInit {
+  return {
     method: "PUT",
     body,
     keepalive: true,
     credentials: "include",
     headers: { "content-type": "application/json" },
-  }).catch(() => {
+  };
+}
+
+/**
+ * PUT a draft. With `keepalive` the request is made with fetch so it is not
+ * cancelled when the page unloads; failures are shaped like axios errors so
+ * the caller handles both paths the same way.
+ */
+async function putDraft(
+  attemptId: string,
+  payload: ReturnType<typeof draftPayload>,
+  keepalive: boolean,
+): Promise<{ data: { applied?: boolean; conflict?: boolean; revision?: number; timeRemainingSeconds?: number } | null }> {
+  const body = keepalive ? JSON.stringify(payload) : "";
+  if (!keepalive || body.length > KEEPALIVE_MAX_BYTES || typeof fetch !== "function") {
+    return api.put(`/api/v1/attempts/${attemptId}/draft`, payload, { timeout: ATTEMPT_REQUEST_TIMEOUT_MS });
+  }
+  const timeout = typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
+    ? AbortSignal.timeout(ATTEMPT_REQUEST_TIMEOUT_MS)
+    : undefined;
+  const res = await fetch(draftUrl(attemptId), { ...keepaliveInit(body), signal: timeout });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw { response: { status: res.status, data } };
+  return { data };
+}
+
+/** Fire-and-forget draft save that survives the page unloading. */
+export function sendDraftKeepalive(attemptId: string, clientSequence: number, baseRevision: number) {
+  const body = JSON.stringify(draftPayload(clientSequence, baseRevision));
+  if (body.length > KEEPALIVE_MAX_BYTES || typeof fetch !== "function") return false;
+  void fetch(draftUrl(attemptId), keepaliveInit(body)).catch(() => {
     // The page is gone; the answers are still in local storage for next time.
   });
   return true;

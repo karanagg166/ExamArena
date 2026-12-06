@@ -78,8 +78,12 @@ describe("useDraftAutosave", () => {
   });
 
   describe("leaving the page", () => {
-    const fetchMock = vi.fn(() => Promise.resolve(new Response(null)));
-    beforeEach(() => vi.stubGlobal("fetch", fetchMock));
+    const fetchMock = vi.fn((..._args: unknown[]) => Promise.resolve(new Response(null)));
+    beforeEach(() => {
+      fetchMock.mockReset();
+      fetchMock.mockImplementation(() => Promise.resolve(new Response(null)));
+      vi.stubGlobal("fetch", fetchMock);
+    });
     afterEach(() => vi.unstubAllGlobals());
 
     function editAnswer() {
@@ -88,19 +92,65 @@ describe("useDraftAutosave", () => {
       });
     }
 
-    it("saves at once when the tab is hidden instead of waiting for the debounce", async () => {
-      vi.mocked(api.put).mockResolvedValue({ data: { applied: true, revision: 1 } });
-      setup();
-      editAnswer();
+    function hideTab() {
       Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+      document.dispatchEvent(new Event("visibilitychange"));
+      Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+    }
+
+    it("saves at once, with a keepalive request, when the tab is hidden", async () => {
+      fetchMock.mockResolvedValueOnce(
+        new Response(JSON.stringify({ applied: true, conflict: false, revision: 1 }), { status: 200 }),
+      );
+      const { result } = setup();
+      editAnswer();
       await act(async () => {
-        document.dispatchEvent(new Event("visibilitychange"));
+        hideTab();
         await vi.advanceTimersByTimeAsync(0);
       });
-      Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
 
-      expect(api.put).toHaveBeenCalledTimes(1);
-      expect(vi.mocked(api.put).mock.calls[0][2]).toMatchObject({ timeout: 30_000 });
+      expect(api.put).not.toHaveBeenCalled();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+      expect(url).toBe("http://api.test/api/v1/attempts/att1/draft");
+      expect(init).toMatchObject({ method: "PUT", keepalive: true, credentials: "include" });
+      // The response is still handled if the tab comes back.
+      expect(result.current.draftStatus).toBe("saved");
+      expect(useAttemptStore.getState().draftRevision).toBe(1);
+    });
+
+    it("still gets the last answers out when closing the tab (hidden, then pagehide)", async () => {
+      // Closing a tab fires visibilitychange before pagehide. The hidden-tab
+      // save used to be a plain XHR that the unload cancels, and pagehide then
+      // skipped its keepalive because that save was "in flight".
+      fetchMock.mockImplementation(() => new Promise<Response>(() => {}));
+      setup();
+      editAnswer();
+      act(() => {
+        hideTab();
+        window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
+      });
+
+      expect(api.put).not.toHaveBeenCalled();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+      expect(init).toMatchObject({ keepalive: true });
+      expect(JSON.parse(String(init.body)).answers).toEqual([
+        expect.objectContaining({ questionId: "q1", textAnswer: "last words" }),
+      ]);
+    });
+
+    it("maps a keepalive save's closed-attempt error like an axios one", async () => {
+      fetchMock.mockResolvedValueOnce(
+        new Response(JSON.stringify({ detail: "Exam time has expired" }), { status: 400 }),
+      );
+      const { onAttemptClosed } = setup();
+      editAnswer();
+      await act(async () => {
+        hideTab();
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(onAttemptClosed).toHaveBeenCalledTimes(1);
     });
 
     it("sends unsaved answers with a keepalive request on pagehide", () => {
