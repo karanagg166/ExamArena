@@ -2,6 +2,7 @@ import { api } from "@/lib/axios";
 import type {
   ClassLeaderboard,
   ClassResults,
+  ExamQuestionAnalytics,
   StudentResults,
   TeacherResultsOverview,
 } from "@/types/analytics";
@@ -34,4 +35,10 @@ export async function fetchStudentResults(studentId: string, limit = 50): Promis
 export async function fetchMyStudentResults(): Promise<StudentResults> {
   const me = await api.get<{ id: string }>("/api/v1/students/me");
   return fetchStudentResults(me.data.id);
+}
+
+export async function fetchExamQuestionAnalytics(examId: string): Promise<ExamQuestionAnalytics> {
+  return (
+    await api.get<ExamQuestionAnalytics>(`/api/v1/exams/${encodeURIComponent(examId)}/question-analytics`)
+  ).data;
 }

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 from app.attempts.schemas import ExamScoreboardItem
 
@@ -207,3 +207,39 @@ class ExamAnalyticsDetailResponse(BaseModel):
     offset: int
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class QuestionOptionPick(BaseModel):
+    """How often one option was chosen across finished attempts."""
+
+    optionId: str
+    text: str
+    isCorrect: bool
+    pickedCount: int
+
+
+class QuestionAnalyticsItem(BaseModel):
+    """Item analysis for one question over the exam's finished attempts."""
+
+    questionId: str
+    questionNumber: int
+    text: str
+    questionType: str
+    marks: float
+    answeredCount: int
+    skippedCount: int
+    correctCount: int
+    partialCount: int
+    pendingCount: int
+    # Share of answered responses that were fully correct; None until graded.
+    correctRate: float | None
+    # Mean score as a percentage of the question's marks; skipped counts as 0,
+    # ungraded answers are left out. None when nothing is graded yet.
+    averageScorePercent: float | None
+    options: list[QuestionOptionPick]
+
+
+class ExamQuestionAnalyticsResponse(BaseModel):
+    examId: str
+    finishedAttempts: int
+    questions: list[QuestionAnalyticsItem]

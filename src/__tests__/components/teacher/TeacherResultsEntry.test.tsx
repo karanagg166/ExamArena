@@ -11,7 +11,9 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/axios", () => ({ api: { get: vi.fn() } }));
 it("links a submitted student's results row directly to their attempt review", async () => {
   vi.mocked(api.get).mockImplementation(async (url) => ({
-    data: url.endsWith("/results")
+    data: url.endsWith("/question-analytics")
+      ? { examId: "exam1", finishedAttempts: 1, questions: [] }
+      : url.endsWith("/results")
       ? [
           {
             rank: 1,

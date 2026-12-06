@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/loading";
 import { BulkGradingCard } from "@/components/teacher/grading/BulkGradingCard";
 import { ResultsExportButtons } from "@/components/exam/ResultsExportButtons";
+import { QuestionBreakdown } from "@/components/exam/QuestionBreakdown";
 import { api } from "@/lib/axios";
 import type { Exam } from "@/types";
 
@@ -347,6 +348,8 @@ export default function ExamResultsLeaderboardPage() {
             </div>
           </div>
         )}
+
+        {examId && <QuestionBreakdown examId={examId} />}
       </div>
     </div>
   );
