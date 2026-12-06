@@ -78,7 +78,7 @@ describe("useDraftAutosave", () => {
   });
 
   describe("leaving the page", () => {
-    const fetchMock = vi.fn((..._args: unknown[]) => Promise.resolve(new Response(null)));
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(() => Promise.resolve(new Response(null)));
     beforeEach(() => {
       fetchMock.mockReset();
       fetchMock.mockImplementation(() => Promise.resolve(new Response(null)));
