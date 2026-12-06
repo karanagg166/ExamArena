@@ -42,6 +42,9 @@ The primary goal of Exam Arena is to provide a robust, scalable system that allo
 ### 4. Reporting & Analytics
 - [x] Analytics dashboard for students to view their performance.
 - [x] Dashboard for teachers to monitor aggregate class performance.
+- [x] Question-by-question breakdown per exam: answered/skipped, correct rate, mean score, most-picked wrong answer.
+- [x] Student result review with written answers, teacher feedback and All / Mistakes / Not answered filters.
+- [x] Exam screen keyboard shortcuts: A-H choose an option, arrow keys move, R marks for review.
 - [x] **Result Exporting:** Teachers can export exam results to Excel and PDF (DOCX not implemented).
 
 ### 5. Multi-Tenant Architecture
