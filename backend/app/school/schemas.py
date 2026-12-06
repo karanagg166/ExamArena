@@ -74,5 +74,7 @@ class SchoolFilterParams(BaseModel):
     pincode: str | None = None
     school_code: str | None = None
     school_type: SchoolType | None = None
-    email: EmailStr | None = None
+    # A substring filter ("@school.edu"), not an address: EmailStr turned
+    # ?email=partial into an unhandled ValidationError (500).
+    email: str | None = None
     website: str | None = None
