@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type ExamShortcut =
   | { type: "next" }
@@ -72,4 +72,32 @@ export function useExamShortcuts(enabled: boolean, optionCount: number, handlers
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [enabled, optionCount]);
+}
+
+const SHORTCUTS_OFF_KEY = "examArena.examShortcutsOff";
+
+/**
+ * Whether the student wants the single-key shortcuts. WCAG 2.1.4 requires
+ * letter shortcuts that act page-wide to be switchable off: speech-input
+ * users dictate letters, and screen readers in forms mode pass them through.
+ * The choice is remembered on this device.
+ */
+export function useShortcutPreference(): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(() => {
+    try {
+      return window.localStorage.getItem(SHORTCUTS_OFF_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  });
+  const update = useCallback((next: boolean) => {
+    setOn(next);
+    try {
+      if (next) window.localStorage.removeItem(SHORTCUTS_OFF_KEY);
+      else window.localStorage.setItem(SHORTCUTS_OFF_KEY, "1");
+    } catch {
+      // Private mode: the choice lasts for this page only.
+    }
+  }, []);
+  return [on, update];
 }

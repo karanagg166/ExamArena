@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Flag } from 'lucide-react';
 import { useAttemptEngine } from '@/hooks/useAttemptEngine';
-import { useExamShortcuts } from '@/hooks/useExamShortcuts';
+import { useExamShortcuts, useShortcutPreference } from '@/hooks/useExamShortcuts';
 import { Question } from '@/types/question';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -90,7 +90,8 @@ export const AttemptQuestion = ({
   const options = question.options || [];
   const isChoice = ['MULTIPLE_CHOICE', 'MULTIPLE_SELECT', 'TRUE_FALSE'].includes(question.questionType);
 
-  useExamShortcuts(shortcutsEnabled, isChoice ? options.length : 0, {
+  const [shortcutsOn, setShortcutsOn] = useShortcutPreference();
+  useExamShortcuts(shortcutsEnabled && shortcutsOn, isChoice ? options.length : 0, {
     next: () => onNext?.(),
     prev: () => onPrev?.(),
     option: (index) => {
@@ -216,13 +217,26 @@ export const AttemptQuestion = ({
           Clear response
         </Button>
         {shortcutsEnabled && (
-          <p className="hidden w-full text-xs text-muted-foreground md:block">
-            Keyboard: {isChoice && options.length > 0 && (
-              <>
-                <kbd className="font-mono">A</kbd>–<kbd className="font-mono">{String.fromCharCode(64 + Math.min(options.length, 26))}</kbd> choose ·{' '}
-              </>
+          <p className="w-full text-xs text-muted-foreground">
+            {shortcutsOn ? (
+              <span className="hidden md:inline">
+                Keyboard: {isChoice && options.length > 0 && (
+                  <>
+                    <kbd className="font-mono">A</kbd>–<kbd className="font-mono">{String.fromCharCode(64 + Math.min(options.length, 26))}</kbd> choose ·{' '}
+                  </>
+                )}
+                <kbd className="font-mono">←</kbd> <kbd className="font-mono">→</kbd> move · <kbd className="font-mono">R</kbd> mark for review ·{' '}
+              </span>
+            ) : (
+              <span>Keyboard shortcuts are off. </span>
             )}
-            <kbd className="font-mono">←</kbd> <kbd className="font-mono">→</kbd> move · <kbd className="font-mono">R</kbd> mark for review
+            <button
+              type="button"
+              onClick={() => setShortcutsOn(!shortcutsOn)}
+              className="font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {shortcutsOn ? 'Turn off shortcuts' : 'Turn on shortcuts'}
+            </button>
           </p>
         )}
       </footer>

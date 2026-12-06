@@ -37,6 +37,7 @@ function renderQuestion(props: Partial<React.ComponentProps<typeof AttemptQuesti
 describe("AttemptQuestion keyboard shortcuts", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     vi.mocked(attemptEngine.useAttemptEngine).mockReturnValue(
       engine as unknown as ReturnType<typeof attemptEngine.useAttemptEngine>,
     );
@@ -69,5 +70,20 @@ describe("AttemptQuestion keyboard shortcuts", () => {
     expect(engine.updateAnswer).not.toHaveBeenCalled();
     expect(onNext).not.toHaveBeenCalled();
     expect(screen.queryByText(/Keyboard:/)).toBeNull();
+  });
+
+  it("lets the student turn the single-key shortcuts off, and remembers it (WCAG 2.1.4)", () => {
+    const { onNext } = renderQuestion();
+    fireEvent.click(screen.getByRole("button", { name: "Turn off shortcuts" }));
+    fireEvent.keyDown(window, { key: "a" });
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(engine.updateAnswer).not.toHaveBeenCalled();
+    expect(onNext).not.toHaveBeenCalled();
+    expect(screen.getByText(/Keyboard shortcuts are off/)).toBeInTheDocument();
+    expect(window.localStorage.getItem("examArena.examShortcutsOff")).toBe("1");
+
+    fireEvent.click(screen.getByRole("button", { name: "Turn on shortcuts" }));
+    fireEvent.keyDown(window, { key: "a" });
+    expect(engine.updateAnswer).toHaveBeenCalledWith("q1", undefined, [{ optionId: "o1" }]);
   });
 });
