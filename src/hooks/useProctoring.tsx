@@ -246,13 +246,17 @@ export const useProctoring = ({
             document.removeEventListener("paste", handleClipboard)
             document.removeEventListener("drop", handleDrop)
             window.removeEventListener("blur", handleWindowBlur)
-
-            // Exit fullscreen when exam done
-            if (document.fullscreenElement) {
-                document.exitFullscreen().catch(() => {})
-            }
+            // Fullscreen is NOT left here: this cleanup also runs when the
+            // page pauses proctoring for a submit that may still fail.
         }
     }, [enabled])
+
+    // Leave fullscreen only when the exam screen goes away.
+    useEffect(() => () => {
+        if (typeof document !== "undefined" && document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {})
+        }
+    }, [])
 
     return {
         isFullscreen,
