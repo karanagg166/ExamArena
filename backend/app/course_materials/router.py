@@ -18,6 +18,7 @@ from fastapi import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.guardrails.quota import enforce_ai_request_quota
 from app.api.deps import get_current_user
 from app.core.database import get_db
 from app.core.models import (
@@ -320,6 +321,7 @@ async def answer_course_materials(
     school_id = await resolve_user_search_school_id(
         current_user, requested_class_id=body.class_id, session=db
     )
+    await enforce_ai_request_quota(current_user.id)
     result = await service.answer_question(
         session=db,
         school_id=school_id,
