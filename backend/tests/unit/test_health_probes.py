@@ -57,3 +57,40 @@ async def test_health_readiness_fails_when_db_down():
             assert data["status"] == "unready"
             assert data["database"] == "disconnected"
             assert any("DATABASE_UNAVAILABLE" in err or "DB connection timeout" in err for err in data["errors"])
+
+
+@pytest.mark.asyncio
+async def test_vercel_initializes_redis_once_during_requests(monkeypatch):
+    import asyncio
+
+    from app.core import redis
+    from app.main import lifespan
+
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setattr(app.state, "draining", False, raising=False)
+    monkeypatch.setattr(redis, "redis_client", None)
+    client = AsyncMock()
+    client.ping.return_value = True
+
+    async def connect():
+        await asyncio.sleep(0)
+        redis.redis_client = client
+
+    with patch("app.main.connect_redis", side_effect=connect) as connect_mock:
+        async with lifespan(app):
+            connect_mock.assert_not_awaited()
+            async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
+                responses = await asyncio.gather(http.get("/api/health/ready"), http.get("/ready"))
+            assert all(response.json()["redis"] == "connected" for response in responses)
+            connect_mock.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_direct_deployment_identifies_build_without_inventing_git_revision(monkeypatch):
+    monkeypatch.setenv("VERCEL_GIT_COMMIT_SHA", "")
+    monkeypatch.delenv("GIT_COMMIT", raising=False)
+    monkeypatch.setenv("VERCEL_DEPLOYMENT_ID", "dpl_test")
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
+        response = await http.get("/api/health")
+    assert response.json()["git_commit"] is None
+    assert response.json()["deployment_id"] == "dpl_test"

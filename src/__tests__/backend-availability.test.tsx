@@ -38,32 +38,35 @@ describe("ExamArena BackendAvailabilityProvider & Banner", () => {
     vi.useRealTimers();
   });
 
-  it("transitions to ready when /api/health/ready responds with 200 connected", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        status: "ready",
-        database: "connected",
-        redis: "connected",
-      }),
-    });
-    global.fetch = fetchMock;
+  it.each(["connected", "degraded", "unresponsive", "not_configured"])(
+    "keeps exams accessible when the API is ready and Redis is %s",
+    async (redis) => {
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          status: "ready",
+          database: "connected",
+          redis,
+        }),
+      });
+      global.fetch = fetchMock;
 
-    render(
-      <BackendAvailabilityProvider>
-        <TestConsumer />
-        <BackendStatusBanner />
-      </BackendAvailabilityProvider>
-    );
+      render(
+        <BackendAvailabilityProvider>
+          <TestConsumer />
+          <BackendStatusBanner />
+        </BackendAvailabilityProvider>
+      );
 
-    await act(async () => {
-      await Promise.resolve();
-    });
+      await act(async () => {
+        await Promise.resolve();
+      });
 
-    expect(screen.getByTestId("status").textContent).toBe("ready");
-    expect(screen.getByTestId("ready").textContent).toBe("true");
-  });
+      expect(screen.getByTestId("status").textContent).toBe("ready");
+      expect(screen.getByTestId("ready").textContent).toBe("true");
+    },
+  );
 
   it("transitions to waking when backend is warming from cold start", async () => {
     let resolveReady: (value: unknown) => void;

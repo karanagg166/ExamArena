@@ -21,7 +21,7 @@ export interface BackendAvailabilityContextType {
   isDegraded: boolean;
   isOffline: boolean;
   databaseStatus: "checking" | "connected" | "disconnected";
-  redisStatus: "checking" | "connected" | "disconnected" | "not_configured";
+  redisStatus: "checking" | "connected" | "disconnected" | "not_configured" | "in_memory" | "degraded" | "unresponsive";
   elapsedSeconds: number;
   retryCount: number;
   lastChecked: number | null;
@@ -58,7 +58,7 @@ function calculateBackoffDelay(attempt: number): number {
 export function BackendAvailabilityProvider({ children }: { children: ReactNode }) {
   const [status, setStatusState] = useState<BackendStatus>("checking");
   const [databaseStatus, setDatabaseStatus] = useState<"checking" | "connected" | "disconnected">("checking");
-  const [redisStatus, setRedisStatus] = useState<"checking" | "connected" | "disconnected" | "not_configured">("checking");
+  const [redisStatus, setRedisStatus] = useState<BackendAvailabilityContextType["redisStatus"]>("checking");
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
   const [retryCount, setRetryCountState] = useState<number>(0);
   const [lastChecked, setLastChecked] = useState<number | null>(null);
@@ -211,18 +211,19 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
 
         const data = await res.json().catch(() => ({}));
         const isDbConnected = data?.database === "connected";
-        const isRedisOk =
+        const cacheAllowsAccess =
           data?.redis === "connected" ||
           data?.redis === "not_configured" ||
           data?.redis === "in_memory" ||
-          data?.redis === "degraded";
+          data?.redis === "degraded" ||
+          (data?.status === "ready" && data?.redis === "unresponsive");
 
         if (isMountedRef.current) {
           setDatabaseStatus(isDbConnected ? "connected" : "disconnected");
           setRedisStatus(data?.redis || "checking");
         }
 
-        if (res.ok && isDbConnected && isRedisOk) {
+        if (res.ok && isDbConnected && cacheAllowsAccess) {
           if (isMountedRef.current) {
             onBecameReady();
           }

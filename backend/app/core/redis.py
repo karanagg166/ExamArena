@@ -1,3 +1,5 @@
+import asyncio
+import errno
 import logging
 from typing import Any
 
@@ -21,9 +23,18 @@ class UpstashRedisRESTClient:
 
     async def _execute(self, payload: list[Any]) -> Any:
         try:
-            response = await self.client.post(
-                self.url, json=payload, headers=self.headers
-            )
+            try:
+                response = await self.client.post(
+                    self.url, json=payload, headers=self.headers
+                )
+            except OSError as exc:
+                # A serverless cold start can transiently return EBUSY. Never replay writes.
+                if payload != ["PING"] or exc.errno != errno.EBUSY:
+                    raise
+                await asyncio.sleep(0.05)
+                response = await self.client.post(
+                    self.url, json=payload, headers=self.headers
+                )
             response.raise_for_status()
             data = response.json()
             if "error" in data:
@@ -31,7 +42,7 @@ class UpstashRedisRESTClient:
             return data.get("result")
         except Exception as e:
             logger.error(f"Upstash execution error: {e}")
-            raise e
+            raise
 
     async def get(self, key: str) -> str | None:
         return await self._execute(["GET", key])

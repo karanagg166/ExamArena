@@ -107,3 +107,25 @@ def test_get_redis_uninitialized():
             get_redis()
     finally:
         redis_module.redis_client = old_client
+
+
+@pytest.mark.asyncio
+async def test_upstash_retries_busy_ping_once_without_replaying_writes():
+    import errno
+
+    client = UpstashRedisRESTClient("https://fake-upstash.io", "fake-token")
+    busy = OSError(errno.EBUSY, "Device or resource busy")
+    pong = httpx.Response(200, json={"result": "PONG"}, request=httpx.Request("POST", client.url))
+    try:
+        with patch.object(client.client, "post", side_effect=[busy, pong]) as post:
+            assert await client.ping() is True
+            assert post.await_count == 2
+        with patch.object(client.client, "post", side_effect=busy) as post:
+            with pytest.raises(OSError):
+                await client.set("key", "value", nx=True)
+            assert post.await_count == 1
+            with pytest.raises(OSError):
+                await client.ping()
+            assert post.await_count == 3
+    finally:
+        await client.aclose()

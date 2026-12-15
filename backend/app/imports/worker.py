@@ -1,5 +1,6 @@
 """Worker settings and ARQ job definitions for question paper and answer key imports."""
 
+import asyncio
 import logging
 import urllib.parse
 from typing import Any
@@ -13,6 +14,7 @@ from app.imports.service import process_question_import
 
 logger = logging.getLogger(__name__)
 
+WORKER_PROBE_TIMEOUT_SECONDS = 2.0
 WORKER_HEARTBEAT_KEY = "arq:worker:heartbeat"
 
 
@@ -145,35 +147,37 @@ async def check_worker_availability() -> dict[str, Any]:
     try:
         from arq import create_pool
 
-        pool = await create_pool(get_redis_settings())
-        try:
-            health = await pool.get("arq:queue:health-check")
-            heartbeat = await pool.get(WORKER_HEARTBEAT_KEY)
-            is_alive = bool(health or heartbeat)
-            return {
-                "service": settings.WORKER_SERVICE_NAME,
-                "queue": "arq:queue",
-                "redis_configured": True,
-                "redis_connected": True,
-                "worker_available": is_alive,
-                "health_check": health.decode() if isinstance(health, bytes) else health,
-                "heartbeat": heartbeat.decode() if isinstance(heartbeat, bytes) else heartbeat,
-                "detail": (
-                    "Worker is active and consuming jobs."
-                    if is_alive
-                    else "Redis reachable, but no active ARQ worker detected."
-                ),
-            }
-        finally:
-            await pool.aclose()
-    except Exception as e:
+        async with asyncio.timeout(WORKER_PROBE_TIMEOUT_SECONDS):
+            pool = await create_pool(get_redis_settings())
+            try:
+                health = await pool.get("arq:queue:health-check")
+                heartbeat = await pool.get(WORKER_HEARTBEAT_KEY)
+                is_alive = bool(health or heartbeat)
+                return {
+                    "service": settings.WORKER_SERVICE_NAME,
+                    "queue": "arq:queue",
+                    "redis_configured": True,
+                    "redis_connected": True,
+                    "worker_available": is_alive,
+                    "health_check": health.decode() if isinstance(health, bytes) else health,
+                    "heartbeat": heartbeat.decode() if isinstance(heartbeat, bytes) else heartbeat,
+                    "detail": (
+                        "Worker is active and consuming jobs."
+                        if is_alive
+                        else "Redis reachable, but no active ARQ worker detected."
+                    ),
+                }
+            finally:
+                await pool.aclose()
+    except Exception as exc:
+        logger.warning("Worker Redis probe failed (%s)", type(exc).__name__)
         return {
             "service": settings.WORKER_SERVICE_NAME,
             "queue": "arq:queue",
             "redis_configured": True,
             "redis_connected": False,
             "worker_available": False,
-            "detail": f"Failed to connect to Redis: {str(e)}",
+            "detail": "Failed to connect to Redis.",
         }
 
 

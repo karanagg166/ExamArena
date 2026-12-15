@@ -7,6 +7,7 @@ from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.api.router import api_router
 from app.core import database as db
@@ -63,16 +64,18 @@ async def lifespan(app: FastAPI):
     else:
         logger.info("Running on Vercel serverless environment; skipping startup DDL migrations.")
 
-    try:
-        await asyncio.wait_for(connect_redis(), timeout=4.0)
-    except Exception as exc:
-        logger.warning("Redis initialization timed out or failed: %s", exc)
+    if os.getenv("VERCEL"):
+        # The serverless lifespan can run before outbound sockets are available.
+        app.state.redis_init_lock = asyncio.Lock()
+    else:
+        await initialize_redis()
 
     yield
 
     # Uvicorn has already stopped accepting and drained in-flight requests
     # (--timeout-graceful-shutdown); report not-ready while resources close.
     app.state.draining = True
+    app.state.redis_init_lock = None
     if not os.getenv("VERCEL"):
         try:
             await db.close_db()
@@ -85,6 +88,31 @@ async def lifespan(app: FastAPI):
         logger.info("🔌 Database and Redis disconnected")
 
 
+async def initialize_redis() -> None:
+    try:
+        await asyncio.wait_for(connect_redis(), timeout=4.0)
+    except Exception as exc:
+        logger.warning("Redis initialization failed (%s)", type(exc).__name__)
+
+
+class RedisStartupMiddleware:
+    """Initialize the shared client before idempotency and authentication run."""
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] in ("http", "websocket"):
+            state = scope["app"].state
+            lock = getattr(state, "redis_init_lock", None)
+            if lock is not None:
+                async with lock:
+                    if state.redis_init_lock is lock:
+                        await initialize_redis()
+                        state.redis_init_lock = None
+        await self.app(scope, receive, send)
+
+
 app = FastAPI(
     title="ExamArena API",
     description="Backend API for ExamArena",
@@ -94,6 +122,7 @@ app = FastAPI(
 
 # Innermost first: idempotency replays still get request ids and CORS headers.
 app.add_middleware(IdempotencyMiddleware)
+app.add_middleware(RedisStartupMiddleware)
 app.add_middleware(RequestCorrelationAndLoggingMiddleware)
 
 # CORS Middleware
@@ -149,7 +178,8 @@ async def health_live():
         "status": "ok",
         "service": "exam-arena-api",
         "environment": settings.ENVIRONMENT,
-        "git_commit": os.getenv("VERCEL_GIT_COMMIT_SHA", os.getenv("GIT_COMMIT", "6af5a6b")),
+        "git_commit": os.getenv("VERCEL_GIT_COMMIT_SHA") or os.getenv("GIT_COMMIT") or None,
+        "deployment_id": os.getenv("VERCEL_DEPLOYMENT_ID"),
     }
 
 
@@ -197,14 +227,17 @@ async def health_ready():
     )
     if has_redis_cfg:
         try:
-            from app.core.redis import connect_redis, get_redis, redis_client
+            from app.core.redis import InMemoryRedisFallback, get_redis, redis_client
 
-            if redis_client is None:
-                await connect_redis()
-            r = get_redis()
             async with asyncio.timeout(2.0):
-                pong = await r.ping()
-                redis_status = "connected" if pong else "unresponsive"
+                if redis_client is None:
+                    await connect_redis()
+                r = get_redis()
+                if isinstance(r, InMemoryRedisFallback):
+                    redis_status = "degraded"
+                else:
+                    pong = await r.ping()
+                    redis_status = "connected" if pong else "unresponsive"
         except Exception as exc:
             print(f"[/health/ready][{req_id}] Redis check failed: {exc}")
             redis_status = "degraded"

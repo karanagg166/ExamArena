@@ -104,3 +104,24 @@ async def test_ready_alias_points_to_health_ready():
             data = response.json()
             assert data["status"] == "ready"
             assert data["database"] == "connected"
+
+
+@pytest.mark.asyncio
+async def test_ready_reports_degraded_when_configured_redis_falls_back_to_memory(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from app.core import redis
+
+    monkeypatch.setattr(redis.settings, "REDIS_URL", "redis://cache:6379")
+    monkeypatch.setattr(redis, "redis_client", redis.InMemoryRedisFallback())
+    with patch("app.core.database.get_session") as get_session:
+        session = AsyncMock()
+        session.execute.return_value = MagicMock()
+        session.execute.return_value.scalar.return_value = 1
+        get_session.return_value.__aenter__.return_value = session
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            response = await client.get("/api/health/ready")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "ready"
+    assert response.json()["redis"] == "degraded"

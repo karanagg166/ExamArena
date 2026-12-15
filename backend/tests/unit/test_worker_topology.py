@@ -160,3 +160,32 @@ async def test_duplicate_enqueue_is_reported_as_queued_not_failed():
     assert mode == "arq_worker"
     mark_failed.assert_not_called()
     mock_bg.add_task.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_worker_probe_redacts_connection_errors():
+    with patch("arq.create_pool", side_effect=ConnectionError("private.cache.example:1234")):
+        result = await check_worker_availability()
+    assert result["worker_available"] is False
+    assert result["redis_connected"] is False
+    assert "private.cache.example" not in str(result)
+
+
+@pytest.mark.asyncio
+async def test_worker_probe_times_out_and_closes_pool(monkeypatch):
+    import asyncio
+
+    from app.imports import worker
+
+    monkeypatch.setattr(worker, "WORKER_PROBE_TIMEOUT_SECONDS", 0.01)
+    pool = AsyncMock()
+
+    async def wait_for_cache(key):
+        await asyncio.Event().wait()
+
+    pool.get.side_effect = wait_for_cache
+    with patch("arq.create_pool", return_value=pool):
+        result = await asyncio.wait_for(check_worker_availability(), timeout=1)
+    assert result["worker_available"] is False
+    assert result["redis_connected"] is False
+    pool.aclose.assert_awaited_once()
