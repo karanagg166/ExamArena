@@ -23,6 +23,7 @@ export interface RubricCriterion {
 export interface MatchedAnswer {
   question_reference: string;
   question_text_snippet?: string | null;
+  selected_options?: string[];
   selected_option?: string | null;
   selected_option_text?: string | null;
   reference_answer?: string | null;
@@ -36,6 +37,7 @@ export interface MatchedAnswer {
   matched_question_number?: number | null;
   matched_question_text?: string | null;
   matched_question_type?: string | null;
+  matched_option_ids?: string[];
   matched_option_id?: string | null;
   match_confidence: number;
   match_reason?: string | null;

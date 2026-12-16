@@ -21,6 +21,7 @@ from app.ai.extraction import (
     DocumentSourceType,
     extract_document_content,
     extract_questions_from_document,
+    numbered_pdf,
 )
 from app.ai.schemas.question_paper import (
     ExtractedQuestion,
@@ -29,6 +30,7 @@ from app.ai.schemas.question_paper import (
 )
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
+from app.core.config import settings
 from app.core.models import (
     Exam,
     ExamSection,
@@ -151,6 +153,8 @@ async def process_question_import(
     import_id: str,
     cohere_client: CohereClient | None = None,
     generation: int | None = None,
+    *,
+    upload_bytes: bytes | None = None,
 ) -> None:
     """Asynchronous background worker job for parsing and extracting a question paper."""
     logger.info("Starting background processing for QuestionImport %s (gen: %s)", import_id, generation)
@@ -184,21 +188,21 @@ async def process_question_import(
     await crud.update_question_import_processing_start(import_id)
 
     try:
-        # 1. Fetch file from storage
-        storage = get_storage_provider()
-        file_key = record.storageKey or record.filePath
-        resource_type = resolve_storage_resource_type(
-            record.storageResourceType, record.fileType
-        )
-        file_bytes = await storage.get_file(file_key, resource_type=resource_type)
+        file_bytes = upload_bytes
+        if file_bytes is None:
+            storage = get_storage_provider()
+            file_key = record.storageKey or record.filePath
+            resource_type = resolve_storage_resource_type(
+                record.storageResourceType, record.fileType
+            )
+            file_bytes = await storage.get_file(file_key, resource_type=resource_type)
 
-        # 2. Extract document structure and text
-        extracted_doc = extract_document_content(
-            file_bytes,
-            record.fileType,
-            filename=record.originalFileName,
-        )
-
+        if settings.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS:
+            extracted_doc = await numbered_pdf.read_pdf(file_bytes, record.fileType)
+        else:
+            extracted_doc = extract_document_content(
+                file_bytes, record.fileType, filename=record.originalFileName
+            )
         source_type_map = {
             DocumentSourceType.PDF_TEXT: QuestionImportSourceType.PDF_TEXT,
             DocumentSourceType.PDF_SCANNED: QuestionImportSourceType.PDF_SCANNED,
@@ -209,11 +213,14 @@ async def process_question_import(
             extracted_doc.source_type, QuestionImportSourceType.UNKNOWN
         )
 
-        # 3. Call Cohere structured extraction
-        extracted_paper, metrics = await extract_questions_from_document(
-            extracted_doc,
-            cohere_client=cohere_client,
-        )
+        # 3. Extract a structured draft from the document
+        if settings.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS:
+            extracted_paper = numbered_pdf.parse_paper(extracted_doc.text)
+        else:
+            extracted_paper, _ = await extract_questions_from_document(
+                extracted_doc,
+                cohere_client=cohere_client,
+            )
 
         if not extracted_paper.questions:
             raise DocumentExtractionError(

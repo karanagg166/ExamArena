@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     ANSWER_KEY_IMPORT_MAX_RETRIES: int = 3
     ANSWER_KEY_IMPORT_TIMEOUT_SECONDS: float = 60.0
     ALLOW_IN_PROCESS_IMPORT_FALLBACK: bool = False
+    NEXT_PUBLIC_NUMBERED_PDF_IMPORTS: bool = False
     COHERE_STUB_MODE: bool = False
     WORKER_SERVICE_NAME: str = "exam-arena-worker"
 

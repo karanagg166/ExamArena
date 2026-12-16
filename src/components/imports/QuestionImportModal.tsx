@@ -14,6 +14,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/axios";
+import ImportDialog from "./ImportDialog";
 import { getErrorMessage } from "@/lib/error";
 import type {
   ExtractedQuestion,
@@ -30,12 +31,9 @@ interface QuestionImportModalProps {
 
 type ModalStep = "UPLOAD" | "PROCESSING" | "REVIEW" | "SUCCESS";
 
-const MAX_FILE_SIZE_MB = 15;
-const ALLOWED_MIME_TYPES = [
-  "application/pdf",
-  "image/png",
-  "image/jpeg",
-];
+const numberedPdf = process.env.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS === "true";
+const MAX_FILE_SIZE_MB = numberedPdf ? 3 : 15;
+const ALLOWED_MIME_TYPES = ["application/pdf", "image/png", "image/jpeg"];
 
 export function QuestionImportModal({
   isOpen,
@@ -98,6 +96,10 @@ export function QuestionImportModal({
     }
 
     // Type limit
+    if (numberedPdf && (file.type !== "application/pdf" || !/\.pdf$/i.test(file.name))) {
+      setUploadError("Choose a PDF with selectable text. Scans and photos are unsupported.");
+      return;
+    }
     const isAllowedType = ALLOWED_MIME_TYPES.includes(file.type);
     const hasAllowedExt = /\.(pdf|png|jpg|jpeg)$/i.test(file.name);
     if (!isAllowedType && !hasAllowedExt) {
@@ -263,7 +265,7 @@ export function QuestionImportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 animate-fade-in">
+    <ImportDialog label="Import question paper" busy={step === "PROCESSING" || isConfirming} onClose={onClose}>
       <div
         className={`w-full bg-card border border-[var(--border-subtle)] rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all ${
           step === "REVIEW" ? "max-w-4xl max-h-[90vh]" : "max-w-xl max-h-[85vh]"
@@ -288,14 +290,14 @@ export function QuestionImportModal({
               <p className="text-xs text-[var(--text-muted)]">
                 {step === "REVIEW"
                   ? "Edit question prompts, types, and marks before creating them in ExamArena."
-                  : "Upload a PDF or image paper to extract questions into draft data."}
+                  : numberedPdf ? "Review numbered questions before adding them to your exam." : "Upload a PDF or image paper to extract questions into draft data."}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            disabled={isConfirming}
+            disabled={step === "PROCESSING" || isConfirming}
             className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-[var(--surface-2)] transition-colors"
           >
             <X className="w-5 h-5" />
@@ -351,7 +353,7 @@ export function QuestionImportModal({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                  accept={numberedPdf ? ".pdf,application/pdf" : ".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"}
                   className="hidden"
                   onChange={(e) => handleFileChange(e.target.files?.[0])}
                 />
@@ -375,21 +377,30 @@ export function QuestionImportModal({
                       Click to upload or drag & drop paper
                     </p>
                     <p className="text-xs text-[var(--text-dimmed)]">
-                      Supports PDF, PNG, JPG, or JPEG (up to {MAX_FILE_SIZE_MB}MB)
+                      {numberedPdf ? "Text PDF only · 3 MB · 12 pages · 100 questions" : "PDF, PNG or JPEG up to 15 MB"}
                     </p>
                   </div>
                 )}
               </div>
 
-              {/* Upload Tips */}
-              <div className="p-4 rounded-xl bg-[var(--surface-2)]/50 border border-[var(--border-subtle)] space-y-1 text-xs text-[var(--text-muted)]">
-                <p className="font-semibold text-muted-foreground">Phase 1 AI Import Guidelines:</p>
+              {numberedPdf && (
+                <div className="rounded-lg border p-3 text-sm">
+                  <p>Number each question from 1. Put each option on a separate line starting with A. or B. End the question with [2 marks] to set its score.</p>
+                  <a className="mt-2 inline-block font-medium underline" href="/samples/questions.pdf" download>
+                    Download a sample question paper
+                  </a>
+                </div>
+              )}
+              {!numberedPdf && (
+                <div className="p-4 rounded-xl bg-[var(--surface-2)]/50 border border-[var(--border-subtle)] space-y-1 text-xs text-[var(--text-muted)]">
+                <p className="font-semibold text-muted-foreground">Before uploading</p>
                 <ul className="list-disc list-inside space-y-0.5 text-xs">
                   <li>Digital PDFs with selectable text yield the best extraction accuracy.</li>
                   <li>Questions will be parsed into editable drafts for your explicit review.</li>
                   <li>Answer keys are not guessed; you have final editorial control.</li>
                 </ul>
               </div>
+              )}
 
               <div className="flex justify-end gap-3 pt-2">
                 <Button variant="ghost" onClick={onClose}>
@@ -419,7 +430,7 @@ export function QuestionImportModal({
                   Analyzing Question Paper...
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">
-                  ExamArena is extracting questions, options, marks, and sections via Cohere. This typically takes 5–15 seconds.
+                  {numberedPdf ? "Reading the PDF and preparing your draft." : "Extracting questions, options, marks and sections with Cohere."}
                 </p>
               </div>
             </div>
@@ -456,6 +467,6 @@ export function QuestionImportModal({
           )}
         </div>
       </div>
-    </div>
+    </ImportDialog>
   );
 }

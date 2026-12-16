@@ -256,6 +256,7 @@ async def health_ready():
             "service": "exam-arena-api",
             "database": db_status,
             "redis": redis_status,
+            "import_mode": "numbered_pdf" if settings.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS else "worker",
             "request_id": req_id,
             "environment": settings.ENVIRONMENT,
             "errors": errors if errors else None,

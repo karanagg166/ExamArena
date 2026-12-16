@@ -15,6 +15,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/axios";
+import ImportDialog from "./ImportDialog";
 import { getErrorMessage } from "@/lib/error";
 import type {
   AnswerKeyImport,
@@ -33,12 +34,9 @@ interface AnswerKeyImportModalProps {
 
 type ModalStep = "UPLOAD" | "PROCESSING" | "REVIEW" | "SUCCESS";
 
-const MAX_FILE_SIZE_MB = 15;
-const ALLOWED_MIME_TYPES = [
-  "application/pdf",
-  "image/png",
-  "image/jpeg",
-];
+const numberedPdf = process.env.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS === "true";
+const MAX_FILE_SIZE_MB = numberedPdf ? 3 : 15;
+const ALLOWED_MIME_TYPES = ["application/pdf", "image/png", "image/jpeg"];
 
 export function AnswerKeyImportModal({
   isOpen,
@@ -99,6 +97,10 @@ export function AnswerKeyImportModal({
       return;
     }
 
+    if (numberedPdf && (file.type !== "application/pdf" || !/\.pdf$/i.test(file.name))) {
+      setUploadError("Choose a PDF with selectable text. Scans and photos are unsupported.");
+      return;
+    }
     const isAllowedType = ALLOWED_MIME_TYPES.includes(file.type);
     const hasAllowedExt = /\.(pdf|png|jpg|jpeg)$/i.test(file.name);
 
@@ -277,7 +279,7 @@ export function AnswerKeyImportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
+    <ImportDialog label="Import answer key" busy={step === "PROCESSING" || isConfirming} onClose={onClose}>
       <div
         className={`relative w-full bg-card border border-border rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 flex flex-col ${
           step === "REVIEW" ? "max-w-4xl max-h-[90vh]" : "max-w-xl"
@@ -294,7 +296,7 @@ export function AnswerKeyImportModal({
                 Import Answer Key & Rubric
               </h3>
               <p className="text-xs text-muted-foreground">
-                AI extraction & deterministic question mapping
+                {numberedPdf ? "Match numbered answers to exam questions" : "Extract and match answers to exam questions"}
               </p>
             </div>
           </div>
@@ -329,7 +331,7 @@ export function AnswerKeyImportModal({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".pdf,.png,.jpg,.jpeg"
+                  accept={numberedPdf ? ".pdf,application/pdf" : ".pdf,.png,.jpg,.jpeg"}
                   className="hidden"
                   onChange={(e) => handleFileChange(e.target.files?.[0])}
                 />
@@ -357,7 +359,7 @@ export function AnswerKeyImportModal({
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    PDF, PNG, JPG or JPEG (Max 15MB)
+                    {numberedPdf ? "Text PDF only · 3 MB · 12 pages · 100 answers" : "PDF, PNG or JPEG up to 15 MB"}
                   </p>
                 </div>
               </div>
@@ -388,7 +390,16 @@ export function AnswerKeyImportModal({
                 </div>
               )}
 
-              <div className="bg-primary/10 dark:bg-primary/10 border border-primary/50 dark:border-primary/30 rounded-lg p-3 text-xs text-muted-foreground">
+              {numberedPdf && (
+                <div className="rounded-lg border p-3 text-sm">
+                  <p>Use one answer per line, such as 1. B or 2. Paris. Match the question numbers in the exam.</p>
+                  <a className="mt-2 inline-block font-medium underline" href="/samples/answers.pdf" download>
+                    Download a sample answer key
+                  </a>
+                </div>
+              )}
+              {!numberedPdf && (
+                <div className="bg-primary/10 dark:bg-primary/10 border border-primary/50 dark:border-primary/30 rounded-lg p-3 text-xs text-muted-foreground">
                 <span className="font-semibold text-primary">
                   How Answer Key Import works:
                 </span>
@@ -398,6 +409,7 @@ export function AnswerKeyImportModal({
                   <li>You review, resolve ambiguities, and confirm before any answers are applied.</li>
                 </ol>
               </div>
+              )}
 
               <div className="flex justify-end gap-2 pt-2">
                 <Button variant="outline" onClick={onClose}>
@@ -427,7 +439,7 @@ export function AnswerKeyImportModal({
                   Analyzing Answer Key...
                 </h4>
                 <p className="text-xs text-muted-foreground max-w-sm">
-                  Extracting solutions, option keys, and marking rubrics with Cohere AI, then mapping to exam questions.
+                  {numberedPdf ? "Matching your PDF answers to the exam questions." : "Extracting solutions and rubrics with Cohere and matching them to the exam."}
                 </p>
               </div>
 
@@ -482,6 +494,6 @@ export function AnswerKeyImportModal({
           )}
         </div>
       </div>
-    </div>
+    </ImportDialog>
   );
 }

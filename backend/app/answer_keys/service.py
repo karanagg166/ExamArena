@@ -21,6 +21,7 @@ from app.ai.extraction import (
     DocumentExtractionError,
     DocumentSourceType,
     extract_document_content,
+    numbered_pdf,
 )
 from app.ai.extraction.answer_key import extract_answer_key_from_document
 from app.ai.matching.answer_key import match_extracted_answer_key
@@ -37,6 +38,7 @@ from app.answer_keys.schemas import (
 )
 from app.audit.actions import AuditAction, AuditResourceType
 from app.audit.service import record_audit_event
+from app.core.config import settings
 from app.core.models import (
     AnswerKeyImport,
     AnswerKeyImportSourceType,
@@ -151,6 +153,8 @@ async def process_answer_key_import(
     import_id: str,
     cohere_client: CohereClient | None = None,
     generation: int | None = None,
+    *,
+    upload_bytes: bytes | None = None,
 ) -> None:
     """Background task processing uploaded answer key, extracting structure, and matching against exam questions."""
     logger.info("Starting background processing for AnswerKeyImport %s (gen: %s)", import_id, generation)
@@ -184,21 +188,21 @@ async def process_answer_key_import(
     await crud.update_answer_key_import_processing_start(import_id)
 
     try:
-        # 1. Fetch file from storage
-        storage = get_storage_provider()
-        file_key = record.storageKey or record.filePath
-        resource_type = resolve_storage_resource_type(
-            record.storageResourceType, record.fileType
-        )
-        file_bytes = await storage.get_file(file_key, resource_type=resource_type)
+        file_bytes = upload_bytes
+        if file_bytes is None:
+            storage = get_storage_provider()
+            file_key = record.storageKey or record.filePath
+            resource_type = resolve_storage_resource_type(
+                record.storageResourceType, record.fileType
+            )
+            file_bytes = await storage.get_file(file_key, resource_type=resource_type)
 
-        # 2. Extract document text
-        extracted_doc = extract_document_content(
-            file_bytes,
-            record.fileType,
-            filename=record.originalFileName,
-        )
-
+        if settings.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS:
+            extracted_doc = await numbered_pdf.read_pdf(file_bytes, record.fileType)
+        else:
+            extracted_doc = extract_document_content(
+                file_bytes, record.fileType, filename=record.originalFileName
+            )
         source_type_map = {
             DocumentSourceType.PDF_TEXT: AnswerKeyImportSourceType.PDF_TEXT,
             DocumentSourceType.PDF_SCANNED: AnswerKeyImportSourceType.PDF_SCANNED,
@@ -224,12 +228,15 @@ async def process_answer_key_import(
             exam_questions = list(exam.questions or [])
             exam_title = getattr(exam, "title", None) or getattr(exam, "name", "Exam")
 
-        # 4. Cohere structured answer key extraction
-        extracted_key, metrics = await extract_answer_key_from_document(
-            extracted_doc,
-            cohere_client=cohere_client,
-            exam_title=exam_title,
-        )
+        # 4. Extract a structured answer key draft
+        if settings.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS:
+            extracted_key = numbered_pdf.parse_key(extracted_doc.text)
+        else:
+            extracted_key, _ = await extract_answer_key_from_document(
+                extracted_doc,
+                cohere_client=cohere_client,
+                exam_title=exam_title,
+            )
 
         if not extracted_key.answers:
             raise DocumentExtractionError(

@@ -124,6 +124,8 @@ def check_infrastructure_readiness() -> None:
                     fail("Database Readiness", f"PostgreSQL reported status: {db}")
                 record("PostgreSQL Readiness", "PASS", "database connected via async SQLAlchemy engine")
 
+                if payload.get("import_mode") == "numbered_pdf":
+                    record("Import Configuration", "PASS", "API configured for numbered text PDFs")
                 if redis == "connected":
                     record("Redis Readiness", "PASS", "Redis cluster reachable and responsive")
                 else:
@@ -141,8 +143,7 @@ def check_worker_status() -> None:
     """Inspect background worker availability and queue health.
     
     Reports PASS if active ARQ worker is detected.
-    Reports BLOCKED if worker is inactive (e.g. Free Tier single-service constraint),
-    verifying that the backend fails securely with preserved imports.
+    Reports BLOCKED if the worker is inactive, independent of numbered PDF mode.
     """
     try:
         status, _, payload = http(f"{API_URL}/api/health/worker", timeout=15)
@@ -153,7 +154,7 @@ def check_worker_status() -> None:
             record(
                 "Worker Heartbeat",
                 "BLOCKED",
-                f"no active background worker on $0 infrastructure ({detail.replace('|', '/')}); fail-secure import queuing active",
+                f"background worker unavailable ({detail.replace('|', '/')})",
             )
         else:
             record("Worker Heartbeat", "BLOCKED", f"worker status returned HTTP {status}")

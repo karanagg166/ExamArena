@@ -13,6 +13,7 @@ from fastapi import (
     status,
 )
 
+from app.ai.extraction import numbered_pdf
 from app.ai.extraction.document import (
     DocumentValidationError,
     validate_uploaded_file,
@@ -140,12 +141,17 @@ async def upload_answer_key(
     teacher, exam = await require_exam_answer_key_access(current_user, exam_id)
     teacher_id = teacher.id if teacher else exam.teacherId
 
-    max_bytes = settings.ANSWER_KEY_IMPORT_MAX_FILE_MB * 1024 * 1024
+    limit_mb = settings.ANSWER_KEY_IMPORT_MAX_FILE_MB
+    if settings.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS:
+        limit_mb = min(numbered_pdf.MAX_MB, limit_mb)
+        if file.content_type != "application/pdf":
+            raise HTTPException(status_code=415, detail="Use a numbered PDF with selectable text.")
+    max_bytes = limit_mb * 1024 * 1024
     content = await file.read(max_bytes + 1)
     if len(content) > max_bytes:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"File exceeds maximum allowed size of {settings.ANSWER_KEY_IMPORT_MAX_FILE_MB} MB",
+            detail=f"File exceeds maximum allowed size of {limit_mb} MB",
         )
 
     try:
@@ -153,7 +159,7 @@ async def upload_answer_key(
             filename=file.filename or "answer_key",
             declared_content_type=file.content_type or "application/octet-stream",
             file_bytes=content,
-            max_mb=settings.ANSWER_KEY_IMPORT_MAX_FILE_MB,
+            max_mb=limit_mb,
         )
     except DocumentValidationError as e:
         raise HTTPException(status_code=e.status_code, detail=str(e)) from e
@@ -201,12 +207,19 @@ async def upload_answer_key(
         },
     )
 
-    await dispatch_answer_key_job(
-        import_record.id,
-        background_tasks,
-        generation=getattr(import_record, "jobGeneration", 1),
-    )
-
+    if settings.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS:
+        await process_answer_key_import(
+            import_record.id, generation=import_record.jobGeneration, upload_bytes=content
+        )
+        import_record = await crud.get_answer_key_import_by_id(import_record.id)
+        if import_record is None:
+            raise HTTPException(status_code=404, detail="Import no longer exists.")
+    else:
+        await dispatch_answer_key_job(
+            import_record.id,
+            background_tasks,
+            generation=getattr(import_record, "jobGeneration", 1),
+        )
     return format_answer_key_response(import_record)
 
 
@@ -291,11 +304,19 @@ async def retry_answer_key_import(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Answer key import cannot be reset for retry in its current state.",
         )
-    await dispatch_answer_key_job(
-        import_id,
-        background_tasks,
-        generation=reset_record.jobGeneration,
-    )
+    if settings.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS:
+        await process_answer_key_import(
+            import_id, generation=reset_record.jobGeneration
+        )
+        reset_record = await crud.get_answer_key_import_by_id(import_id)
+        if reset_record is None:
+            raise HTTPException(status_code=404, detail="Import no longer exists.")
+    else:
+        await dispatch_answer_key_job(
+            import_id,
+            background_tasks,
+            generation=reset_record.jobGeneration,
+        )
     return format_answer_key_response(reset_record)
 
 

@@ -287,7 +287,7 @@ export default function ExamViewPage() {
                       <div className="space-y-1">
                         <p className="text-foreground font-medium">No questions in this exam yet</p>
                         <p className="text-xs text-[var(--text-muted)]">
-                          Upload a question paper (PDF or image) to automatically extract questions, or add them manually.
+                          Import a question paper to review a draft, or add questions manually.
                         </p>
                       </div>
                       <div className="flex items-center justify-center gap-3 pt-2">

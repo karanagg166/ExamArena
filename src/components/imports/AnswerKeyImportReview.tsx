@@ -50,6 +50,8 @@ export function AnswerKeyImportReview({
   const [answers, setAnswers] = useState<MatchedAnswer[]>(() => {
     return (importData.answers || []).map((a) => ({
       ...a,
+      selected_options: a.selected_options ?? (a.selected_option ? [a.selected_option] : []),
+      matched_option_ids: a.matched_option_ids ?? (a.matched_option_id ? [a.matched_option_id] : []),
       rubric: (a.rubric || []).map((r) => ({ ...r })),
       warnings: [...(a.warnings || [])],
       candidate_question_ids: [...(a.candidate_question_ids || [])],
@@ -109,7 +111,7 @@ export function AnswerKeyImportReview({
         matched_question_number: null,
         matched_question_text: null,
         matched_question_type: null,
-        matched_option_id: null,
+        matched_option_ids: [],
         status: "UNMATCHED",
       });
       return;
@@ -118,45 +120,26 @@ export function AnswerKeyImportReview({
     const targetQ = examQuestions.find((q) => q.id === questionId);
     if (!targetQ) return;
 
-    // Check if objective and attempt auto-mapping option
-    let optId: string | null = null;
-    const ans = answers[index];
-    if (
-      ["MULTIPLE_CHOICE", "TRUE_FALSE", "MULTIPLE_SELECT"].includes(
-        targetQ.questionType
-      ) &&
-      targetQ.options
-    ) {
-      if (ans.selected_option) {
-        const sel = ans.selected_option.trim().toUpperCase();
-        if (sel === "TRUE" || sel === "T") {
-          const opt = targetQ.options.find((o) =>
-            o.text.trim().toLowerCase().startsWith("t")
-          );
-          if (opt) optId = opt.id;
-        } else if (sel === "FALSE" || sel === "F") {
-          const opt = targetQ.options.find((o) =>
-            o.text.trim().toLowerCase().startsWith("f")
-          );
-          if (opt) optId = opt.id;
-        } else {
-          const letterMatch = sel.match(/([A-Z])/);
-          if (letterMatch) {
-            const idx = letterMatch[1].charCodeAt(0) - 65;
-            if (idx >= 0 && idx < targetQ.options.length) {
-              optId = targetQ.options[idx].id;
-            }
-          }
-        }
-      }
-    }
+    // Never carry option IDs across different exam questions.
+    const options = targetQ.options ?? [];
+    const labels = answers[index].selected_options ?? [];
+    const optionIds = labels.flatMap((raw) => {
+      const label = raw.trim().toUpperCase();
+      const option = targetQ.questionType === "TRUE_FALSE" && /^(T|TRUE|F|FALSE)$/.test(label)
+        ? options.find((o) => o.text.trim().toUpperCase() === (label.startsWith("T") ? "TRUE" : "FALSE"))
+        : /^[A-Z]$/.test(label)
+          ? options.find((o) => o.optionNumber === label.charCodeAt(0) - 64)
+          : options.find((o) => o.text.trim().toUpperCase() === label);
+      return option ? [option.id] : [];
+    });
 
     updateAnswer(index, {
       matched_question_id: targetQ.id,
       matched_question_number: targetQ.questionNumber,
       matched_question_text: targetQ.text,
       matched_question_type: targetQ.questionType,
-      matched_option_id: optId || ans.matched_option_id,
+      matched_option_ids: optionIds.length === labels.length &&
+        (targetQ.questionType === "MULTIPLE_SELECT" || optionIds.length === 1) ? optionIds : [],
       status: "MATCHED",
       match_reason: `Manually linked to Question #${targetQ.questionNumber}`,
     });
@@ -400,35 +383,58 @@ export function AnswerKeyImportReview({
                         ) &&
                         targetQ.options && (
                           <div>
-                            <label className="block text-xs font-medium text-muted-foreground mb-1">
-                              Correct Option
-                            </label>
-                            <select
-                              className="w-full text-xs h-8 px-2 rounded-md border border-border bg-card"
-                              value={ans.matched_option_id || ""}
-                              onChange={(e) =>
-                                updateAnswer(idx, { matched_option_id: e.target.value })
-                              }
-                            >
-                              <option value="">-- Select Option --</option>
-                              {targetQ.options.map((opt) => (
-                                <option key={opt.id} value={opt.id}>
-                                  Opt {opt.optionNumber}: {opt.text}
-                                </option>
-                              ))}
-                            </select>
+                            {targetQ.questionType === "MULTIPLE_SELECT" ? (
+                              <fieldset className="space-y-2 text-xs">
+                                <legend>Correct options</legend>
+                                {targetQ.options.map((opt) => (
+                                  <label key={opt.id} className="flex items-center gap-2">
+                                    <input
+                                      type="checkbox"
+                                      checked={ans.matched_option_ids?.includes(opt.id) ?? false}
+                                      onChange={(event) => {
+                                        const ids = ans.matched_option_ids ?? [];
+                                        updateAnswer(idx, {
+                                          matched_option_ids: event.target.checked
+                                            ? [...ids, opt.id]
+                                            : ids.filter((id) => id !== opt.id),
+                                        });
+                                      }}
+                                    />
+                                    {opt.text}
+                                  </label>
+                                ))}
+                              </fieldset>
+                            ) : (
+                              <label className="block text-xs font-medium text-muted-foreground">
+                                Correct Option
+                                <select
+                                  className="mt-1 w-full text-xs h-8 px-2 rounded-md border border-border bg-card"
+                                  value={ans.matched_option_ids?.[0] ?? ""}
+                                  onChange={(event) => updateAnswer(idx, {
+                                    matched_option_ids: event.target.value ? [event.target.value] : [],
+                                  })}
+                                >
+                                  <option value="">-- Select Option --</option>
+                                  {targetQ.options.map((opt) => (
+                                    <option key={opt.id} value={opt.id}>
+                                      Opt {opt.optionNumber}: {opt.text}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            )}
                           </div>
                         )}
                     </div>
 
                     {/* Extracted snippet or raw value */}
-                    {ans.selected_option && (
+                    {!!ans.selected_options?.length && (
                       <div className="text-xs text-muted-foreground">
                         <span className="font-semibold text-foreground">
                           Extracted Option:
                         </span>{" "}
                         <span className="px-1.5 py-0.5 rounded bg-muted font-mono">
-                          {ans.selected_option}
+                          {ans.selected_options.join(", ")}
                         </span>
                         {ans.selected_option_text && (
                           <span className="ml-1.5 italic">

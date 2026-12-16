@@ -13,6 +13,7 @@ from fastapi import (
     status,
 )
 
+from app.ai.extraction import numbered_pdf
 from app.ai.extraction.document import (
     DocumentValidationError,
     validate_uploaded_file,
@@ -162,12 +163,17 @@ async def upload_question_paper(
     teacher_id = teacher.id if teacher else exam.teacherId
 
     # Read bounded upload bytes
-    max_bytes = settings.QUESTION_IMPORT_MAX_FILE_MB * 1024 * 1024
+    limit_mb = settings.QUESTION_IMPORT_MAX_FILE_MB
+    if settings.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS:
+        limit_mb = min(numbered_pdf.MAX_MB, limit_mb)
+        if file.content_type != "application/pdf":
+            raise HTTPException(status_code=415, detail="Use a numbered PDF with selectable text.")
+    max_bytes = limit_mb * 1024 * 1024
     content = await file.read(max_bytes + 1)
     if len(content) > max_bytes:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"File exceeds maximum allowed size of {settings.QUESTION_IMPORT_MAX_FILE_MB} MB",
+            detail=f"File exceeds maximum allowed size of {limit_mb} MB",
         )
 
     # Strict validation of magic bytes, extension, MIME type, and size
@@ -176,7 +182,7 @@ async def upload_question_paper(
             filename=file.filename or "question_paper",
             declared_content_type=file.content_type or "application/octet-stream",
             file_bytes=content,
-            max_mb=settings.QUESTION_IMPORT_MAX_FILE_MB,
+            max_mb=limit_mb,
         )
     except DocumentValidationError as e:
         raise HTTPException(status_code=e.status_code, detail=str(e)) from e
@@ -228,13 +234,20 @@ async def upload_question_paper(
         },
     )
 
-    # Dispatch asynchronous worker (durable ARQ if available, background task fallback)
-    await dispatch_import_job(
-        import_record.id,
-        background_tasks,
-        generation=getattr(import_record, "jobGeneration", 1),
-    )
-
+    # Run numbered PDFs inline or dispatch the configured extraction worker.
+    if settings.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS:
+        await process_question_import(
+            import_record.id, generation=import_record.jobGeneration, upload_bytes=content
+        )
+        import_record = await crud.get_question_import_by_id(import_record.id)
+        if import_record is None:
+            raise HTTPException(status_code=404, detail="Import no longer exists.")
+    else:
+        await dispatch_import_job(
+            import_record.id,
+            background_tasks,
+            generation=getattr(import_record, "jobGeneration", 1),
+        )
     return format_import_response(import_record)
 
 
@@ -320,11 +333,19 @@ async def retry_question_import(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Import cannot be reset for retry in its current state.",
         )
-    await dispatch_import_job(
-        import_id,
-        background_tasks,
-        generation=reset_record.jobGeneration,
-    )
+    if settings.NEXT_PUBLIC_NUMBERED_PDF_IMPORTS:
+        await process_question_import(
+            import_id, generation=reset_record.jobGeneration
+        )
+        reset_record = await crud.get_question_import_by_id(import_id)
+        if reset_record is None:
+            raise HTTPException(status_code=404, detail="Import no longer exists.")
+    else:
+        await dispatch_import_job(
+            import_id,
+            background_tasks,
+            generation=reset_record.jobGeneration,
+        )
     return format_import_response(reset_record)
 
 

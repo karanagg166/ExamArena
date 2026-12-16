@@ -402,3 +402,11 @@ PYTHONPATH=backend REDIS_URL=redis://localhost:6379/0 pytest backend/tests/integ
 - The web API runs on Vercel Serverless. Because serverless runtimes terminate upon request resolution, persistent workers must run on container infrastructure (Docker Compose locally, GitHub Actions CI, or Railway / Render in cloud).
 - When a worker heartbeat is missing or stale (>60s) in production, document imports fail-fast with HTTP 503 `WORKER_UNAVAILABLE` with an actionable message and retry affordance in the UI.
 - Deploying the persistent worker to cloud container infrastructure (e.g. Railway or Render) requires valid cloud authentication credentials.
+
+### Numbered PDF imports
+
+Set `NEXT_PUBLIC_NUMBERED_PDF_IMPORTS=true` for both the Next.js build and the API runtime, then redeploy. Check that `/api/health/ready` reports `import_mode` as `numbered_pdf`. This mode reads selectable text during the upload request and keeps the existing storage, teacher review and confirmation steps. It needs no model key or queue. It does not restore shared Redis features or the separate worker health check.
+
+Use a single-column PDF up to 3 MB and 12 pages. Number up to 100 items consecutively from 1. Put each question or answer on its own line starting with `1.`, `2.` and so on. Put choices on separate lines starting with `A.`, `B.` and so on. Try `public/samples/questions.pdf` in a new draft exam. Confirm the questions before importing `public/samples/answers.pdf`. Check the draft carefully before confirming each import.
+
+Scans and images need the original extraction pipeline. Restore its queue, worker and model credentials before switching the flag back to `false` and rebuilding.
