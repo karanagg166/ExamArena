@@ -253,6 +253,8 @@ def check_infrastructure_readiness() -> None:
             last_err = compact_detail(status, payload, resp_headers)
             if status == 429:
                 delay = parse_retry_after(resp_headers, max_delay=20.0) or 6.0
+        except AssertionError:
+            raise
         except Exception as exc:
             last_err = type(exc).__name__
         if attempt < 3:

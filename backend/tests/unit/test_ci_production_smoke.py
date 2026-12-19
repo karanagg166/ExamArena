@@ -136,9 +136,10 @@ def test_check_infrastructure_readiness_success_and_degraded_redis():
 
 def test_check_infrastructure_readiness_fails_when_db_disconnected():
     payload = {"status": "ready", "database": "disconnected", "redis": "connected"}
-    with patch.object(smoke, "http", return_value=(200, {}, payload)):
+    with patch.object(smoke, "http", return_value=(200, {}, payload)) as mock_http:
         with pytest.raises(AssertionError, match="PostgreSQL reported status: disconnected"):
             smoke.check_infrastructure_readiness()
+    assert mock_http.call_count == 1  # Does not swallow AssertionError or retry
 
 
 def test_check_worker_status_pass_and_blocked():
